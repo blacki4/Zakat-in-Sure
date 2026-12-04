@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3226,6 +3226,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
     t.datetime "updated_at", null: false
     t.string "nisab_authority"
     t.integer "reminder_days_before"
+    t.string "currency"
+    t.string "locale"
     t.index ["family_id", "user_id"], name: "index_zakat_settings_on_family_id_and_user_id", unique: true
     t.index ["family_id"], name: "index_zakat_settings_on_family_id"
     t.check_constraint "debt_mode::text = ANY (ARRAY['due_now'::character varying, 'none'::character varying]::text[])", name: "chk_zakat_settings_debt_mode"
