@@ -43,6 +43,25 @@ en:
       total_deductions: Debts deducted
       net_zakatable: Net zakatable wealth
       rate: Rate
+      setup:
+        title: Set your Zakat date
+        message: Choose the Hijri day you pay Zakat each year. Until then, this page shows what you would pay if today were your Zakat date.
+        action: Choose a date
+      progress_label: Net zakatable wealth compared with the nisab
+      progress_value: "%{net} of %{nisab}"
+      nisab_basis:
+        metal: "Nisab: %{grams} g of %{metal} at %{price} per gram (%{date})"
+        manual: "Nisab: the fixed amount in your settings"
+      metals:
+        gold: gold
+        silver: silver
+      remaining: "%{amount} more to reach it"
+      equation:
+        assets: Zakatable assets
+        debts: Debts deducted
+        net: Net zakatable
+        due: Zakat at %{rate}
+      rules_title: Rules applied (%{count})
       hijri_months:
         m1: Muharram
         m2: Safar
@@ -74,6 +93,14 @@ en:
       excluded: Not counted
     explanation:
       title: How this was worked out
+      intro: Every account you can see, with the rule that decided how it counts.
+      converted_from: "%{original} at %{rate}"
+      share: "%{percent} of %{value} counted"
+      hidden_zero:
+        one: 1 account with a zero balance is not listed.
+        other: "%{count} accounts with a zero balance are not listed."
+      change_hint: Wrong category for an account?
+      change_link: Change how accounts count
       assets: Counted
       no_assets: No accounts are counted.
       deductions: Debts deducted
@@ -196,6 +223,9 @@ en:
   zakat_settings:
     edit:
       heading: Zakat settings
+      subheading: These choices follow positions scholars differ on. The defaults follow the team's research notes.
+      choose: Choose…
+      nisab_hint: The threshold your wealth must reach before Zakat is due.
       zakat_date: Zakat date
       zakat_date_hint: The Hijri day you pay Zakat each year. Gregorian dates are approximate.
       hijri_day: Day
@@ -230,6 +260,10 @@ en:
       title: Zakat accounts
       subtitle: Choose how each account counts for Zakat. Accounts you don't change use the default for their type.
       empty: You have no accounts yet.
+      groups:
+        counted: Counted for Zakat
+        debts: Debts
+        not_counted: Not counted
       account: Account
       category: Counts as
       category_for: How %{account} counts for Zakat

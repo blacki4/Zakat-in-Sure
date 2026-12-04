@@ -1,4 +1,4 @@
-<% select_class = "bg-container border border-secondary rounded-lg px-3 py-2 text-sm pr-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0" %>
+<% select_class = "w-full @md:w-64 bg-container border border-secondary rounded-lg px-3 py-2 text-sm pr-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0" %>
 
 <div class="@container space-y-6 pb-6 lg:pb-12">
   <header>
@@ -9,42 +9,52 @@
   <% if @accounts.empty? %>
     <p class="text-sm text-secondary"><%= t(".empty") %></p>
   <% else %>
-    <%= render DS::Table.new(rows: @accounts, label: t(".title")) do |table| %>
-      <% table.with_column(t(".account")) do |account| %>
-        <span class="block text-sm text-primary"><%= account.name %></span>
-        <span class="block text-xs text-secondary"><%= account.short_subtype_label %></span>
-      <% end %>
+    <% @groups.each do |group, accounts| %>
+      <% next if accounts.empty? %>
+      <%= render DS::Section.new(title: t(".groups.#{group}"), count: accounts.size) do %>
+        <% accounts.each do |account| %>
+          <% rule = @rules[account.id] %>
+          <% category = ZakatAccountRule.category_for(account, rule) %>
+          <div class="flex flex-col gap-2 px-4 py-3 @md:flex-row @md:items-center @md:justify-between">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm text-primary truncate"><%= account.name %></p>
+                <% unless rule %>
+                  <%= render DS::Pill.new(label: t(".default"), tone: :neutral, marker: false) %>
+                <% end %>
+              </div>
+              <p class="text-xs text-secondary">
+                <%= safe_join([ account.short_subtype_label.presence, tag.span(format_money(account.balance_money), class: "privacy-sensitive") ].compact, " · ") %>
+              </p>
+            </div>
 
-      <% table.with_column(t(".category")) do |account| %>
-        <% rule = @rules[account.id] %>
-        <% category = ZakatAccountRule.category_for(account, rule) %>
-        <% if @writable_ids.include?(account.id) %>
-          <%= form_with url: zakat_account_path(account), method: :patch, scope: :zakat_account_rule,
-                        class: "flex flex-wrap items-center gap-2",
-                        data: { controller: "auto-submit-form", turbo_action: "replace" } do |form| %>
-            <%= form.select :category,
-                            ZakatAccountRule.categories_for(account).map { |c| [ t("zakat.categories.#{c}"), c ] },
-                            { selected: category },
-                            class: select_class,
-                            data: { "auto-submit-form-target": "auto" },
-                            aria: { label: t(".category_for", account: account.name) } %>
-            <% if category.start_with?("gold_") %>
-              <%= form.select :gold_karat,
-                              ZakatAccountRule::GOLD_KARATS.map { |k| [ t("zakat_settings.edit.karat", karat: k), k ] },
-                              { selected: rule&.gold_karat || 24 },
-                              class: select_class,
-                              data: { "auto-submit-form-target": "auto" },
-                              aria: { label: t(".karat_for", account: account.name) } %>
+            <% if @writable_ids.include?(account.id) %>
+              <%= form_with url: zakat_account_path(account), method: :patch, scope: :zakat_account_rule,
+                            class: "flex flex-wrap items-center gap-2 @md:justify-end",
+                            data: { controller: "auto-submit-form", turbo_action: "replace" } do |form| %>
+                <%= form.select :category,
+                                ZakatAccountRule.categories_for(account).map { |c| [ t("zakat.categories.#{c}"), c ] },
+                                { selected: category },
+                                class: select_class,
+                                data: { "auto-submit-form-target": "auto" },
+                                aria: { label: t(".category_for", account: account.name) } %>
+                <% if category.start_with?("gold_") %>
+                  <%= form.select :gold_karat,
+                                  ZakatAccountRule::GOLD_KARATS.map { |k| [ t("zakat_settings.edit.karat", karat: k), k ] },
+                                  { selected: rule&.gold_karat || 24 },
+                                  class: "bg-container border border-secondary rounded-lg px-3 py-2 text-sm pr-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0",
+                                  data: { "auto-submit-form-target": "auto" },
+                                  aria: { label: t(".karat_for", account: account.name) } %>
+                <% end %>
+              <% end %>
+            <% else %>
+              <div class="@md:text-right">
+                <p class="text-sm text-primary"><%= t("zakat.categories.#{category}") %></p>
+                <p class="text-xs text-subdued"><%= t(".read_only") %></p>
+              </div>
             <% end %>
-          <% end %>
-        <% else %>
-          <span class="text-sm text-primary"><%= t("zakat.categories.#{category}") %></span>
-          <span class="block text-xs text-subdued"><%= t(".read_only") %></span>
+          </div>
         <% end %>
-      <% end %>
-
-      <% table.with_column(t(".source")) do |account| %>
-        <span class="text-xs text-secondary"><%= @rules[account.id] ? t(".chosen") : t(".default") %></span>
       <% end %>
     <% end %>
   <% end %>

@@ -14,8 +14,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: I18n.t("zakat.show.title")
-    assert_select "dt", text: I18n.t("zakat.show.nisab_value")
-    assert_select "dt", text: I18n.t("zakat.show.net_zakatable")
+    assert_select "[role=progressbar][aria-label=?]", I18n.t("zakat.show.progress_label")
+    assert_select "dt", text: /#{Regexp.escape(I18n.t("zakat.show.equation.net"))}/
   end
 
   test "below the nisab shows how much is left to reach it" do
@@ -26,7 +26,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
     assert_equal :below_nisab, result.status
     assert_includes response.body, I18n.t("zakat.show.statuses.below_nisab")
-    assert_select "dt", text: I18n.t("zakat.show.remaining_to_nisab")
+    assert_includes response.body, I18n.t("zakat.show.progress_label")
     assert_includes response.body, ApplicationController.helpers.format_money(result.remaining_to_nisab)
   end
 
@@ -68,13 +68,13 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
     assert result.line_items.any?, "fixtures should give at least one counted account"
     assert_select "turbo-frame#zakat_explanation" do
-      result.line_items.each do |item|
-        assert_select "th", text: /#{Regexp.escape(item.account_name)}/
-        assert_select "td", text: I18n.t("zakat.rules.#{item.rule_id}.name")
+      result.line_items.reject { |item| item.converted.amount.zero? }.each do |item|
+        assert_select "p", text: item.account_name
+        assert_select "p", text: /#{Regexp.escape(I18n.t("zakat.rules.#{item.rule_id}.name"))}/
       end
-      assert_select "li#zakat_rule_rate_2_5_percent"
-      assert_select "li#zakat_rule_#{result.nisab.rule_id}"
     end
+    assert_select "li#zakat_rule_rate_2_5_percent"
+    assert_select "li#zakat_rule_#{result.nisab.rule_id}"
   end
 
   test "every rule, asset kind and exclusion reason has en and ar text" do

@@ -6,6 +6,7 @@ class ZakatAccountRulesController < ApplicationController
     @accounts = Current.user.accessible_accounts.visible.alphabetically.includes(:accountable)
     @writable_ids = Current.family.accounts.writable_by(Current.user).where(id: @accounts.map(&:id)).pluck(:id).to_set
     @rules = Current.family.zakat_account_rules.where(account_id: @accounts.map(&:id)).index_by(&:account_id)
+    @groups = group_accounts(@accounts, @rules)
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t(".title"), nil ] ]
   end
@@ -24,6 +25,21 @@ class ZakatAccountRulesController < ApplicationController
   end
 
   private
+    GROUPS = %i[counted debts not_counted].freeze
+
+    # Sections of the page by the effect of each account's current category.
+    def group_accounts(accounts, rules)
+      grouped = accounts.group_by do |account|
+        category = ZakatAccountRule.category_for(account, rules[account.id])
+        if category.start_with?("debt_") then :debts
+        elsif Zakat::Calculator::EXCLUDED_RULES.key?(category) then :not_counted
+        else :counted
+        end
+      end
+
+      GROUPS.index_with { |group| grouped[group] || [] }
+    end
+
     def rule_params
       params.require(:zakat_account_rule).permit(:category, :gold_karat)
     end

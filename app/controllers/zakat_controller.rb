@@ -6,6 +6,11 @@ class ZakatController < ApplicationController
     @next_zakat_date = next_zakat_date(@settings)
     @rules_used = rules_used(@result)
 
+    # Accounts with a zero balance add nothing; list them as a count only.
+    @counted = @result.line_items.reject { |item| item.converted.amount.zero? }.sort_by { |item| -item.zakatable.amount }
+    @hidden_zero_count = @result.line_items.size - @counted.size
+    @nisab_progress = nisab_progress(@result)
+
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), nil ] ]
   end
 
@@ -25,6 +30,13 @@ class ZakatController < ApplicationController
       method_rules << :currencies_converted_on_zakat_date if converted
 
       (result.rule_ids + method_rules).uniq
+    end
+
+    # Net wealth as a percentage of the nisab, capped at 100, for the progress bar.
+    def nisab_progress(result)
+      return nil if result.nisab.nil? || !result.nisab.value.amount.positive?
+
+      [ result.net_zakatable.amount / result.nisab.value.amount * 100, 100 ].min.to_f
     end
 
     # Today counts when it is the Zakat date itself.
