@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3222,6 +3222,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.string "long_term_stocks_mode", default: "dividends_only", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "nisab_authority"
     t.index ["family_id", "user_id"], name: "index_zakat_settings_on_family_id_and_user_id", unique: true
     t.index ["family_id"], name: "index_zakat_settings_on_family_id"
     t.check_constraint "debt_mode::text = ANY (ARRAY['due_now'::character varying, 'none'::character varying]::text[])", name: "chk_zakat_settings_debt_mode"
@@ -3230,7 +3231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.check_constraint "long_term_stocks_mode::text = ANY (ARRAY['dividends_only'::character varying, 'full_value'::character varying]::text[])", name: "chk_zakat_settings_long_term_stocks_mode"
     t.check_constraint "manual_nisab_amount IS NULL OR manual_nisab_amount > 0::numeric", name: "chk_zakat_settings_manual_nisab_amount"
     t.check_constraint "nisab_gold_karat = ANY (ARRAY[24, 22, 21, 18])", name: "chk_zakat_settings_nisab_gold_karat"
-    t.check_constraint "nisab_source::text = ANY (ARRAY['metal_price'::character varying, 'manual_amount'::character varying]::text[])", name: "chk_zakat_settings_nisab_source"
+    t.check_constraint "nisab_source::text = ANY (ARRAY['metal_price'::character varying, 'manual_amount'::character varying, 'announced'::character varying]::text[])", name: "chk_zakat_settings_nisab_source"
     t.check_constraint "nisab_standard::text = ANY (ARRAY['gold'::character varying, 'silver'::character varying]::text[])", name: "chk_zakat_settings_nisab_standard"
   end
 
