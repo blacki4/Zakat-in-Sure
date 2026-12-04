@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3225,6 +3225,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_220000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "nisab_authority"
+    t.integer "reminder_days_before"
     t.index ["family_id", "user_id"], name: "index_zakat_settings_on_family_id_and_user_id", unique: true
     t.index ["family_id"], name: "index_zakat_settings_on_family_id"
     t.check_constraint "debt_mode::text = ANY (ARRAY['due_now'::character varying, 'none'::character varying]::text[])", name: "chk_zakat_settings_debt_mode"
@@ -3235,6 +3236,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_220000) do
     t.check_constraint "nisab_gold_karat = ANY (ARRAY[24, 22, 21, 18])", name: "chk_zakat_settings_nisab_gold_karat"
     t.check_constraint "nisab_source::text = ANY (ARRAY['metal_price'::character varying, 'manual_amount'::character varying, 'announced'::character varying]::text[])", name: "chk_zakat_settings_nisab_source"
     t.check_constraint "nisab_standard::text = ANY (ARRAY['gold'::character varying, 'silver'::character varying]::text[])", name: "chk_zakat_settings_nisab_standard"
+    t.check_constraint "reminder_days_before IS NULL OR (reminder_days_before = ANY (ARRAY[1, 7, 30]))", name: "chk_zakat_settings_reminder_days_before"
   end
 
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
