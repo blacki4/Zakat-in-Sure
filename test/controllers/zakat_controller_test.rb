@@ -59,21 +59,23 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("zakat.show.facts.no_date")
   end
 
-  test "explains each counted account with its rule, and lists the rules used" do
+  test "walks through each step with its accounts and the evidence for its rules" do
     stub_metal_price(per_gram: 1)
 
     get zakat_url
 
     result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
+    steps = Zakat::Walkthrough.new(result, debt_mode: "due_now").steps
     assert result.line_items.any?, "fixtures should give at least one counted account"
     assert_select "turbo-frame#zakat_explanation" do
+      assert_select "ol > li", count: steps.size
       result.line_items.reject { |item| item.converted.amount.zero? }.each do |item|
         assert_select "p", text: item.account_name
-        assert_select "p", text: /#{Regexp.escape(I18n.t("zakat.rules.#{item.rule_id}.name"))}/
+        assert_select "p", text: I18n.t("zakat.rules.#{item.rule_id}.name")
       end
+      steps.flat_map(&:rule_ids).each { |rule_id| assert_select "li#zakat_rule_#{rule_id}" }
+      assert_select "li#zakat_rule_#{result.nisab.rule_id} blockquote", text: I18n.t("zakat.evidence.#{result.nisab.rule_id}.quote")
     end
-    assert_select "li#zakat_rule_rate_2_5_percent"
-    assert_select "li#zakat_rule_#{result.nisab.rule_id}"
   end
 
   test "every rule, asset kind and exclusion reason has en and ar text" do
@@ -81,6 +83,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
       Zakat::Rules::IDS.each do |id|
         assert I18n.exists?("zakat.rules.#{id}.name", locale), "#{locale}: rule #{id} name"
         assert I18n.exists?("zakat.rules.#{id}.description", locale), "#{locale}: rule #{id} description"
+        assert I18n.exists?("zakat.evidence.#{id}.meaning", locale), "#{locale}: rule #{id} evidence meaning"
+        assert I18n.exists?("zakat.evidence.#{id}.source", locale), "#{locale}: rule #{id} evidence source"
       end
       Zakat::Result::ASSET_KINDS.each { |kind| assert I18n.exists?("zakat.asset_kinds.#{kind}", locale), "#{locale}: #{kind}" }
       Zakat::Result::EXCLUSION_REASONS.each { |reason| assert I18n.exists?("zakat.exclusion_reasons.#{reason}", locale), "#{locale}: #{reason}" }

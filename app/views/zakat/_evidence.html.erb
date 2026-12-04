@@ -1,0 +1,14 @@
+<%# locals: (rule_ids:) %>
+<ul class="space-y-3">
+  <% rule_ids.each do |rule_id| %>
+    <% quote = t("zakat.evidence.#{rule_id}.quote", default: "") %>
+    <li id="<%= "zakat_rule_#{rule_id}" %>" class="border-s-2 border-secondary ps-3 space-y-1">
+      <p class="text-sm font-medium text-primary"><%= t("zakat.rules.#{rule_id}.name") %></p>
+      <% if quote.present? %>
+        <blockquote class="text-lg leading-relaxed text-primary" lang="ar" dir="rtl"><%= quote %></blockquote>
+      <% end %>
+      <p class="text-sm text-secondary"><%= t("zakat.evidence.#{rule_id}.meaning") %></p>
+      <p class="text-xs text-subdued"><%= t("zakat.evidence.source_label") %>: <%= t("zakat.evidence.#{rule_id}.source") %></p>
+    </li>
+  <% end %>
+</ul>

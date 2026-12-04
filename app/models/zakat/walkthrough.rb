@@ -1,0 +1,83 @@
+# Turns a Zakat::Result into the short, ordered steps the page shows under
+# "See how we worked it out": what was counted, what was left out, debts, the
+# nisab check, the lunar-year check and the amount. Each step names the rules
+# it applied so the page can show their evidence next to it.
+#
+# It only reads the result; it never recalculates anything.
+module Zakat
+  class Walkthrough
+    # outcome: :info (a figure), :pass or :fail (a check)
+    Step = Data.define(:key, :outcome, :values, :rule_ids)
+
+    def initialize(result, debt_mode:)
+      @result = result
+      @debt_mode = debt_mode
+    end
+
+    def steps
+      [ counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step ].compact
+    end
+
+    private
+      attr_reader :result, :debt_mode
+
+      def counted_step
+        rule_ids = result.line_items.map(&:rule_id).uniq + [ :combine_assets_for_nisab ]
+        rule_ids << :currencies_converted_on_zakat_date if converted_any?
+
+        Step.new(key: :counted, outcome: :info, values: { total: result.total_assets }, rule_ids: rule_ids)
+      end
+
+      def excluded_step
+        return nil if result.exclusions.empty?
+
+        Step.new(key: :excluded, outcome: :info, values: { count: result.exclusions.size },
+                 rule_ids: result.exclusions.map(&:rule_id).uniq)
+      end
+
+      def debts_step
+        key = if debt_mode == "none" then :debts_off
+        elsif result.deductions.empty? then :debts_none
+        else :debts
+        end
+
+        Step.new(key: key, outcome: :info, values: { total: result.total_deductions }, rule_ids: [ :debt_due_now ])
+      end
+
+      def nisab_step
+        nisab = result.nisab
+        return Step.new(key: :nisab_unknown, outcome: :fail, values: {}, rule_ids: []) if nisab.nil?
+
+        Step.new(
+          key: nisab.grams ? :nisab : :nisab_fixed,
+          outcome: result.net_zakatable >= nisab.value ? :pass : :fail,
+          values: { net: result.net_zakatable, nisab: nisab.value, grams: nisab.grams, metal: nisab.standard },
+          rule_ids: [ nisab.rule_id ]
+        )
+      end
+
+      # Only reached once the nisab is met today.
+      def hawl_step
+        return nil unless result.status.in?(%i[due hawl_incomplete])
+
+        Step.new(
+          key: :hawl,
+          outcome: result.status == :due ? :pass : :fail,
+          values: { date: result.as_of - Calculator::LUNAR_YEAR_DAYS },
+          rule_ids: [ :hawl_one_lunar_year ]
+        )
+      end
+
+      def amount_step
+        return nil unless result.due?
+
+        Step.new(key: :amount, outcome: :info,
+                 values: { net: result.net_zakatable, rate: result.rate, amount: result.amount_due },
+                 rule_ids: [ :rate_2_5_percent ])
+      end
+
+      def converted_any?
+        (result.line_items + result.deductions).any?(&:fx_rate)
+      end
+  end
+end

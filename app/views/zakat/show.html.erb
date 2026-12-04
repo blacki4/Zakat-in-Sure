@@ -59,35 +59,14 @@
     <% end %>
   </div>
 
-  <%= render DS::Disclosure.new(title: t(".how_title"), variant: :card) do %>
-    <div class="space-y-4">
-      <p class="text-base text-secondary">
-        <%= t(".how_summary", assets: format_money(@result.total_assets), debts: format_money(@result.total_deductions),
-              net: format_money(@result.net_zakatable), rate: rate) %>
-      </p>
-      <%= render "zakat/explanation", result: @result, counted: @counted, hidden_zero_count: @hidden_zero_count %>
-    </div>
+  <%= render DS::Disclosure.new(title: t(".how_title"), variant: :card, align: "left", body_class: "mt-4") do %>
+    <%= render "zakat/walkthrough", steps: @steps, result: @result, counted: @counted, hidden_zero_count: @hidden_zero_count %>
   <% end %>
 
-  <%= render DS::Disclosure.new(title: t(".more_title"), variant: :card) do %>
-    <div class="space-y-4">
-      <%= turbo_frame_tag "zakat_monthly", src: monthly_zakat_path(locale: locale_from_param), loading: :lazy do %>
-        <%= render "entries/loading", message: t(".monthly_loading") %>
-      <% end %>
-
-      <div>
-        <h3 class="text-sm font-medium text-primary mb-2"><%= t(".rules_title", count: @rules_used.size) %></h3>
-        <ul class="space-y-3">
-          <% @rules_used.each do |rule_id| %>
-            <li id="<%= "zakat_rule_#{rule_id}" %>">
-              <p class="text-sm font-medium text-primary"><%= t("zakat.rules.#{rule_id}.name") %></p>
-              <p class="text-sm text-secondary"><%= t("zakat.rules.#{rule_id}.description") %></p>
-            </li>
-          <% end %>
-        </ul>
-        <p class="text-xs text-subdued mt-3"><%= t("zakat.explanation.sources_note") %></p>
-      </div>
-    </div>
+  <%= render DS::Disclosure.new(title: t(".monthly_title"), variant: :card, align: "left", body_class: "mt-4") do %>
+    <%= turbo_frame_tag "zakat_monthly", src: monthly_zakat_path(locale: locale_from_param), loading: :lazy do %>
+      <%= render "entries/loading", message: t(".monthly_loading") %>
+    <% end %>
   <% end %>
 
   <p class="text-xs text-subdued text-center"><%= t(".disclaimer") %></p>

@@ -1,0 +1,71 @@
+<%# locals: (steps:, result:, counted:, hidden_zero_count:) %>
+
+<%= turbo_frame_tag "zakat_explanation" do %>
+  <div class="space-y-4">
+    <figure class="text-center space-y-1">
+      <blockquote class="text-xl leading-relaxed text-primary" lang="ar" dir="rtl"><%= t("zakat.walkthrough.obligation_quote") %></blockquote>
+      <figcaption class="text-xs text-secondary"><%= t("zakat.walkthrough.obligation_source") %></figcaption>
+    </figure>
+
+    <ol class="space-y-3">
+      <% steps.each_with_index do |step, index| %>
+        <li class="rounded-lg bg-surface-inset p-4 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-container text-sm font-medium text-primary" aria-hidden="true"><%= index + 1 %></span>
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-medium text-primary"><%= zakat_step_title(step) %></h3>
+                <% if step.outcome == :pass %>
+                  <%= icon "circle-check", size: "sm", color: "success", aria: { label: t("zakat.walkthrough.passed") } %>
+                <% elsif step.outcome == :fail %>
+                  <%= icon "circle-x", size: "sm", color: "destructive", aria: { label: t("zakat.walkthrough.failed") } %>
+                <% end %>
+              </div>
+              <p class="text-base text-secondary privacy-sensitive"><%= zakat_step_text(step) %></p>
+            </div>
+          </div>
+
+          <div class="ps-10 space-y-2">
+            <% rows = case step.key
+                      when :counted then counted.map { |i| [ i.account_name, t("zakat.rules.#{i.rule_id}.name"), format_money(i.zakatable) ] }
+                      when :excluded then result.exclusions.map { |e| [ e.account_name, t("zakat.exclusion_reasons.#{e.reason}"), nil ] }
+                      when :debts then result.deductions.map { |d| [ d.account_name, t("zakat.rules.#{d.rule_id}.name"), format_money(-d.deducted) ] }
+                      else []
+                      end %>
+            <% if rows.any? %>
+              <%= render DS::Disclosure.new(title: t("zakat.walkthrough.show_accounts", count: rows.size), variant: :inline, align: "left") do %>
+                <div class="rounded-lg bg-container divide-y divide-subdued">
+                  <% rows.each do |name, detail, amount| %>
+                    <div class="flex items-center justify-between gap-4 px-3 py-2">
+                      <div class="min-w-0">
+                        <p class="text-sm text-primary truncate"><%= name %></p>
+                        <p class="text-xs text-secondary"><%= detail %></p>
+                      </div>
+                      <% if amount %>
+                        <p class="text-sm text-primary tabular-nums privacy-sensitive shrink-0"><%= amount %></p>
+                      <% end %>
+                    </div>
+                  <% end %>
+                  <% if step.key == :counted && hidden_zero_count.positive? %>
+                    <p class="px-3 py-2 text-xs text-subdued"><%= t("zakat.explanation.hidden_zero", count: hidden_zero_count) %></p>
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+
+            <% if step.rule_ids.any? %>
+              <%= render DS::Disclosure.new(title: t("zakat.walkthrough.why"), variant: :inline, align: "left") do %>
+                <%= render "zakat/evidence", rule_ids: step.rule_ids %>
+              <% end %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+
+    <p class="text-sm text-secondary">
+      <%= t("zakat.explanation.change_hint") %>
+      <%= link_to t("zakat.explanation.change_link"), zakat_accounts_path, class: "font-medium text-primary underline" %>
+    </p>
+  </div>
+<% end %>
