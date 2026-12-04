@@ -5,9 +5,6 @@ en:
     show:
       title: Zakat
       subtitle: What you owe this year, and how it was worked out.
-      sample_title: Sample figures
-      sample_body: These numbers are an example, not your accounts. Your own figures appear once the calculator is connected.
-      needs_input_body: Some information is missing, so Zakat can't be worked out yet. Check your Zakat settings.
       amount_due: Amount due
       statuses:
         due: Zakat due
@@ -19,9 +16,13 @@ en:
         below_nisab: Your zakatable wealth is below the nisab, so no Zakat is due.
         hawl_incomplete: Your wealth has not been above the nisab for a full lunar year yet.
         needs_input: Zakat can't be worked out until the missing information is added.
-      zakat_date: Zakat date
       hijri_date_approx: "%{day} %{month} %{year} AH (approx.)"
       as_of: Balances as of
+      next_zakat_date: Next Zakat date
+      zakat_date_not_set: Not set yet
+      warnings:
+        no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
+        no_exchange_rate: "An exchange rate is missing, so some accounts are left out of the total."
       nisab: Nisab
       nisab_standard: Standard
       nisab_standards:
