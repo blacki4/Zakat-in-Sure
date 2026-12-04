@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3185,6 +3185,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
     t.check_constraint "gold_karat IS NULL OR (gold_karat = ANY (ARRAY[24, 22, 21, 18]))", name: "chk_zakat_account_rules_gold_karat"
   end
 
+  create_table "zakat_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "user_id", null: false
+    t.uuid "account_id"
+    t.uuid "entry_id"
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.string "currency", null: false
+    t.date "paid_on", null: false
+    t.string "recipient_kind", null: false
+    t.string "recipient_name"
+    t.string "payment_method", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_zakat_payments_on_account_id"
+    t.index ["entry_id"], name: "index_zakat_payments_on_entry_id"
+    t.index ["family_id", "user_id", "paid_on"], name: "index_zakat_payments_on_family_id_and_user_id_and_paid_on"
+    t.index ["family_id"], name: "index_zakat_payments_on_family_id"
+    t.index ["user_id"], name: "index_zakat_payments_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "chk_zakat_payments_amount_positive"
+    t.check_constraint "payment_method::text = ANY (ARRAY['bank_transfer'::character varying, 'card'::character varying, 'cash'::character varying]::text[])", name: "chk_zakat_payments_payment_method"
+    t.check_constraint "recipient_kind::text = ANY (ARRAY['person'::character varying, 'organization'::character varying]::text[])", name: "chk_zakat_payments_recipient_kind"
+  end
+
   create_table "zakat_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "family_id", null: false
     t.uuid "user_id", null: false
@@ -3426,6 +3449,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
   add_foreign_key "wise_items", "families"
   add_foreign_key "zakat_account_rules", "accounts", on_delete: :cascade
   add_foreign_key "zakat_account_rules", "families", on_delete: :cascade
+  add_foreign_key "zakat_payments", "accounts", on_delete: :nullify
+  add_foreign_key "zakat_payments", "entries", on_delete: :nullify
+  add_foreign_key "zakat_payments", "families", on_delete: :cascade
+  add_foreign_key "zakat_payments", "users", on_delete: :cascade
   add_foreign_key "zakat_settings", "families", on_delete: :cascade
   add_foreign_key "zakat_settings", "users", on_delete: :cascade
 end
