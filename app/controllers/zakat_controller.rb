@@ -4,11 +4,7 @@ class ZakatController < ApplicationController
     @result = calculator.call
     @settings = calculator.settings
     @next_zakat_date = next_zakat_date(@settings)
-    @steps = Zakat::Walkthrough.new(@result, debt_mode: @settings.debt_mode).steps
-
-    # Accounts with a zero balance add nothing; list them as a count only.
-    @counted = @result.line_items.reject { |item| item.converted.amount.zero? }.sort_by { |item| -item.zakatable.amount }
-    @hidden_zero_count = @result.line_items.size - @counted.size
+    @walkthrough = Zakat::Walkthrough.new(@result, debt_mode: @settings.debt_mode)
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), nil ] ]
   end

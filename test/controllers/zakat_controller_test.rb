@@ -114,6 +114,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "monthly marks the nisab unknown when no metal price is available" do
+    Zakat::MetalPrice.stubs(:prefetch)
     Zakat::MetalPrice.stubs(:per_gram).returns(nil)
 
     get monthly_zakat_url
@@ -136,6 +137,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     end
 
     def stub_metal_price(per_gram:)
+      Zakat::MetalPrice.stubs(:prefetch)
       Zakat::MetalPrice.stubs(:per_gram).returns(
         Zakat::MetalPrice::Quote.new(metal: :gold, currency: @user.family.currency, date: Date.current,
           per_gram: BigDecimal(per_gram.to_s), source: "test")

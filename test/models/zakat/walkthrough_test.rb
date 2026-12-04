@@ -51,6 +51,29 @@ class Zakat::WalkthroughTest < ActiveSupport::TestCase
     steps.flat_map(&:rule_ids).each { |id| assert_includes Zakat::Rules::IDS, id }
   end
 
+  test "lines the rule leaves out move from counted to left out" do
+    result = result(:due, assets: 10_000)
+    shares = Zakat::Result::LineItem.new(
+      account_id: "a3", account_name: "Brokerage", asset_kind: :stocks_long_term,
+      original: Money.new(5_000, "USD"), converted: Money.new(5_000, "USD"), valued_on: @today,
+      included_ratio: 0, zakatable: Money.new(0, "USD"), rule_id: :stocks_long_term_dividends
+    )
+    empty = Zakat::Result::LineItem.new(
+      account_id: "a4", account_name: "Old savings", asset_kind: :cash,
+      original: Money.new(0, "USD"), converted: Money.new(0, "USD"), valued_on: @today,
+      included_ratio: 1, zakatable: Money.new(0, "USD"), rule_id: :cash_full
+    )
+    result = Zakat::Result.new(status: :due, currency: "USD", as_of: @today, nisab: result.nisab,
+                               line_items: result.line_items + [ shares, empty ])
+    walkthrough = walkthrough(result)
+
+    assert_equal [ "Checking" ], walkthrough.counted_items.map(&:account_name)
+    assert_equal [ "Brokerage" ], walkthrough.uncounted_items.map(&:account_name)
+    assert_equal 1, walkthrough.empty_item_count
+    assert_equal [ :stocks_long_term_dividends ], step(walkthrough.steps, :excluded).rule_ids
+    assert_not_includes step(walkthrough.steps, :counted).rule_ids, :stocks_long_term_dividends
+  end
+
   private
     def walkthrough(result, debt_mode: "due_now")
       Zakat::Walkthrough.new(result, debt_mode: debt_mode)

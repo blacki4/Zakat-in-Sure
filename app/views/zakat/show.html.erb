@@ -60,7 +60,7 @@
   </div>
 
   <%= render DS::Disclosure.new(title: t(".how_title"), variant: :card, align: "left", body_class: "mt-4") do %>
-    <%= render "zakat/walkthrough", steps: @steps, result: @result, counted: @counted, hidden_zero_count: @hidden_zero_count %>
+    <%= render "zakat/walkthrough", walkthrough: @walkthrough, result: @result %>
   <% end %>
 
   <%= render DS::Disclosure.new(title: t(".monthly_title"), variant: :card, align: "left", body_class: "mt-4") do %>

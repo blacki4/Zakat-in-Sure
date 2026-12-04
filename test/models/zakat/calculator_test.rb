@@ -10,6 +10,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
 
     # Gold at 100 USD per pure gram: the 24k gold nisab is 85 × 100 = 8,500 USD.
     stub_metal_price(100)
+    Zakat::MetalPrice.stubs(:prefetch)
   end
 
   # ----- Status and amount -----

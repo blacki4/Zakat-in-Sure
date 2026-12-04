@@ -6,12 +6,11 @@ class Zakat::MetalPriceTest < ActiveSupport::TestCase
   setup do
     @provider = mock
     @date = Date.new(2026, 12, 3)
-    Rails.cache.clear
   end
 
-  test "converts the troy ounce price to a price per gram" do
-    @provider.expects(:fetch_exchange_rate).with(from: "XAU", to: "ILS", date: @date)
-      .returns(rate_response(11_927, @date))
+  test "converts the stored troy ounce price to a price per gram" do
+    store("XAU", "ILS", @date, 11_927)
+    @provider.expects(:fetch_exchange_rates).never
 
     quote = price(:gold, "ILS").quote
 
@@ -20,39 +19,49 @@ class Zakat::MetalPriceTest < ActiveSupport::TestCase
     assert_equal (BigDecimal("11927") / BigDecimal("31.1034768")).round(4), quote.per_gram
   end
 
-  test "uses XAG for silver" do
-    @provider.expects(:fetch_exchange_rate).with(from: "XAG", to: "USD", date: @date)
-      .returns(rate_response(45, @date))
+  test "fetches the lookback window in one request on a miss and stores it" do
+    @provider.expects(:fetch_exchange_rates)
+      .with(from: "XAG", to: "USD", start_date: @date - 5, end_date: @date)
+      .once
+      .returns(rates_response("XAG", "USD", { @date - 1 => 44, @date => 45 }))
 
     assert_equal (BigDecimal("45") / BigDecimal("31.1034768")).round(4), price(:silver, "USD").quote.per_gram
+    assert_equal 2, ExchangeRate.where(from_currency: "XAG", to_currency: "USD").count
+
+    # A second lookup reads the stored price.
+    price(:silver, "USD").quote
   end
 
-  test "walks back to an earlier day when a day is missing" do
-    @provider.expects(:fetch_exchange_rate).with(from: "XAG", to: "USD", date: @date)
-      .returns(provider_error_response(StandardError.new("no data")))
-    @provider.expects(:fetch_exchange_rate).with(from: "XAG", to: "USD", date: @date - 1)
-      .returns(rate_response(44, @date - 1))
+  test "uses the latest earlier day when the date itself has no price" do
+    @provider.expects(:fetch_exchange_rates).returns(rates_response("XAU", "JOD", { @date - 2 => 2_600 }))
 
-    assert_equal @date - 1, price(:silver, "USD").quote.date
+    assert_equal @date - 2, price(:gold, "JOD").quote.date
   end
 
-  test "returns nil when no price is found in the lookback window" do
-    @provider.stubs(:fetch_exchange_rate).returns(provider_error_response(StandardError.new("down")))
+  test "returns nil when the provider fails and nothing is stored" do
+    @provider.expects(:fetch_exchange_rates).returns(provider_error_response(StandardError.new("down")))
 
     assert_nil price(:gold, "JOD").quote
   end
 
-  test "caches a found price" do
-    with_memory_cache do
-      @provider.expects(:fetch_exchange_rate).once.returns(rate_response(3_700, @date))
+  test "prefetch stores a whole range with one request" do
+    start_date = Date.new(2026, 1, 31)
+    days = (start_date - 5..@date).index_with { 3_000 }
+    provider = @provider
+    provider.expects(:fetch_exchange_rates).once
+      .with(from: "XAU", to: "USD", start_date: start_date - 5, end_date: @date)
+      .returns(rates_response("XAU", "USD", days))
+    Provider::Frankfurter.stubs(:new).returns(provider)
 
-      2.times { price(:gold, "USD").quote }
-    end
+    Zakat::MetalPrice.prefetch(metal: :gold, currency: "USD", start_date: start_date, end_date: @date)
+
+    assert_equal days.size, ExchangeRate.where(from_currency: "XAU", to_currency: "USD").count
   end
 
   test "never asks for a future date" do
-    @provider.expects(:fetch_exchange_rate).with(from: "XAU", to: "USD", date: Date.current)
-      .returns(rate_response(3_700, Date.current))
+    @provider.expects(:fetch_exchange_rates)
+      .with(from: "XAU", to: "USD", start_date: Date.current - 5, end_date: Date.current)
+      .returns(rates_response("XAU", "USD", { Date.current => 3_700 }))
 
     Zakat::MetalPrice.new(metal: :gold, currency: "USD", date: Date.current + 10, provider: @provider).quote
   end
@@ -66,15 +75,13 @@ class Zakat::MetalPriceTest < ActiveSupport::TestCase
       Zakat::MetalPrice.new(metal: metal, currency: currency, date: @date, provider: @provider)
     end
 
-    def rate_response(rate, date)
-      provider_success_response(Provider::ExchangeRateConcept::Rate.new(date: date, from: "XAU", to: "USD", rate: rate))
+    def store(from, to, date, rate)
+      ExchangeRate.create!(from_currency: from, to_currency: to, date: date, rate: rate)
     end
 
-    def with_memory_cache
-      original = Rails.cache
-      Rails.cache = ActiveSupport::Cache::MemoryStore.new
-      yield
-    ensure
-      Rails.cache = original
+    def rates_response(from, to, rates_by_date)
+      provider_success_response(rates_by_date.map do |date, rate|
+        Provider::ExchangeRateConcept::Rate.new(date: date, from: from, to: to, rate: rate)
+      end)
     end
 end

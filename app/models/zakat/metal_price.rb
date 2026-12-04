@@ -5,12 +5,15 @@
 # ExchangeRate.find_or_fetch_rate because installs configured with the Yahoo
 # exchange-rate provider cannot price metals, and that path returns nil
 # silently for them.
+#
+# Quotes are stored in Sure's exchange_rates table (XAU and XAG are ISO 4217
+# codes), so each day is fetched once and survives restarts, whatever the
+# cache store. A miss asks for the whole lookback window in one request.
 module Zakat
   class MetalPrice
     GRAMS_PER_TROY_OUNCE = BigDecimal("31.1034768")
     CODES = { gold: "XAU", silver: "XAG" }.freeze
     LOOKBACK_DAYS = 5
-    CACHE_TTL = 12.hours
 
     Quote = Data.define(:metal, :currency, :date, :per_gram, :source)
 
@@ -18,6 +21,12 @@ module Zakat
       # Price of one gram of pure metal, or nil when no price can be found.
       def per_gram(metal:, currency:, date:)
         new(metal: metal, currency: currency, date: date).quote
+      end
+
+      # Stores every day in a range with one request, so a series of lookups
+      # (the monthly breakdown) reads from the database.
+      def prefetch(metal:, currency:, start_date:, end_date:)
+        new(metal: metal, currency: currency, date: end_date).fetch_range(start_date - LOOKBACK_DAYS)
       end
     end
 
@@ -31,45 +40,51 @@ module Zakat
     end
 
     def quote
-      per_ounce, rate_date = cached_ounce_price
-      return nil if per_ounce.nil?
+      rate = stored_rate || fetch_range(date - LOOKBACK_DAYS) && stored_rate
+      return nil if rate.nil?
 
       Quote.new(
         metal: metal,
         currency: currency,
-        date: rate_date,
-        per_gram: (per_ounce / GRAMS_PER_TROY_OUNCE).round(4),
+        date: rate.date,
+        per_gram: (rate.rate.to_d / GRAMS_PER_TROY_OUNCE).round(4),
         source: "frankfurter"
       )
+    end
+
+    # Fetches the ounce prices from start_date to the quote date and stores
+    # them. Returns true when at least one price was stored.
+    def fetch_range(start_date)
+      response = provider.fetch_exchange_rates(from: code, to: currency, start_date: start_date, end_date: date)
+      return false unless response.success?
+
+      rows = Array(response.data).filter_map do |rate|
+        next if rate.date > date || !rate.rate.to_f.positive?
+
+        { from_currency: code, to_currency: currency, date: rate.date, rate: rate.rate }
+      end
+      return false if rows.empty?
+
+      ExchangeRate.upsert_all(rows, unique_by: %i[from_currency to_currency date])
+      true
     end
 
     private
       attr_reader :metal, :currency, :date
 
-      def cached_ounce_price
-        key = [ "zakat_metal_price", CODES[metal], currency, date.iso8601 ]
-        cached = Rails.cache.read(key)
-        return cached if cached
-
-        found = fetch_ounce_price
-        Rails.cache.write(key, found, expires_in: CACHE_TTL) if found
-        found
+      def code
+        CODES[metal]
       end
 
-      # Frankfurter carries rates over weekends, but a single day can still be
-      # missing, so walk back a few days before giving up.
-      def fetch_ounce_price
-        (0..LOOKBACK_DAYS).each do |offset|
-          response = provider.fetch_exchange_rate(from: CODES[metal], to: currency, date: date - offset)
-          next unless response.success? && response.data&.rate.to_f.positive?
-
-          return [ BigDecimal(response.data.rate.to_s), response.data.date ]
-        end
-
-        nil
+      # Latest stored price on or before the date, within the lookback window.
+      def stored_rate
+        ExchangeRate.where(from_currency: code, to_currency: currency, date: (date - LOOKBACK_DAYS)..date)
+          .where("rate > 0")
+          .order(date: :desc)
+          .first
       end
 
-      # Short timeout and no retries: this runs while a page renders.
+      # Short timeout and no retries: this can run while a page renders.
       def provider
         @provider ||= Provider::Frankfurter.new(timeout: 5, max_retries: 0)
       end

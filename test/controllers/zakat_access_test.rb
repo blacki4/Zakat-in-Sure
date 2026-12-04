@@ -7,6 +7,7 @@ require "test_helper"
 class ZakatAccessTest < ActionDispatch::IntegrationTest
   setup do
     ensure_tailwind_build
+    Zakat::MetalPrice.stubs(:prefetch)
     Zakat::MetalPrice.stubs(:per_gram).returns(
       Zakat::MetalPrice::Quote.new(metal: :gold, currency: "USD", date: Date.current, per_gram: BigDecimal("1"), source: "test")
     )

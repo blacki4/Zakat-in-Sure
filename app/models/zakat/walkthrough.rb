@@ -18,21 +18,39 @@ module Zakat
       [ counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step ].compact
     end
 
+    # Lines that add to the total, largest first.
+    def counted_items
+      @counted_items ||= result.line_items.select { |item| item.zakatable.amount.positive? }
+        .sort_by { |item| -item.zakatable.amount }
+    end
+
+    # Lines with value that the rule leaves out, such as long-term shares
+    # when only their dividends count. Shown with what was left out.
+    def uncounted_items
+      @uncounted_items ||= result.line_items.select { |item| item.zakatable.amount.zero? && item.converted.amount.positive? }
+    end
+
+    # Lines with a zero or negative balance, listed only as a count.
+    def empty_item_count
+      result.line_items.size - counted_items.size - uncounted_items.size
+    end
+
     private
       attr_reader :result, :debt_mode
 
       def counted_step
-        rule_ids = result.line_items.map(&:rule_id).uniq + [ :combine_assets_for_nisab ]
+        rule_ids = counted_items.map(&:rule_id).uniq + [ :combine_assets_for_nisab ]
         rule_ids << :currencies_converted_on_zakat_date if converted_any?
 
         Step.new(key: :counted, outcome: :info, values: { total: result.total_assets }, rule_ids: rule_ids)
       end
 
       def excluded_step
-        return nil if result.exclusions.empty?
+        left_out = result.exclusions + uncounted_items
+        return nil if left_out.empty?
 
-        Step.new(key: :excluded, outcome: :info, values: { count: result.exclusions.size },
-                 rule_ids: result.exclusions.map(&:rule_id).uniq)
+        Step.new(key: :excluded, outcome: :info, values: { count: left_out.size },
+                 rule_ids: left_out.map(&:rule_id).uniq)
       end
 
       def debts_step
