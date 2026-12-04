@@ -3,7 +3,13 @@ import { Controller } from "@hotwired/stimulus";
 // Shows only the nisab fields that apply: metal and purity for a price-based
 // nisab (purity for gold only), the amount for a fixed nisab.
 export default class extends Controller {
-  static targets = ["source", "standard", "metalFields", "goldFields", "manualFields"];
+  static targets = [
+    "source",
+    "standard",
+    "metalFields",
+    "goldFields",
+    "manualFields",
+  ];
 
   connect() {
     this.update();
