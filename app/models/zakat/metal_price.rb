@@ -40,8 +40,8 @@ module Zakat
     end
 
     def quote
-      rate = stored_rate || fetch_range(date - LOOKBACK_DAYS) && stored_rate
-      return nil if rate.nil?
+      rate = stored_rate || (fetch_range(date - LOOKBACK_DAYS) && stored_rate)
+      return nil unless rate
 
       Quote.new(
         metal: metal,
