@@ -1,0 +1,80 @@
+<%# locals: (result:, rules_used:) %>
+
+<% percent = ->(ratio) { number_to_percentage(ratio * 100, precision: 2, strip_insignificant_zeros: true) } %>
+<% rate_text = ->(row) {
+     next t(".same_currency") if row.fx_rate.nil?
+     t(".fx_rate", from: row.original.currency.iso_code, to: row.converted.currency.iso_code,
+       rate: number_with_precision(row.fx_rate, precision: 4, strip_insignificant_zeros: true))
+   } %>
+
+<%= turbo_frame_tag "zakat_explanation" do %>
+  <div class="space-y-4">
+    <h2 class="text-lg font-medium text-primary"><%= t(".title") %></h2>
+
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h3 class="text-sm font-medium text-primary"><%= t(".assets") %></h3>
+      <% if result.line_items.any? %>
+        <%= render DS::Table.new(rows: result.line_items, inset: true, label: t(".assets")) do |table| %>
+          <% table.with_column(t(".account"), row_header: true) do |item| %>
+            <span class="block text-primary"><%= item.account_name %></span>
+            <span class="block text-xs text-secondary">
+              <%= t("zakat.asset_kinds.#{item.asset_kind}") %>
+              <% if item.quantity_grams %>
+                · <%= t(".grams", grams: number_with_precision(item.quantity_grams, precision: 2, strip_insignificant_zeros: true)) %>
+              <% end %>
+              <% if item.karat %>
+                · <%= t("zakat_settings.edit.karat", karat: item.karat) %>
+              <% end %>
+            </span>
+          <% end %>
+          <% table.with_column(t(".original"), numeric: true, class: "privacy-sensitive") { |item| format_money(item.original) } %>
+          <% table.with_column(t(".exchange_rate"), class: "text-secondary") { |item| rate_text.call(item) } %>
+          <% table.with_column(t(".converted"), numeric: true, class: "privacy-sensitive") { |item| format_money(item.converted) } %>
+          <% table.with_column(t(".share_counted"), numeric: true) { |item| percent.call(item.included_ratio) } %>
+          <% table.with_column(t(".zakatable"), numeric: true, class: "privacy-sensitive") { |item| format_money(item.zakatable) } %>
+          <% table.with_column(t(".rule"), class: "text-secondary") { |item| t("zakat.rules.#{item.rule_id}.name") } %>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-secondary"><%= t(".no_assets") %></p>
+      <% end %>
+    <% end %>
+
+    <% if result.deductions.any? %>
+      <%= render DS::Card.new(class: "gap-3") do %>
+        <h3 class="text-sm font-medium text-primary"><%= t(".deductions") %></h3>
+        <%= render DS::Table.new(rows: result.deductions, inset: true, label: t(".deductions")) do |table| %>
+          <% table.with_column(t(".account"), row_header: true) { |deduction| deduction.account_name } %>
+          <% table.with_column(t(".original"), numeric: true, class: "privacy-sensitive") { |deduction| format_money(deduction.original) } %>
+          <% table.with_column(t(".exchange_rate"), class: "text-secondary") { |deduction| rate_text.call(deduction) } %>
+          <% table.with_column(t(".converted"), numeric: true, class: "privacy-sensitive") { |deduction| format_money(deduction.converted) } %>
+          <% table.with_column(t(".deducted"), numeric: true, class: "privacy-sensitive") { |deduction| format_money(-deduction.deducted) } %>
+          <% table.with_column(t(".rule"), class: "text-secondary") { |deduction| t("zakat.rules.#{deduction.rule_id}.name") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if result.exclusions.any? %>
+      <%= render DS::Card.new(class: "gap-3") do %>
+        <h3 class="text-sm font-medium text-primary"><%= t(".exclusions") %></h3>
+        <%= render DS::Table.new(rows: result.exclusions, inset: true, label: t(".exclusions")) do |table| %>
+          <% table.with_column(t(".account"), row_header: true) { |exclusion| exclusion.account_name } %>
+          <% table.with_column(t(".reason")) { |exclusion| t("zakat.exclusion_reasons.#{exclusion.reason}") } %>
+          <% table.with_column(t(".rule"), class: "text-secondary") { |exclusion| t("zakat.rules.#{exclusion.rule_id}.name") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h3 class="text-sm font-medium text-primary"><%= t(".rules_used") %></h3>
+      <ul class="space-y-3">
+        <% rules_used.each do |rule_id| %>
+          <li id="<%= "zakat_rule_#{rule_id}" %>">
+            <p class="text-sm font-medium text-primary"><%= t("zakat.rules.#{rule_id}.name") %></p>
+            <p class="text-sm text-secondary"><%= t("zakat.rules.#{rule_id}.description") %></p>
+          </li>
+        <% end %>
+      </ul>
+      <p class="text-xs text-subdued"><%= t(".sources_note") %></p>
+    <% end %>
+  </div>
+<% end %>

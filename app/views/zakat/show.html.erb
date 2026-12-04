@@ -80,4 +80,6 @@
       <%= render DS::DetailRow.new(label: t(".amount_due"), value: format_money(@result.amount_due), align: :center, value_class: "font-medium privacy-sensitive") %>
     </dl>
   <% end %>
+
+  <%= render "zakat/explanation", result: @result, rules_used: @rules_used %>
 </div>

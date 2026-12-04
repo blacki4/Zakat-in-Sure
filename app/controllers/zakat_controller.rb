@@ -4,11 +4,22 @@ class ZakatController < ApplicationController
     @result = calculator.call
     @settings = calculator.settings
     @next_zakat_date = next_zakat_date(@settings)
+    @rules_used = rules_used(@result)
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), nil ] ]
   end
 
   private
+    # The rules cited by the result's lines, plus the method rules every
+    # calculation applies (rate, combining assets, hawl, conversion date).
+    def rules_used(result)
+      method_rules = %i[rate_2_5_percent combine_assets_for_nisab hawl_one_lunar_year]
+      converted = (result.line_items + result.deductions).any? { |row| row.fx_rate }
+      method_rules << :currencies_converted_on_zakat_date if converted
+
+      (result.rule_ids + method_rules).uniq
+    end
+
     # Today counts when it is the Zakat date itself.
     def next_zakat_date(settings)
       return unless settings.zakat_date_set?

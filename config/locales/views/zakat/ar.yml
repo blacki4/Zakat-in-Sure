@@ -71,6 +71,120 @@ ar:
       debt_due_now: دَين حالّ
       debt_deferred: دَين مؤجّل
       excluded: لا يُحتسب
+    explanation:
+      title: كيف حُسبت
+      assets: ما يُحتسب
+      no_assets: لا توجد حسابات تُحتسب.
+      deductions: الديون المخصومة
+      exclusions: ما لا يُحتسب
+      account: الحساب
+      original: الرصيد
+      exchange_rate: سعر الصرف
+      same_currency: العملة نفسها
+      fx_rate: "1 %{from} = %{rate} %{to}"
+      converted: بعد التحويل
+      share_counted: النسبة المحتسبة
+      zakatable: الخاضع للزكاة
+      deducted: المخصوم
+      reason: السبب
+      rule: القاعدة
+      grams: "%{grams} غرام"
+      rules_used: القواعد المستخدمة
+      sources_note: المصادر وتعليل كل قاعدة موجودة في توثيق الزكاة.
+    asset_kinds:
+      cash: نقد
+      gold: ذهب
+      silver: فضة
+      stocks_trade: أسهم للمتاجرة
+      stocks_long_term: أسهم طويلة الأجل
+      crypto: عملات رقمية
+      receivable: دَين لك
+      trade_goods: عروض تجارة
+    exclusion_reasons:
+      exempt_personal_use: للاستعمال الشخصي، معفى
+      exempt_jewelry: حُليّ للاستعمال الشخصي، معفاة
+      exempt_rented_property: عقار مؤجَّر، تُحتسب الأجرة فقط
+      doubtful_receivable: مشكوك في سداده
+      deferred_debt: دَين غير حالّ، لا يُخصم
+      unsupported_type: غير مدعوم أو مُعدّ لعدم الاحتساب
+      no_exchange_rate: لا يوجد سعر صرف لهذه العملة
+      no_metal_price: لا يتوفر سعر للمعدن
+    rules:
+      cash_full:
+        name: النقد يُحتسب كاملًا
+        description: تُحتسب النقود وأرصدة البنوك بقيمتها الكاملة.
+      gold_stored_market_value:
+        name: الذهب المدّخر بسعر السوق
+        description: يُحتسب الذهب المدّخر أو المستثمر بسعر اليوم بحسب وزنه وعياره.
+      silver_stored_market_value:
+        name: الفضة المدّخرة بسعر السوق
+        description: تُحتسب الفضة المدّخرة أو المستثمرة بسعر اليوم بحسب وزنها.
+      stocks_trade_full:
+        name: أسهم المتاجرة كاملة
+        description: تُحتسب الأسهم المشتراة بقصد البيع والربح بقيمتها السوقية كاملة.
+      stocks_long_term_dividends:
+        name: الأسهم طويلة الأجل، الأرباح فقط
+        description: في الأسهم طويلة الأجل تُحتسب الأرباح الموزّعة فقط، بحسب إعدادك.
+      stocks_long_term_full_value:
+        name: الأسهم طويلة الأجل بقيمتها كاملة
+        description: تُحتسب الأسهم طويلة الأجل بقيمتها السوقية كاملة، بحسب إعدادك.
+      crypto_market_value:
+        name: العملات الرقمية بسعر السوق
+        description: تُحتسب العملات الرقمية بقيمتها السوقية في تاريخ الزكاة.
+      receivable_collectible:
+        name: الدَّين المرجوّ لك
+        description: الديون التي تتوقع سدادها تُحتسب كأنها في يدك.
+      trade_goods_market_value:
+        name: عروض التجارة بسعر السوق
+        description: تُحتسب البضائع المعدّة للبيع بقيمتها السوقية.
+      debt_due_now:
+        name: تُخصم الديون الحالّة
+        description: تُطرح الديون الواجب سدادها الآن قبل مقارنة المال بالنصاب، بحسب إعدادك.
+      loan_next_12_months:
+        name: أقساط القرض للأشهر الاثني عشر القادمة
+        description: تُطرح فقط أقساط القرض المستحقة خلال العام القادم.
+      personal_use_exempt:
+        name: ما للاستعمال الشخصي معفى
+        description: لا يُحتسب منزلك وسيارتك وسائر ما تستعمله شخصيًا.
+      jewelry_exempt:
+        name: الحُليّ الشخصية معفاة
+        description: لا تُحتسب حُليّ الذهب والفضة المعدّة للاستعمال الشخصي.
+      rented_property_exempt:
+        name: العقار المؤجَّر معفى
+        description: لا يُحتسب العقار الذي تؤجّره، وتُحتسب الأجرة التي تحتفظ بها.
+      receivable_doubtful_exempt:
+        name: الدَّين المشكوك في سداده
+        description: لا يُحتسب المال الذي يُستبعد استرداده حتى يُسدَّد.
+      deferred_debt_not_deducted:
+        name: الديون غير الحالّة لا تُخصم
+        description: لا تُطرح الديون طويلة الأجل إلا ما حلّ منها الآن.
+      unsupported_asset_type:
+        name: لا يُحتسب
+        description: هذا الحساب مُعدّ لعدم الاحتساب، أو نوعه غير مدعوم.
+      missing_exchange_rate:
+        name: سعر صرف مفقود
+        description: تعذّر تحويل الحساب إلى عملتك، فاستُبعد.
+      rate_2_5_percent:
+        name: نسبة 2.5٪
+        description: الزكاة ربع العشر (2.5٪) من صافي المال الخاضع للزكاة.
+      nisab_gold_85g:
+        name: نصاب 85 غرامًا من الذهب
+        description: لا تجب الزكاة إلا إذا بلغ المال قيمة 85 غرامًا من الذهب.
+      nisab_silver_595g:
+        name: نصاب 595 غرامًا من الفضة
+        description: لا تجب الزكاة إلا إذا بلغ المال قيمة 595 غرامًا من الفضة.
+      nisab_manual_amount:
+        name: نصاب بمبلغ ثابت
+        description: النصاب هو المبلغ الثابت الذي أدخلته، كالذي تعلنه هيئة فتوى.
+      hawl_one_lunar_year:
+        name: الحول القمري
+        description: يجب أن يبقى المال عند النصاب أو فوقه حولًا قمريًا كاملًا.
+      combine_assets_for_nisab:
+        name: ضمّ الأموال بعضها إلى بعض
+        description: تُجمع كل الأموال المحتسبة قبل مقارنتها بالنصاب.
+      currencies_converted_on_zakat_date:
+        name: التحويل في تاريخ الزكاة
+        description: تُحوَّل العملات الأخرى بسعر الصرف في تاريخ الزكاة.
   zakat_settings:
     edit:
       heading: إعدادات الزكاة

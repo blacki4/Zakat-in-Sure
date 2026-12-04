@@ -71,6 +71,120 @@ en:
       debt_due_now: Debt due now
       debt_deferred: Debt due later
       excluded: Not counted
+    explanation:
+      title: How this was worked out
+      assets: Counted
+      no_assets: No accounts are counted.
+      deductions: Debts deducted
+      exclusions: Not counted
+      account: Account
+      original: Balance
+      exchange_rate: Exchange rate
+      same_currency: Same currency
+      fx_rate: "1 %{from} = %{rate} %{to}"
+      converted: Converted
+      share_counted: Share counted
+      zakatable: Zakatable
+      deducted: Deducted
+      reason: Reason
+      rule: Rule
+      grams: "%{grams} g"
+      rules_used: Rules used
+      sources_note: Sources and the reasoning behind each rule are in the Zakat documentation.
+    asset_kinds:
+      cash: Cash
+      gold: Gold
+      silver: Silver
+      stocks_trade: Stocks for trading
+      stocks_long_term: Long-term stocks
+      crypto: Crypto
+      receivable: Money owed to you
+      trade_goods: Goods for sale
+    exclusion_reasons:
+      exempt_personal_use: Personal use, exempt
+      exempt_jewelry: Jewelry for personal use, exempt
+      exempt_rented_property: Rented property, only the rent counts
+      doubtful_receivable: Unlikely to be repaid
+      deferred_debt: Debt not due yet, not deducted
+      unsupported_type: Not supported or set to not counted
+      no_exchange_rate: No exchange rate for this currency
+      no_metal_price: No metal price available
+    rules:
+      cash_full:
+        name: Cash counts in full
+        description: Cash and bank balances count at their full value.
+      gold_stored_market_value:
+        name: Stored gold at market value
+        description: Gold kept as savings or investment counts at today's price for its weight and purity.
+      silver_stored_market_value:
+        name: Stored silver at market value
+        description: Silver kept as savings or investment counts at today's price for its weight.
+      stocks_trade_full:
+        name: Trading stocks in full
+        description: Stocks bought to sell for profit count at their full market value.
+      stocks_long_term_dividends:
+        name: Long-term stocks, dividends only
+        description: For stocks held long term, only the dividends count, following your setting.
+      stocks_long_term_full_value:
+        name: Long-term stocks at full value
+        description: Stocks held long term count at their full market value, following your setting.
+      crypto_market_value:
+        name: Crypto at market value
+        description: Crypto counts at its market value on the Zakat date.
+      receivable_collectible:
+        name: Money owed to you
+        description: Loans you expect to be repaid count as if you held the money.
+      trade_goods_market_value:
+        name: Goods for sale at market value
+        description: Stock held for sale counts at its market value.
+      debt_due_now:
+        name: Debts due now are deducted
+        description: Debts you must pay now are subtracted before checking the nisab, following your setting.
+      loan_next_12_months:
+        name: Next 12 months of a loan
+        description: Only the loan payments due in the coming year are subtracted.
+      personal_use_exempt:
+        name: Personal-use items are exempt
+        description: Your home, car and other things for personal use are not counted.
+      jewelry_exempt:
+        name: Personal jewelry is exempt
+        description: Gold and silver jewelry worn for personal use is not counted.
+      rented_property_exempt:
+        name: Rented property is exempt
+        description: A property you rent out is not counted; the rent you keep is.
+      receivable_doubtful_exempt:
+        name: Doubtful debts owed to you
+        description: Money you are unlikely to get back is not counted until it is repaid.
+      deferred_debt_not_deducted:
+        name: Debts not yet due are not deducted
+        description: Long-term debts are not subtracted, except what falls due now.
+      unsupported_asset_type:
+        name: Not counted
+        description: This account is set to not count, or its type is not supported.
+      missing_exchange_rate:
+        name: Missing exchange rate
+        description: The account could not be converted to your currency, so it is left out.
+      rate_2_5_percent:
+        name: Rate of 2.5%
+        description: Zakat is one fortieth (2.5%) of net zakatable wealth.
+      nisab_gold_85g:
+        name: Nisab of 85 g of gold
+        description: Zakat is due only when wealth reaches the value of 85 grams of gold.
+      nisab_silver_595g:
+        name: Nisab of 595 g of silver
+        description: Zakat is due only when wealth reaches the value of 595 grams of silver.
+      nisab_manual_amount:
+        name: Fixed nisab amount
+        description: The nisab is the fixed amount you entered, for example one announced by a fatwa council.
+      hawl_one_lunar_year:
+        name: One lunar year (hawl)
+        description: Wealth must have stayed at or above the nisab for a full lunar year.
+      combine_assets_for_nisab:
+        name: Assets are combined
+        description: All counted assets are added together before comparing with the nisab.
+      currencies_converted_on_zakat_date:
+        name: Converted on the Zakat date
+        description: Other currencies are converted at the exchange rate on the Zakat date.
   zakat_settings:
     edit:
       heading: Zakat settings

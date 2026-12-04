@@ -48,6 +48,35 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("zakat.show.zakat_date_not_set")
   end
 
+  test "explains each counted account with its rule, and lists the rules used" do
+    stub_metal_price(per_gram: 1)
+
+    get zakat_url
+
+    result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
+    assert result.line_items.any?, "fixtures should give at least one counted account"
+    assert_select "turbo-frame#zakat_explanation" do
+      result.line_items.each do |item|
+        assert_select "th", text: /#{Regexp.escape(item.account_name)}/
+        assert_select "td", text: I18n.t("zakat.rules.#{item.rule_id}.name")
+      end
+      assert_select "li#zakat_rule_rate_2_5_percent"
+      assert_select "li#zakat_rule_#{result.nisab.rule_id}"
+    end
+  end
+
+  test "every rule, asset kind and exclusion reason has en and ar text" do
+    %i[en ar].each do |locale|
+      Zakat::Rules::IDS.each do |id|
+        assert I18n.exists?("zakat.rules.#{id}.name", locale), "#{locale}: rule #{id} name"
+        assert I18n.exists?("zakat.rules.#{id}.description", locale), "#{locale}: rule #{id} description"
+      end
+      Zakat::Result::ASSET_KINDS.each { |kind| assert I18n.exists?("zakat.asset_kinds.#{kind}", locale), "#{locale}: #{kind}" }
+      Zakat::Result::EXCLUSION_REASONS.each { |reason| assert I18n.exists?("zakat.exclusion_reasons.#{reason}", locale), "#{locale}: #{reason}" }
+      ZakatAccountRule::CATEGORIES.each { |category| assert I18n.exists?("zakat.categories.#{category}", locale), "#{locale}: #{category}" }
+    end
+  end
+
   test "requires sign in" do
     reset!
 
