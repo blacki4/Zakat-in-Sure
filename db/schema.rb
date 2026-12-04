@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3172,6 +3172,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["status"], name: "index_wise_items_on_status"
   end
 
+  create_table "zakat_account_rules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "account_id", null: false
+    t.string "category", null: false
+    t.integer "gold_karat"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_zakat_account_rules_on_account_id", unique: true
+    t.index ["family_id"], name: "index_zakat_account_rules_on_family_id"
+    t.check_constraint "category::text = ANY (ARRAY['cash'::character varying, 'gold_stored'::character varying, 'gold_jewelry'::character varying, 'silver_stored'::character varying, 'silver_jewelry'::character varying, 'stocks_trade'::character varying, 'stocks_long_term'::character varying, 'crypto'::character varying, 'receivable_collectible'::character varying, 'receivable_doubtful'::character varying, 'trade_goods'::character varying, 'personal_use'::character varying, 'debt_due_now'::character varying, 'debt_deferred'::character varying, 'excluded'::character varying]::text[])", name: "chk_zakat_account_rules_category"
+    t.check_constraint "gold_karat IS NULL OR (gold_karat = ANY (ARRAY[24, 22, 21, 18]))", name: "chk_zakat_account_rules_gold_karat"
+  end
+
+  create_table "zakat_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "family_id", null: false
+    t.uuid "user_id", null: false
+    t.integer "hijri_month"
+    t.integer "hijri_day"
+    t.string "nisab_standard", default: "gold", null: false
+    t.integer "nisab_gold_karat", default: 24, null: false
+    t.string "nisab_source", default: "metal_price", null: false
+    t.decimal "manual_nisab_amount", precision: 19, scale: 4
+    t.string "manual_nisab_currency"
+    t.string "debt_mode", default: "due_now", null: false
+    t.string "long_term_stocks_mode", default: "dividends_only", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "user_id"], name: "index_zakat_settings_on_family_id_and_user_id", unique: true
+    t.index ["family_id"], name: "index_zakat_settings_on_family_id"
+    t.check_constraint "debt_mode::text = ANY (ARRAY['due_now'::character varying, 'none'::character varying]::text[])", name: "chk_zakat_settings_debt_mode"
+    t.check_constraint "hijri_day IS NULL OR hijri_day >= 1 AND hijri_day <= 30", name: "chk_zakat_settings_hijri_day"
+    t.check_constraint "hijri_month IS NULL OR hijri_month >= 1 AND hijri_month <= 12", name: "chk_zakat_settings_hijri_month"
+    t.check_constraint "long_term_stocks_mode::text = ANY (ARRAY['dividends_only'::character varying, 'full_value'::character varying]::text[])", name: "chk_zakat_settings_long_term_stocks_mode"
+    t.check_constraint "manual_nisab_amount IS NULL OR manual_nisab_amount > 0::numeric", name: "chk_zakat_settings_manual_nisab_amount"
+    t.check_constraint "nisab_gold_karat = ANY (ARRAY[24, 22, 21, 18])", name: "chk_zakat_settings_nisab_gold_karat"
+    t.check_constraint "nisab_source::text = ANY (ARRAY['metal_price'::character varying, 'manual_amount'::character varying]::text[])", name: "chk_zakat_settings_nisab_source"
+    t.check_constraint "nisab_standard::text = ANY (ARRAY['gold'::character varying, 'silver'::character varying]::text[])", name: "chk_zakat_settings_nisab_standard"
+  end
+
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
   add_foreign_key "account_shares", "accounts"
   add_foreign_key "account_shares", "users"
@@ -3385,4 +3424,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "zakat_account_rules", "accounts", on_delete: :cascade
+  add_foreign_key "zakat_account_rules", "families", on_delete: :cascade
+  add_foreign_key "zakat_settings", "families", on_delete: :cascade
+  add_foreign_key "zakat_settings", "users", on_delete: :cascade
 end
