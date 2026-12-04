@@ -19,6 +19,7 @@ ar:
       hijri_date_approx: "%{day} %{month} %{year} هـ (تقريبي)"
       accounts: الحسابات
       settings: الإعدادات
+      monthly_loading: جارٍ حساب التقديرات الشهرية…
       as_of: الأرصدة بتاريخ
       next_zakat_date: تاريخ الزكاة القادم
       zakat_date_not_set: لم يُحدَّد. اختر تاريخًا
@@ -185,6 +186,16 @@ ar:
       currencies_converted_on_zakat_date:
         name: التحويل في تاريخ الزكاة
         description: تُحوَّل العملات الأخرى بسعر الصرف في تاريخ الزكاة.
+    monthly:
+      title: شهرًا بشهر
+      estimate: تقدير
+      note: مقدار الزكاة لو كانت نهاية كل شهر هي تاريخ زكاتك. هذه تقديرات، ولا يُطبَّق فيها شرط الحول.
+      month_end: نهاية الشهر
+      zakatable: صافي المال الخاضع للزكاة
+      nisab: النصاب
+      estimated_zakat: الزكاة التقديرية
+      status: الحالة
+      unknown: غير معروف
   zakat_settings:
     edit:
       heading: إعدادات الزكاة

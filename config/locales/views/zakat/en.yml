@@ -19,6 +19,7 @@ en:
       hijri_date_approx: "%{day} %{month} %{year} AH (approx.)"
       accounts: Accounts
       settings: Settings
+      monthly_loading: Working out the monthly estimates…
       as_of: Balances as of
       next_zakat_date: Next Zakat date
       zakat_date_not_set: Not set. Choose a date
@@ -185,6 +186,16 @@ en:
       currencies_converted_on_zakat_date:
         name: Converted on the Zakat date
         description: Other currencies are converted at the exchange rate on the Zakat date.
+    monthly:
+      title: Month by month
+      estimate: Estimate
+      note: What Zakat would be if each month end were your Zakat date. These are estimates; the one-lunar-year check is not applied.
+      month_end: Month end
+      zakatable: Net zakatable wealth
+      nisab: Nisab
+      estimated_zakat: Estimated Zakat
+      status: Status
+      unknown: Unknown
   zakat_settings:
     edit:
       heading: Zakat settings

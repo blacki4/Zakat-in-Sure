@@ -502,6 +502,7 @@ Rails.application.routes.draw do
   resource :plan, only: :show
 
   resource :zakat, only: :show, controller: "zakat" do
+    get :monthly
     resource :settings, only: %i[edit update], controller: "zakat_settings"
     resources :accounts, only: %i[index update], controller: "zakat_account_rules"
   end

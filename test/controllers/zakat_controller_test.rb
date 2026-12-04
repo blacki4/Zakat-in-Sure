@@ -77,6 +77,35 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the results page loads the monthly estimates lazily" do
+    stub_metal_price(per_gram: 1)
+
+    get zakat_url
+
+    assert_select "turbo-frame#zakat_monthly[loading=lazy][src^='#{monthly_zakat_path}']"
+  end
+
+  test "monthly shows twelve month ends, newest first, labelled as an estimate" do
+    stub_metal_price(per_gram: 1)
+
+    get monthly_zakat_url
+
+    assert_response :success
+    assert_select "turbo-frame#zakat_monthly" do
+      assert_select "tbody tr", count: 12
+      assert_select "tbody tr:first-child th", text: I18n.l(previous_month_end, format: :long)
+    end
+    assert_includes response.body, I18n.t("zakat.monthly.estimate")
+  end
+
+  test "monthly marks the nisab unknown when no metal price is available" do
+    Zakat::MetalPrice.stubs(:per_gram).returns(nil)
+
+    get monthly_zakat_url
+
+    assert_includes response.body, I18n.t("zakat.monthly.unknown")
+  end
+
   test "requires sign in" do
     reset!
 
@@ -86,6 +115,11 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def previous_month_end
+      today = Date.current
+      today == today.end_of_month ? today : today.prev_month.end_of_month
+    end
+
     def stub_metal_price(per_gram:)
       Zakat::MetalPrice.stubs(:per_gram).returns(
         Zakat::MetalPrice::Quote.new(metal: :gold, currency: @user.family.currency, date: Date.current,

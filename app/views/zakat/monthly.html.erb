@@ -1,0 +1,17 @@
+<%= turbo_frame_tag "zakat_monthly" do %>
+  <%= render DS::Card.new(class: "gap-3") do %>
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+      <%= render DS::Pill.new(label: t(".estimate"), tone: :neutral, marker: false) %>
+    </div>
+    <p class="text-sm text-secondary"><%= t(".note") %></p>
+
+    <%= render DS::Table.new(rows: @estimates, inset: true, label: t(".title")) do |table| %>
+      <% table.with_column(t(".month_end"), row_header: true) { |estimate| l(estimate.month_end, format: :long) } %>
+      <% table.with_column(t(".zakatable"), numeric: true, class: "privacy-sensitive") { |estimate| format_money(estimate.zakatable) } %>
+      <% table.with_column(t(".nisab"), numeric: true) { |estimate| estimate.nisab ? format_money(estimate.nisab) : t(".unknown") } %>
+      <% table.with_column(t(".estimated_zakat"), numeric: true, class: "privacy-sensitive") { |estimate| format_money(estimate.estimated_zakat) } %>
+      <% table.with_column(t(".status"), align: :right) { |estimate| render "zakat/status_pill", status: estimate.status } %>
+    <% end %>
+  <% end %>
+<% end %>

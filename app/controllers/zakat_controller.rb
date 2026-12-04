@@ -9,6 +9,13 @@ class ZakatController < ApplicationController
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), nil ] ]
   end
 
+  # Loaded lazily into the results page: one calculation per month end.
+  def monthly
+    calculator = Zakat::Calculator.new(family: Current.family, user: Current.user, as_of: Date.current)
+    @estimates = calculator.monthly_breakdown(months: 12).reverse
+    render layout: false
+  end
+
   private
     # The rules cited by the result's lines, plus the method rules every
     # calculation applies (rate, combining assets, hawl, conversion date).

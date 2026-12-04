@@ -1,0 +1,8 @@
+<%# locals: (status:) %>
+<% style = {
+     due: { tone: :warning, icon: "hand-coins" },
+     below_nisab: { tone: :neutral, icon: "circle-minus" },
+     hawl_incomplete: { tone: :info, icon: "hourglass" },
+     needs_input: { tone: :error, icon: "alert-circle" }
+   }.fetch(status) %>
+<%= render DS::Pill.new(label: t("zakat.show.statuses.#{status}"), tone: style[:tone], icon: style[:icon], marker: false) %>
