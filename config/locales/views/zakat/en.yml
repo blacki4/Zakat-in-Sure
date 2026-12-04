@@ -1,0 +1,55 @@
+---
+en:
+  zakat:
+    nav: Zakat
+    show:
+      title: Zakat
+      subtitle: What you owe this year, and how it was worked out.
+      amount_due: Amount due
+      statuses:
+        due: Zakat due
+        below_nisab: Below nisab
+        hawl_incomplete: Year not complete
+        needs_input: Needs input
+      status_explanations:
+        due: Your zakatable wealth is above the nisab, so %{rate} of it is due.
+        below_nisab: Your zakatable wealth is below the nisab, so no Zakat is due.
+        hawl_incomplete: Your wealth has not been above the nisab for a full lunar year yet.
+        needs_input: Zakat can't be worked out until the missing information is added.
+      hijri_date_approx: "%{day} %{month} %{year} AH (approx.)"
+      as_of: Balances as of
+      next_zakat_date: Next Zakat date
+      zakat_date_not_set: Not set yet
+      warnings:
+        no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
+        no_exchange_rate: "An exchange rate is missing, so some accounts are left out of the total."
+      nisab: Nisab
+      nisab_standard: Standard
+      nisab_standards:
+        gold: Gold, %{grams} g
+        silver: Silver, %{grams} g
+        manual: Fixed amount
+      nisab_value: Nisab value
+      price_per_gram: Price per gram
+      price_on: "%{price} on %{date}"
+      remaining_to_nisab: Remaining to nisab
+      nisab_reached: Reached
+      nisab_unknown: The nisab can't be worked out without a metal price or a fixed amount.
+      totals: Totals
+      total_assets: Zakatable assets
+      total_deductions: Debts deducted
+      net_zakatable: Net zakatable wealth
+      rate: Rate
+      hijri_months:
+        m1: Muharram
+        m2: Safar
+        m3: Rabi al-Awwal
+        m4: Rabi al-Thani
+        m5: Jumada al-Ula
+        m6: Jumada al-Akhirah
+        m7: Rajab
+        m8: Shaban
+        m9: Ramadan
+        m10: Shawwal
+        m11: Dhu al-Qadah
+        m12: Dhu al-Hijjah

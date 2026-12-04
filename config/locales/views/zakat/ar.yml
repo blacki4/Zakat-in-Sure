@@ -1,0 +1,55 @@
+---
+ar:
+  zakat:
+    nav: الزكاة
+    show:
+      title: الزكاة
+      subtitle: ما عليك من زكاة هذا العام، وكيف حُسبت.
+      amount_due: المبلغ المستحق
+      statuses:
+        due: الزكاة واجبة
+        below_nisab: دون النصاب
+        hawl_incomplete: لم يكتمل الحول
+        needs_input: معلومات ناقصة
+      status_explanations:
+        due: مالك الخاضع للزكاة فوق النصاب، فتجب فيه زكاة بنسبة %{rate}.
+        below_nisab: مالك الخاضع للزكاة دون النصاب، فلا زكاة عليك.
+        hawl_incomplete: لم يمضِ على بلوغ مالك النصاب حول قمري كامل بعد.
+        needs_input: لا يمكن حساب الزكاة حتى تُضاف المعلومات الناقصة.
+      hijri_date_approx: "%{day} %{month} %{year} هـ (تقريبي)"
+      as_of: الأرصدة بتاريخ
+      next_zakat_date: تاريخ الزكاة القادم
+      zakat_date_not_set: لم يُحدَّد بعد
+      warnings:
+        no_metal_price: "تعذّر إيجاد سعر للذهب أو الفضة، لذا النصاب غير معروف. حاول لاحقًا، أو حدّد مبلغًا ثابتًا للنصاب."
+        no_exchange_rate: "سعر صرف مفقود، لذا استُبعدت بعض الحسابات من المجموع."
+      nisab: النصاب
+      nisab_standard: المعيار
+      nisab_standards:
+        gold: الذهب، %{grams} غرام
+        silver: الفضة، %{grams} غرام
+        manual: مبلغ محدد
+      nisab_value: قيمة النصاب
+      price_per_gram: سعر الغرام
+      price_on: "%{price} بتاريخ %{date}"
+      remaining_to_nisab: المتبقي لبلوغ النصاب
+      nisab_reached: بلغ النصاب
+      nisab_unknown: لا يمكن حساب النصاب دون سعر للمعدن أو مبلغ محدد.
+      totals: المجاميع
+      total_assets: الأصول الخاضعة للزكاة
+      total_deductions: الديون المخصومة
+      net_zakatable: صافي المال الخاضع للزكاة
+      rate: النسبة
+      hijri_months:
+        m1: محرم
+        m2: صفر
+        m3: ربيع الأول
+        m4: ربيع الآخر
+        m5: جمادى الأولى
+        m6: جمادى الآخرة
+        m7: رجب
+        m8: شعبان
+        m9: رمضان
+        m10: شوال
+        m11: ذو القعدة
+        m12: ذو الحجة
