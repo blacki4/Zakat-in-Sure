@@ -14,6 +14,7 @@ module Zakat
       Rule.new(id: :silver_stored_market_value, kind: :asset, source: nil),
       Rule.new(id: :stocks_trade_full, kind: :asset, source: nil),
       Rule.new(id: :stocks_long_term_dividends, kind: :asset, source: nil),
+      Rule.new(id: :stocks_long_term_full_value, kind: :asset, source: nil),
       Rule.new(id: :crypto_market_value, kind: :asset, source: nil),
       Rule.new(id: :receivable_collectible, kind: :asset, source: nil),
       Rule.new(id: :trade_goods_market_value, kind: :asset, source: nil),
