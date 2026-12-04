@@ -1,0 +1,177 @@
+# Zakat
+
+Sure works out a user's Zakat from the balances it already keeps. The page is
+at `/zakat`. It shows whether Zakat is due, how much, the nisab used, and how
+every account was treated, with the rule behind each line. Nothing is stored
+except the user's settings and per-account categories, so the figure always
+reflects the latest balances, including edits to past months.
+
+The rulings follow the Hanbali school, as summarised in the team's research
+notes (Sarah and Deema, "Zakat calculator for Muslims inside Palestine").
+Where scholars differ, the user chooses in **Zakat settings**. This is a
+calculation aid, not a fatwa.
+
+## How the calculation works
+
+1. **Which accounts.** Each user sees only the accounts they own or that are
+   shared with them and included in their finances. Another family member's
+   private accounts never count.
+2. **The Zakat date.** Balances are read on the date the calculation is run.
+   The user also sets a yearly Hijri day (for example 1 Ramadan) in settings;
+   the page shows the next Gregorian date it falls on.
+3. **Each account counts by its category.** A category is chosen per account
+   on the **Zakat accounts** page. Without a choice, the account type decides
+   (see [Default categories](#default-categories)).
+4. **Currencies.** Every balance is converted to the family currency at the
+   exchange rate on the Zakat date. An account with no rate is left out and the
+   page warns about it.
+5. **Debts.** Debts due now are subtracted when the debt setting is on. Debts
+   due later are not.
+6. **Nisab.** Net wealth is compared with the nisab: the value of 85 g of gold
+   or 595 g of silver at that day's price, or a fixed amount the user enters.
+7. **Hawl.** Zakat is due when net wealth reaches the nisab on the Zakat date
+   and had also reached it 354 days (one lunar year) earlier.
+8. **Amount.** 2.5% of net zakatable wealth.
+
+The page also shows a month-by-month estimate for the last twelve month ends,
+treating each as if it were the Zakat date, without the hawl check.
+
+Code: `Zakat::Calculator` (calculation), `Zakat::Result` (what the page reads),
+`Zakat::Rules` (rule ids), `Zakat::MetalPrice` (gold and silver prices),
+`Zakat::HijriDate` (calendar), `ZakatSetting`, `ZakatAccountRule`.
+
+## Rules and sources
+
+Every line on the page cites one of these rule ids. Display names and
+descriptions are in `config/locales/views/zakat/{en,ar}.yml`.
+
+### Obligation, rate and conditions
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `rate_2_5_percent` | Zakat is 2.5% (a quarter of a tenth) of net zakatable wealth. | Obligation: Qur'an al-Baqarah 2:43, 2:110; at-Tawbah 9:71. Rate: team notes on cash and gold ("ربع العشر"). |
+| `hawl_one_lunar_year` | Due only if net wealth was at or above the nisab on the Zakat date and 354 days earlier. | Hawl is a Hijri year of 354 days, starting when wealth reaches the nisab. Sunan al-Tirmidhi 631, from Ibn Umar: no Zakat on acquired wealth until a year passes over it. |
+| `combine_assets_for_nisab` | All counted assets (cash, gold, silver, trade goods, receivables) are added together before comparing with the nisab. | Islamic Fiqh Council of the Muslim World League, resolution 6 (p. 101); Council of Senior Scholars, Saudi Arabia (1/88); Permanent Committee fatwas, 2nd collection (8/324); al-Mawsu'a al-Fiqhiyya (23/269, citing Ibn Qudama: no known disagreement); Ibn Baz, Majmu' Fatawa. |
+| `currencies_converted_on_zakat_date` | Accounts in other currencies are converted at the rate on the Zakat date and combined as one sum. | Team notes (PAL-Scholar): paper currencies are one kind of money and are combined; take one Zakat date and convert at that day's rate. |
+
+### Nisab
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `nisab_gold_85g` | Nisab is the value of 85 g of gold (20 dinars/mithqal) at the chosen purity. | Team notes on gold: 20 dinars = 85 g. Nisab of paper money equals 20 mithqal of gold or 140 mithqal of silver at the time Zakat is due. |
+| `nisab_silver_595g` | Nisab is the value of 595 g of pure silver. | Sheikh Hasan al-Yaddak, fatwa secretary (أمين الفتوى), as cited in the team notes: silver nisab is 595 g of pure silver (1000 fineness). |
+| `nisab_manual_amount` | Nisab is a fixed amount the user enters, for example one announced by a fatwa council. | User's choice; no ruling implied. |
+
+### Counted (assets)
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `cash_full` | Cash and bank balances count in full. | Team notes: Zakat is due on gold, silver and the paper money people use today. |
+| `gold_stored_market_value` | Gold kept as savings or investment counts at market value. | Team notes on gold: Zakat is due on gold that is traded or saved; no disagreement on this. |
+| `silver_stored_market_value` | Silver kept as savings (for example bars) counts at market value. | Sheikh Hasan al-Yaddak (team notes): silver kept for saving, such as bars, is zakatable. |
+| `stocks_trade_full` | Stocks held to trade count at full market value. | Islamic Fiqh Academy (OIC) and Saudi Council of Senior Scholars: shares bought to trade are trade goods, valued at market price on the Zakat date. |
+| `stocks_long_term_dividends` | Default. Long-term shares themselves are not counted; their dividends count as cash where they are paid. | Same sources: shares held for their yield are treated like rented property (mustaghallat); no Zakat on the share itself, only on the yield once a year passes. |
+| `stocks_long_term_full_value` | Optional setting. Long-term shares count at full market value. | User's choice, for those who follow the opinion that shares are zakatable in full (for example when the company's assets are trade goods). |
+| `crypto_market_value` | Crypto counts at market value on the Zakat date. | **Not covered in the team notes.** Treated like cash or trade goods; needs a source. |
+| `receivable_collectible` | Money owed to the user that is expected back counts every year, as if held. | IslamQA (summary of the preferred view): a debt likely to be repaid is zakatable yearly even before it is received; payment may be delayed until it is received. |
+| `trade_goods_market_value` | Goods held for sale count at current market value on the Zakat date, not at cost. | Sunan Abi Dawud 1562 (Samura ibn Jundab: the Prophet ﷺ told us to pay Sadaqa on what we prepare for sale); Ibn Qudama, al-Mughni (Zakat on trade goods); AAOIFI Shari'ah Standard 35 (Zakah). |
+
+### Deducted (debts)
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `debt_due_now` | Debts due now (credit cards, other liabilities by default) are subtracted, when the debt setting is "deduct". | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
+| `loan_next_12_months` | Registered, not used by the calculator yet. | Not in the team notes. |
+
+### Not counted (exclusions)
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `personal_use_exempt` | Home, car, furniture and other things for personal use are left out. | Sahih al-Bukhari 1464 and Sahih Muslim 982 (Abu Hurayra: no Sadaqa on a Muslim's slave or horse); Ibn Qudama, al-Mughni: consensus that things kept for personal use carry no Zakat. |
+| `jewelry_exempt` | Gold and silver jewelry worn for personal use is left out. | Team notes on gold: no Zakat on gold for adornment, only on stored gold. Sheikh Hasan al-Yaddak: same for silver. |
+| `rented_property_exempt` | A rented-out property is not counted; the rent counts as cash. | Team notes: no Zakat on land or buildings that are rented out. |
+| `receivable_doubtful_exempt` | Money owed to the user that is unlikely to be repaid is left out. | IslamQA: no Zakat on a doubtful debt; when it is received, the precaution is to pay for one year. |
+| `deferred_debt_not_deducted` | Debts not due yet (loans by default) are not subtracted. | Follows from `debt_due_now`: only what is due now is deducted. |
+| `unsupported_asset_type` | The account is set to "not counted", or its type is not supported (for example retirement accounts). | Outside what this feature covers. |
+| `missing_exchange_rate` | The account could not be converted, so it is left out and a warning is shown. | Technical, not a ruling. |
+
+## Settings
+
+Each user has their own settings (`ZakatSetting.for(user)`).
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Zakat date | Hijri day and month | not set |
+| Nisab based on | today's metal price / a fixed amount | metal price |
+| Metal | gold (85 g) / silver (595 g) | gold |
+| Gold purity | 24 / 22 / 21 / 18 karat | 24 |
+| Debts | deduct debts due now / don't deduct | deduct |
+| Long-term stocks | dividends only / full market value | dividends only |
+
+## Default categories
+
+Without a choice on the Zakat accounts page, `ZakatAccountRule.default_category_for`
+decides:
+
+| Account type | Default category |
+| --- | --- |
+| Depository | Cash |
+| Investment (gold subtype) | Gold, stored |
+| Investment (retirement and pension subtypes) | Not counted |
+| Investment (other) | Stocks held long term |
+| Crypto | Crypto |
+| Property, Vehicle, Other asset | Personal use |
+| Credit card, Other liability | Debt due now |
+| Loan | Debt due later |
+
+Only users with full control of an account can change its category, because
+the category applies to everyone in the family who can see that account.
+
+## Assumptions
+
+- **Hijri dates are approximate.** Sure uses the tabular (arithmetic) Islamic
+  calendar, 30-year cycle, astronomical epoch. It can differ from moon sighting
+  or Umm al-Qura by a day or two, and the page says "approx.".
+- **Metal prices** come from Frankfurter (XAU and XAG per troy ounce, converted
+  to grams in the family currency), looking back up to five days for a quote.
+  With no price, the nisab is unknown and the page asks for input.
+- **Balances** are the latest balance on or before the date. For investment
+  accounts, the account's cash is counted as cash and its holdings by the
+  long-term stocks setting.
+- **One Zakat date for everything.** Following the team notes, all money is
+  zakated together on one yearly date, and money received during the year is
+  counted with it. In the Hanbali school this is paying early (ta'jil) for
+  money whose own year has not passed, which is permitted.
+
+## Simplifications
+
+- **Hawl** is checked at two points: the Zakat date and 354 days earlier. A dip
+  below the nisab in between is not detected.
+- **Debts** are subtracted directly. The preferred view in the notes first sets
+  a debt against possessions the person does not need; Sure does not know which
+  possessions are surplus.
+- **Long-term shares** whose company assets are mostly trade goods should be
+  zakated on capital and profit. Sure cannot tell, so the user picks "full
+  market value" in settings for those.
+- **The monthly table** is an estimate: it treats each month end as the Zakat
+  date and skips the hawl check.
+
+## Not supported
+
+- Crops and fruit, and livestock (zakatable, but not represented in Sure).
+- Retirement and pension accounts (excluded by default).
+- Gold and silver by weight: a gold account is valued by its balance, not
+  grams times price.
+- Zakat on a doubtful debt for the year it is received.
+- Changing an asset from personal use to trade during the year (a new hawl
+  would start from that point).
+- Company Zakat (AAOIFI 35 covers it; Sure handles households).
+
+## Open questions for the team
+
+1. **Gold purity for the nisab.** The gold notes say 85 g at 21 karat; the
+   currency notes say 85 g of pure gold. The default is 24 karat.
+2. **Gold or silver nisab.** The default is gold "pending team decision". The
+   trade goods notes say the silver nisab is usually better for the poor.
+3. **Crypto** has no source in the notes.
+4. **`loan_next_12_months`** is registered but unused and has no source.

@@ -155,7 +155,7 @@ en:
         description: A property you rent out is not counted; the rent you keep is.
       receivable_doubtful_exempt:
         name: Doubtful debts owed to you
-        description: Money you are unlikely to get back is not counted until it is repaid.
+        description: Money you are unlikely to get back is not counted. When it is repaid, the safer course is to pay Zakat on it for one year.
       deferred_debt_not_deducted:
         name: Debts not yet due are not deducted
         description: Long-term debts are not subtracted, except what falls due now.
@@ -179,7 +179,7 @@ en:
         description: The nisab is the fixed amount you entered, for example one announced by a fatwa council.
       hawl_one_lunar_year:
         name: One lunar year (hawl)
-        description: Wealth must have stayed at or above the nisab for a full lunar year.
+        description: Zakat is due once a lunar year (354 days) has passed since wealth reached the nisab. Sure checks the nisab on the Zakat date and 354 days before.
       combine_assets_for_nisab:
         name: Assets are combined
         description: All counted assets are added together before comparing with the nisab.
