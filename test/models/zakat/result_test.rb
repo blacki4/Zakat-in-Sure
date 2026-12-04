@@ -70,7 +70,7 @@ class Zakat::ResultTest < ActiveSupport::TestCase
       deductions: [ deduction ],
       exclusions: [ Zakat::Result::Exclusion.new(account_id: "a3", account_name: "Home", reason: :exempt_personal_use, rule_id: :personal_use_exempt) ])
 
-    assert_equal %i[cash_full loan_next_12_months personal_use_exempt nisab_silver_595g], result.rule_ids
+    assert_equal %i[cash_full debt_due_now personal_use_exempt nisab_silver_595g], result.rule_ids
   end
 
   test "rejects unknown status, asset kind, rule id and ratio" do
@@ -104,7 +104,7 @@ class Zakat::ResultTest < ActiveSupport::TestCase
       Zakat::Result::Deduction.new(
         account_id: "a2", account_name: "Car loan",
         original: Money.new(deducted, "USD"), converted: Money.new(deducted, "USD"),
-        valued_on: @today, deducted: Money.new(deducted, "USD"), rule_id: :loan_next_12_months
+        valued_on: @today, deducted: Money.new(deducted, "USD"), rule_id: :debt_due_now
       )
     end
 

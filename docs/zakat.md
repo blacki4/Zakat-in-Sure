@@ -81,7 +81,6 @@ descriptions are in `config/locales/views/zakat/{en,ar}.yml`.
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
 | `debt_due_now` | Debts due now (credit cards, other liabilities by default) are subtracted, when the debt setting is "deduct". | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
-| `loan_next_12_months` | Registered, not used by the calculator yet. | Not in the team notes. |
 
 ### Not counted (exclusions)
 
@@ -167,11 +166,15 @@ the category applies to everyone in the family who can see that account.
   would start from that point).
 - Company Zakat (AAOIFI 35 covers it; Sure handles households).
 
-## Open questions for the team
+## Decisions and open questions
 
 1. **Gold purity for the nisab.** The gold notes say 85 g at 21 karat; the
-   currency notes say 85 g of pure gold. The default is 24 karat.
-2. **Gold or silver nisab.** The default is gold "pending team decision". The
-   trade goods notes say the silver nisab is usually better for the poor.
-3. **Crypto** has no source in the notes.
-4. **`loan_next_12_months`** is registered but unused and has no source.
+   currency notes say 85 g of pure gold. **Decision:** default to pure gold
+   (24 karat), as the currency notes state and as Dar al-Ifta in Jerusalem
+   prices it; users can pick 21 karat in settings.
+2. **Gold or silver nisab.** The trade goods notes say the silver nisab is
+   usually better for the poor. **Decision:** default to gold, matching the
+   currency notes and the local fatwa councils, who announce gold-based
+   amounts; users can pick silver in settings.
+3. **Crypto** has no source in the notes. It is counted at market value, like
+   cash or trade goods; this needs a source.

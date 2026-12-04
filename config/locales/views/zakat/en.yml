@@ -141,9 +141,6 @@ en:
       debt_due_now:
         name: Debts due now are deducted
         description: Debts you must pay now are subtracted before checking the nisab, following your setting.
-      loan_next_12_months:
-        name: Next 12 months of a loan
-        description: Only the loan payments due in the coming year are subtracted.
       personal_use_exempt:
         name: Personal-use items are exempt
         description: Your home, car and other things for personal use are not counted.
