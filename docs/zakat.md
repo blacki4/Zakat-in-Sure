@@ -147,6 +147,11 @@ the next visit and in reminder emails.
   parameter still wins, as elsewhere in Sure. A test fails if any English
   Zakat string lacks an Arabic translation.
 
+To add a language, copy `config/locales/views/zakat/en.yml` to
+`<locale>.yml`, translate it, and add the code to `ZakatSetting::LOCALES`;
+the switch then offers it. Right-to-left languages (Arabic, Persian, Hebrew,
+Urdu) are flipped by `ZakatHelper#zakat_dir`.
+
 ## Rules and sources
 
 Every line on the page cites one of these rule ids. Display names and
