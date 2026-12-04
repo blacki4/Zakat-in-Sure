@@ -96,6 +96,17 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "previous years load lazily and list what is still owed" do
+    stub_metal_price(per_gram: 1)
+
+    get zakat_url
+    assert_select "turbo-frame#zakat_history[loading=lazy][src^='#{history_zakat_path}']"
+
+    get history_zakat_url
+    assert_response :success
+    assert_select "turbo-frame#zakat_history li#zakat_rule_past_years_owed"
+  end
+
   test "the results page loads the monthly estimates lazily" do
     stub_metal_price(per_gram: 1)
 

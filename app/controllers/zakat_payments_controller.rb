@@ -6,8 +6,8 @@ class ZakatPaymentsController < ApplicationController
 
   def new
     @payment = payments.new(
-      paid_on: Date.current, amount: suggested_amount, currency: Current.family.currency,
-      recipient_kind: "organization", payment_method: "bank_transfer"
+      paid_on: Date.current, applies_on: past_zakat_date || Date.current, amount: suggested_amount,
+      currency: Current.family.currency, recipient_kind: "organization", payment_method: "bank_transfer"
     )
   end
 
@@ -34,7 +34,7 @@ class ZakatPaymentsController < ApplicationController
     end
 
     def set_result
-      @result = Zakat::Calculator.new(family: Current.family, user: Current.user, as_of: Date.current).call
+      @result = calculator(Date.current).call
       @accounts = payable_accounts
       @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t("zakat_payments.new.title"), nil ] ]
     end
@@ -46,9 +46,24 @@ class ZakatPaymentsController < ApplicationController
         .alphabetically
     end
 
-    # What is left to pay, or today's estimate when paying early.
+    # A past Zakat date, when paying an earlier year's Zakat late from the
+    # history list.
+    def past_zakat_date
+      date = Date.iso8601(params[:for].to_s)
+      date if date < Date.current
+    rescue Date::Error
+      nil
+    end
+
+    # What is left to pay for that year, today's remaining Zakat, or today's
+    # estimate when paying early.
     def suggested_amount
-      (@result.due? ? @result.remaining_due : @result.estimated_due)&.amount&.round(2)
+      result = past_zakat_date ? calculator(past_zakat_date).call : @result
+      (result.due? ? result.remaining_due : result.estimated_due)&.amount&.round(2)
+    end
+
+    def calculator(as_of)
+      Zakat::Calculator.new(family: Current.family, user: Current.user, as_of: as_of)
     end
 
     def record_transaction?
@@ -56,6 +71,6 @@ class ZakatPaymentsController < ApplicationController
     end
 
     def payment_params
-      params.require(:zakat_payment).permit(:amount, :paid_on, :recipient_kind, :recipient_name, :payment_method)
+      params.require(:zakat_payment).permit(:amount, :paid_on, :applies_on, :recipient_kind, :recipient_name, :payment_method)
     end
 end

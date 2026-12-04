@@ -4,13 +4,18 @@
     <p class="text-base text-secondary"><%= t(".intro") %></p>
   </header>
 
-  <% unless @result.due? %>
+  <% if @payment.applies_on < Date.current %>
+    <%= render DS::Alert.new(title: t(".past_year.title", year: Zakat::HijriDate.from_gregorian(@payment.applies_on).year), variant: :info) do %>
+      <p><%= t(".past_year.message", date: l(@payment.applies_on, format: :long)) %></p>
+    <% end %>
+  <% elsif !@result.due? %>
     <%= render DS::Alert.new(title: t(".early.title"), variant: :info) do %>
       <p><%= t(".early.message") %></p>
     <% end %>
   <% end %>
 
   <%= styled_form_with model: @payment, url: zakat_payments_path, class: "space-y-6" do |f| %>
+    <%= f.hidden_field :applies_on %>
     <% if @payment.errors.any? %>
       <%= render DS::Alert.new(message: @payment.errors.full_messages.to_sentence, variant: :error) %>
     <% end %>

@@ -51,6 +51,20 @@ class ZakatPaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, other_users_account.entries.count
   end
 
+  test "paying a past year's Zakat records it against that year's Zakat date" do
+    past = Date.current - 354
+
+    get new_zakat_payment_url(for: past.iso8601)
+    assert_response :success
+    assert_select "input[type=hidden][name='zakat_payment[applies_on]'][value=?]", past.iso8601
+
+    post zakat_payments_url, params: { zakat_payment: payment_params(applies_on: past.iso8601) }
+
+    payment = ZakatPayment.where(user: @user).last
+    assert_equal past, payment.applies_on
+    assert_equal Date.current, payment.paid_on
+  end
+
   test "rejects a future date" do
     post zakat_payments_url, params: { zakat_payment: payment_params(paid_on: Date.current + 3) }
 

@@ -43,7 +43,8 @@ module Zakat
 
       # Payments already made (kind: :payment)
       Rule.new(id: :payments_credited, kind: :payment),
-      Rule.new(id: :early_payment_allowed, kind: :payment)
+      Rule.new(id: :early_payment_allowed, kind: :payment),
+      Rule.new(id: :past_years_owed, kind: :payment)
     ].freeze
 
     IDS = ALL.map(&:id).freeze

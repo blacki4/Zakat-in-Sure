@@ -49,6 +49,8 @@ en:
       payment_name: "payment"
       delete_payment: "Delete this payment"
       how_title: See how we worked it out
+      history_title: "Previous years"
+      history_loading: "Working out previous years…"
       monthly_title: Month by month (estimate)
       disclaimer: This is a guide, not a fatwa. If you are unsure, ask a scholar you trust.
       hijri_months:
@@ -189,6 +191,20 @@ en:
       early_payment_allowed:
         name: "Paying early (ta'jil) is allowed"
         description: "Once your wealth reaches the nisab you may pay before the lunar year is complete, and it counts for that year."
+      past_years_owed:
+        name: "Unpaid Zakat from past years is still owed"
+        description: "Zakat that was due in a past year and not paid stays owed and is paid for each year by its own amount."
+    history:
+      owed: "You still owe %{amount} of Zakat from previous years."
+      nothing_owed: "Nothing is owed from previous years."
+      year: "%{year} AH"
+      zakat_date: "Zakat date: %{date}"
+      due: "Due:"
+      paid: "Paid:"
+      owed_short: "Still owed: %{amount}"
+      pay: "Pay"
+      paid_in_full: "Paid"
+      note: "Worked out from your balance history on each past Zakat date, less payments you recorded for that year."
     monthly:
       title: Month by month
       estimate: Estimate
@@ -254,6 +270,9 @@ en:
       person: "someone I know"
       organization: "a Zakat organization"
     new:
+      past_year:
+        title: "Paying the Zakat owed for %{year} AH"
+        message: "This payment counts for the Zakat that was due on %{date}."
       title: "Pay Zakat"
       intro: "Three short questions. Pay the way you prefer, then save it here so we take it off what you owe."
       early:

@@ -100,6 +100,12 @@
     <%= render "zakat/walkthrough", walkthrough: @walkthrough, result: @result %>
   <% end %>
 
+  <%= render DS::Disclosure.new(title: t(".history_title"), variant: :card, align: "left", body_class: "mt-4") do %>
+    <%= turbo_frame_tag "zakat_history", src: history_zakat_path(locale: locale_from_param), loading: :lazy do %>
+      <%= render "entries/loading", message: t(".history_loading") %>
+    <% end %>
+  <% end %>
+
   <%= render DS::Disclosure.new(title: t(".monthly_title"), variant: :card, align: "left", body_class: "mt-4") do %>
     <%= turbo_frame_tag "zakat_monthly", src: monthly_zakat_path(locale: locale_from_param), loading: :lazy do %>
       <%= render "entries/loading", message: t(".monthly_loading") %>

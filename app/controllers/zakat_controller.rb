@@ -17,6 +17,12 @@ class ZakatController < ApplicationController
     render layout: false
   end
 
+  # Loaded lazily into the results page: one calculation per past Zakat date.
+  def history
+    @history = Zakat::History.new(family: Current.family, user: Current.user)
+    render layout: false
+  end
+
   private
     # Today counts when it is the Zakat date itself.
     def next_zakat_date(settings)

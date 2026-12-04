@@ -20,8 +20,10 @@ class ZakatPayment < ApplicationRecord
 
   monetize :amount
 
+  before_validation { self.applies_on ||= paid_on }
+
   validates :amount, numericality: { greater_than: 0 }
-  validates :currency, :paid_on, presence: true
+  validates :currency, :paid_on, :applies_on, presence: true
   validates :recipient_kind, inclusion: { in: RECIPIENT_KINDS }
   validates :payment_method, inclusion: { in: PAYMENT_METHODS }
   validates :recipient_name, length: { maximum: 120 }
@@ -32,8 +34,9 @@ class ZakatPayment < ApplicationRecord
   scope :for_user, ->(user) { where(user: user) }
   scope :newest_first, -> { order(paid_on: :desc, created_at: :desc) }
 
-  # Payments credited to the Zakat due on `date`: the lunar year ending on it.
-  scope :credited_on, ->(date) { where(paid_on: (date - Zakat::Calculator::LUNAR_YEAR_DAYS + 1)..date) }
+  # Payments credited to the Zakat due on `date`: those that apply to the
+  # lunar year ending on it.
+  scope :credited_on, ->(date) { where(applies_on: (date - Zakat::Calculator::LUNAR_YEAR_DAYS + 1)..date) }
 
   # Adds the payment to the paying account's transactions, so the balance,
   # and with it the Zakat figure, reflects the money that left.
@@ -63,6 +66,7 @@ class ZakatPayment < ApplicationRecord
   private
     def paid_on_not_in_future
       errors.add(:paid_on, :in_future) if paid_on.present? && paid_on > Date.current
+      errors.add(:applies_on, :in_future) if applies_on.present? && applies_on > Date.current
     end
 
     def user_and_account_in_family
