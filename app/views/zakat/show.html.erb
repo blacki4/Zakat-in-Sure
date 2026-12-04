@@ -1,0 +1,80 @@
+<% status_pill = {
+     due: { tone: :warning, icon: "hand-coins" },
+     below_nisab: { tone: :neutral, icon: "circle-minus" },
+     hawl_incomplete: { tone: :info, icon: "hourglass" },
+     needs_input: { tone: :error, icon: "alert-circle" }
+   }.fetch(@result.status) %>
+
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <header>
+    <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+    <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
+  </header>
+
+  <% if @sample %>
+    <%= render DS::Alert.new(title: t(".sample_title"), message: t(".sample_body"), variant: :info) %>
+  <% end %>
+
+  <% if @result.status == :needs_input %>
+    <%= render DS::Alert.new(message: t(".needs_input_body"), variant: :warning) %>
+  <% end %>
+
+  <div class="grid grid-cols-1 @3xl:grid-cols-2 gap-4 items-stretch">
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-medium text-primary"><%= t(".amount_due") %></h2>
+        <%= render DS::Pill.new(label: t(".statuses.#{@result.status}"), tone: status_pill[:tone], icon: status_pill[:icon], marker: false) %>
+      </div>
+
+      <p class="text-3xl font-medium text-primary tabular-nums privacy-sensitive"><%= format_money(@result.amount_due) %></p>
+      <p class="text-sm text-secondary"><%= t(".status_explanations.#{@result.status}", rate: number_to_percentage(@result.rate * 100, precision: 1, strip_insignificant_zeros: true)) %></p>
+
+      <dl class="space-y-2">
+        <% if @result.zakat_date %>
+          <%= render DS::DetailRow.new(label: t(".zakat_date"), align: :center) do |row| %>
+            <% row.with_value do %>
+              <%= l(@result.zakat_date, format: :long) %>
+              <% if @hijri_zakat_date %>
+                <span class="block text-xs text-subdued">
+                  <%= t(".hijri_date_approx", day: @hijri_zakat_date.day, month: t(".hijri_months.m#{@hijri_zakat_date.month}"), year: @hijri_zakat_date.year) %>
+                </span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= render DS::DetailRow.new(label: t(".as_of"), value: l(@result.as_of, format: :long), align: :center) %>
+      </dl>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <h2 class="text-sm font-medium text-primary"><%= t(".nisab") %></h2>
+
+      <% if @result.nisab %>
+        <dl class="space-y-2">
+          <%= render DS::DetailRow.new(label: t(".nisab_standard"), value: t(".nisab_standards.#{@result.nisab.standard}", grams: @result.nisab.grams), align: :center) %>
+          <%= render DS::DetailRow.new(label: t(".nisab_value"), value: format_money(@result.nisab.value), align: :center, value_class: "privacy-sensitive") %>
+          <% if @result.nisab.price_per_gram %>
+            <%= render DS::DetailRow.new(label: t(".price_per_gram"), value: t(".price_on", price: format_money(@result.nisab.price_per_gram), date: l(@result.nisab.price_date, format: :long)), align: :center) %>
+          <% end %>
+          <%= render DS::DetailRow.new(label: t(".remaining_to_nisab"),
+                value: @result.remaining_to_nisab ? format_money(@result.remaining_to_nisab) : t(".nisab_reached"),
+                align: :center, value_class: "privacy-sensitive") %>
+        </dl>
+      <% else %>
+        <p class="text-sm text-secondary"><%= t(".nisab_unknown") %></p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <h2 class="text-sm font-medium text-primary"><%= t(".totals") %></h2>
+
+    <dl class="space-y-2">
+      <%= render DS::DetailRow.new(label: t(".total_assets"), value: format_money(@result.total_assets), align: :center, value_class: "privacy-sensitive") %>
+      <%= render DS::DetailRow.new(label: t(".total_deductions"), value: format_money(-@result.total_deductions), align: :center, value_class: "privacy-sensitive") %>
+      <%= render DS::DetailRow.new(label: t(".net_zakatable"), value: format_money(@result.net_zakatable), align: :center, value_class: "font-medium privacy-sensitive") %>
+      <%= render DS::DetailRow.new(label: t(".rate"), value: number_to_percentage(@result.rate * 100, precision: 1, strip_insignificant_zeros: true), align: :center) %>
+      <%= render DS::DetailRow.new(label: t(".amount_due"), value: format_money(@result.amount_due), align: :center, value_class: "font-medium privacy-sensitive") %>
+    </dl>
+  <% end %>
+</div>
