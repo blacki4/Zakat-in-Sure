@@ -58,6 +58,33 @@ Code: `Zakat::Calculator` (calculation), `Zakat::Result` (what the page reads),
 `Zakat::Rules` (rule ids), `Zakat::MetalPrice` (gold and silver prices),
 `Zakat::HijriDate` (calendar), `ZakatSetting`, `ZakatAccountRule`.
 
+## Paying Zakat and paying early (ta'jil)
+
+**Pay Zakat** (`/zakat/payments/new`, `ZakatPaymentsController`) asks three
+plain questions: who receives it (someone the user knows, or a Zakat
+organization, with a link that opens a map search for nearby Zakat committees
+using the browser's location), how it is paid (bank transfer, card on the
+organization's own site, cash), and how much and when. **Sure moves no
+money.** The user pays through their bank, card or by hand and records the
+payment (`ZakatPayment`). It can also be added to the paying account's
+transactions, so balances, and the Zakat figure, reflect the money that left.
+
+Payments made in the lunar year that ends on the Zakat date are credited
+against what is due (`Result#paid`, `#remaining_due`, `#fully_paid?`), and the
+walkthrough shows them as a final step.
+
+**Paying early.** In the Hanbali school Zakat may be paid before the lunar year
+completes once the full nisab is owned (Ibn Qudama, al-Mughni, Kitab al-Zakat:
+«متى وجد سبب وجوب الزكاة، وهو النصاب الكامل، جاز تقديم الزكاة»), based on the
+hadith of al-Abbas, who asked to pay early and was allowed (Sunan Abi Dawud
+1624, al-Tirmidhi 678, from Ali). So when wealth has reached the nisab but the
+year is not complete, the page offers to pay early with an estimate on today's
+wealth (`Result#estimated_due`); an early payment is credited when Zakat falls
+due. Below the nisab early payment is not offered, since it would not count as
+Zakat. Per al-Mughni, if wealth then falls below the nisab by more than what
+was paid early, the payment does not count as Zakat; Sure does not track this
+case and says so here.
+
 ## Rules and sources
 
 Every line on the page cites one of these rule ids. Display names and
@@ -103,6 +130,13 @@ should confirm the citation before the demo.
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
 | `debt_due_now` | Debts due now (credit cards, other liabilities by default, and overdrawn cash accounts) are subtracted, when the debt setting is "deduct". A liability with a zero or negative balance (an overpaid card) has nothing to deduct. | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
+
+### Payments
+
+| Rule id | What Sure does | Source |
+| --- | --- | --- |
+| `payments_credited` | Payments recorded in the lunar year before the Zakat date are taken off what is due. | Ibn Qudama, al-Mughni, Kitab al-Zakat (early payment counts for that year). |
+| `early_payment_allowed` | Early payment is offered once the nisab is reached and before the year completes. | Sunan Abi Dawud 1624 and al-Tirmidhi 678 (al-Abbas, from Ali); al-Mughni: permitted once the full nisab is owned. More than one year ahead has two narrations in al-Mughni; Sure credits only the current year. |
 
 ### Not counted (exclusions)
 
@@ -198,6 +232,11 @@ the category applies to everyone in the family who can see that account.
   rule, kind, reason and category has English and Arabic text and evidence.
 
 ## Not supported
+
+- Moving money. Sure records payments; it does not transfer funds or charge
+  cards.
+- Checking that an early payment still counts if wealth later drops below the
+  nisab by more than the amount paid early.
 
 - Crops and fruit, and livestock (zakatable, but not represented in Sure).
 - Retirement and pension accounts (excluded by default).
