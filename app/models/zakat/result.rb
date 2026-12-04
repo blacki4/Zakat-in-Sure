@@ -11,13 +11,13 @@ module Zakat
 
     # What kind of wealth a line is. Decides which Zakat rule applies.
     ASSET_KINDS = %i[
-      cash gold silver stocks_trade stocks_long_term receivable
-      property_for_sale rental_cash other_trade_goods
+      cash gold silver stocks_trade stocks_long_term crypto receivable trade_goods
     ].freeze
 
     # Why something is not counted.
     EXCLUSION_REASONS = %i[
-      exempt_personal_use unsupported_type no_exchange_rate no_metal_price
+      exempt_personal_use exempt_jewelry exempt_rented_property doubtful_receivable
+      deferred_debt unsupported_type no_exchange_rate no_metal_price
     ].freeze
 
     # One counted asset. `original` is the balance in the account's own
@@ -26,10 +26,10 @@ module Zakat
     # needed.
     LineItem = Data.define(
       :account_id, :account_name, :asset_kind, :original, :converted,
-      :fx_rate, :valued_on, :included_ratio, :zakatable, :rule_id, :quantity_grams
+      :fx_rate, :valued_on, :included_ratio, :zakatable, :rule_id, :quantity_grams, :karat
     ) do
-      def initialize(quantity_grams: nil, fx_rate: nil, **rest)
-        super(quantity_grams: quantity_grams, fx_rate: fx_rate, **rest)
+      def initialize(quantity_grams: nil, karat: nil, fx_rate: nil, **rest)
+        super(quantity_grams: quantity_grams, karat: karat, fx_rate: fx_rate, **rest)
         raise ArgumentError, "unknown asset_kind #{asset_kind.inspect}" unless ASSET_KINDS.include?(asset_kind)
         raise ArgumentError, "included_ratio must be between 0 and 1" unless (0..1).cover?(included_ratio)
         raise ArgumentError, "unknown rule_id #{rule_id.inspect}" unless Rules::IDS.include?(rule_id)
@@ -56,8 +56,10 @@ module Zakat
       end
     end
 
-    # The threshold in use. `standard` is :gold or :silver. The price is the
-    # user-entered price per gram, possibly in a currency other than `value`'s.
+    # The threshold in use. `standard` is :gold, :silver or :manual (an amount
+    # announced by a fatwa council). For metals, `price_per_gram` is the price
+    # used and `value` is grams × price in the result currency; for :manual,
+    # grams and price are nil.
     Nisab = Data.define(
       :standard, :grams, :price_per_gram, :price_currency, :price_date, :value, :rule_id
     )
@@ -94,6 +96,15 @@ module Zakat
     end
 
     def due? = status == :due
+
+    # How much more zakatable wealth would reach the nisab; nil when the nisab
+    # is unknown or already reached.
+    def remaining_to_nisab
+      return nil unless nisab&.value
+      return nil if net_zakatable >= nisab.value
+
+      nisab.value - net_zakatable
+    end
 
     # Every rule the result used, in the order first cited, for the
     # "rules used" panel.

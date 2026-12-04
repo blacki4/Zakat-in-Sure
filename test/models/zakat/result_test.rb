@@ -39,17 +39,28 @@ class Zakat::ResultTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.2778"), item.fx_rate
   end
 
-  test "a gold line carries its weight in grams" do
-    item = line_item(asset_kind: :gold, rule_id: :gold_market_value, quantity_grams: BigDecimal("100"))
+  test "a gold line carries its weight in grams and karat" do
+    item = line_item(asset_kind: :gold, rule_id: :gold_stored_market_value,
+                     quantity_grams: BigDecimal("100"), karat: 21)
 
     assert_equal BigDecimal("100"), item.quantity_grams
+    assert_equal 21, item.karat
   end
 
-  test "long term stocks can be partially included" do
-    item = line_item(asset_kind: :stocks_long_term, rule_id: :stocks_long_term_ratio,
+  test "a line can include only part of its value" do
+    item = line_item(asset_kind: :stocks_long_term, rule_id: :stocks_long_term_dividends,
                      included_ratio: BigDecimal("0.3"), zakatable: 3_000, converted: Money.new(10_000, "USD"))
 
     assert_equal BigDecimal("0.3"), item.included_ratio
+  end
+
+  test "remaining to nisab is the gap below the nisab, nil once reached" do
+    below = build_result(status: :below_nisab, nisab: nisab, line_items: [ line_item(zakatable: 500) ])
+    above = build_result(status: :due, nisab: nisab, line_items: [ line_item(zakatable: 1_000) ])
+
+    assert_equal Money.new(95, "USD"), below.remaining_to_nisab
+    assert_nil above.remaining_to_nisab
+    assert_nil build_result(status: :needs_input).remaining_to_nisab
   end
 
   test "rule ids lists each rule once in order of first use" do
@@ -57,9 +68,9 @@ class Zakat::ResultTest < ActiveSupport::TestCase
       nisab: nisab,
       line_items: [ line_item, line_item(rule_id: :cash_full) ],
       deductions: [ deduction ],
-      exclusions: [ Zakat::Result::Exclusion.new(account_id: "a3", account_name: "Home", reason: :exempt_personal_use, rule_id: :primary_home_exempt) ])
+      exclusions: [ Zakat::Result::Exclusion.new(account_id: "a3", account_name: "Home", reason: :exempt_personal_use, rule_id: :personal_use_exempt) ])
 
-    assert_equal %i[cash_full loan_next_12_months primary_home_exempt nisab_silver_595g], result.rule_ids
+    assert_equal %i[cash_full loan_next_12_months personal_use_exempt nisab_silver_595g], result.rule_ids
   end
 
   test "rejects unknown status, asset kind, rule id and ratio" do
