@@ -18,6 +18,18 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_select "dt", text: I18n.t("zakat.show.net_zakatable")
   end
 
+  test "below the nisab shows how much is left to reach it" do
+    stub_metal_price(per_gram: 1_000_000)
+
+    get zakat_url
+
+    result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
+    assert_equal :below_nisab, result.status
+    assert_includes response.body, I18n.t("zakat.show.statuses.below_nisab")
+    assert_select "dt", text: I18n.t("zakat.show.remaining_to_nisab")
+    assert_includes response.body, ApplicationController.helpers.format_money(result.remaining_to_nisab)
+  end
+
   test "warns when no metal price is available for the nisab" do
     Zakat::MetalPrice.stubs(:per_gram).returns(nil)
 
