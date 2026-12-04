@@ -1,6 +1,6 @@
-<% select_class = "w-full @md:w-64 bg-container border border-secondary rounded-lg px-3 py-2 text-sm pr-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0" %>
+<% select_class = "w-full @md:w-64 bg-container border border-secondary rounded-lg px-3 py-2 text-sm pe-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0" %>
 
-<div class="@container space-y-6 pb-6 lg:pb-12">
+<div class="@container space-y-6 pb-6 lg:pb-12" lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
   <header>
     <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
     <p class="text-sm text-secondary mt-1"><%= t(".subtitle") %></p>
@@ -42,13 +42,13 @@
                   <%= form.select :gold_karat,
                                   ZakatAccountRule::GOLD_KARATS.map { |k| [ t("zakat_settings.edit.karat", karat: k), k ] },
                                   { selected: rule&.gold_karat || 24 },
-                                  class: "bg-container border border-secondary rounded-lg px-3 py-2 text-sm pr-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0",
+                                  class: "bg-container border border-secondary rounded-lg px-3 py-2 text-sm pe-7 cursor-pointer text-primary focus:outline-hidden focus:ring-0",
                                   data: { "auto-submit-form-target": "auto" },
                                   aria: { label: t(".karat_for", account: account.name) } %>
                 <% end %>
               <% end %>
             <% else %>
-              <div class="@md:text-right">
+              <div class="@md:text-end">
                 <p class="text-sm text-primary"><%= t("zakat.categories.#{category}") %></p>
                 <p class="text-xs text-subdued"><%= t(".read_only") %></p>
               </div>

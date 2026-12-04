@@ -1,9 +1,16 @@
 <% nisab = @result.nisab %>
 
-<div class="@container max-w-3xl mx-auto space-y-6 pb-6 lg:pb-12">
-  <header class="flex items-center justify-between gap-4">
+<div class="@container max-w-3xl mx-auto space-y-6 pb-6 lg:pb-12" lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
+  <header class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
-    <%= render DS::Link.new(text: t(".settings"), variant: "secondary", icon: "settings", href: edit_zakat_settings_path, frame: :modal) %>
+    <div class="flex flex-wrap items-center gap-2">
+      <% zakat_other_locales.each do |locale| %>
+        <%= render DS::Button.new(text: t("zakat.languages.#{locale}"), variant: "outline", icon: "languages",
+              href: zakat_preferences_path, method: :patch, params: { "zakat_setting[locale]" => locale },
+              lang: locale, aria: { label: t(".switch_language", language: t("zakat.languages.#{locale}")) }) %>
+      <% end %>
+      <%= render DS::Link.new(text: t(".settings"), variant: "secondary", icon: "settings", href: edit_zakat_settings_path, frame: :modal) %>
+    </div>
   </header>
 
   <%= render DS::Card.new(class: "gap-4 text-center items-center py-10") do %>
@@ -24,6 +31,12 @@
 
     <% if @result.due? && !@result.fully_paid? %>
       <%= render DS::Link.new(text: t(".pay"), variant: "primary", size: "lg", icon: "hand-coins", href: new_zakat_payment_path) %>
+    <% end %>
+
+    <%= styled_form_with model: @settings, url: zakat_preferences_path, method: :patch, class: "w-full max-w-xs pt-2",
+          data: { controller: "auto-submit-form", turbo_frame: "_top" } do |f| %>
+      <%= f.select :currency, zakat_currency_options(@settings), { label: t(".currency"), selected: @result.currency },
+            data: { auto_submit_form_target: "auto" } %>
     <% end %>
   <% end %>
 

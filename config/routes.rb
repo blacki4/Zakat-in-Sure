@@ -505,6 +505,7 @@ Rails.application.routes.draw do
     get :monthly
     get :history
     resource :settings, only: %i[edit update], controller: "zakat_settings"
+    resource :preferences, only: :update, controller: "zakat_preferences"
     resources :accounts, only: %i[index update], controller: "zakat_account_rules"
     resources :payments, only: %i[new create destroy], controller: "zakat_payments"
   end

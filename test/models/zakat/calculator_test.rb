@@ -255,6 +255,22 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.25"), item.fx_rate
   end
 
+  test "the Zakat is worked out in the currency the user chose" do
+    ZakatSetting.create!(family: @family, user: @user, currency: "EUR")
+    stub_rate(0.5)
+    cash_account(20_000, since: @year_ago - 30)
+    pay(100, on: @today)
+
+    result = calculate
+
+    assert_equal "EUR", result.currency
+    assert_equal :due, result.status
+    assert_equal Money.new(10_000, "EUR"), result.net_zakatable
+    assert_equal Money.new(250, "EUR"), result.amount_due
+    assert_equal Money.new(50, "EUR"), result.paid
+    assert_equal({ "USD" => BigDecimal("0.5") }, result.fx_rates)
+  end
+
   test "an account with no exchange rate is excluded with a warning, not counted as zero" do
     ExchangeRate.stubs(:find_or_fetch_rate).returns(nil)
     cash_account(40_000, currency: "JOD", since: @year_ago - 30)

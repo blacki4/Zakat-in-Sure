@@ -1,4 +1,4 @@
-<%= render DS::Dialog.new do |dialog| %>
+<%= render DS::Dialog.new(lang: I18n.locale, dir: zakat_dir) do |dialog| %>
   <% dialog.with_header(title: t(".heading")) %>
   <% dialog.with_body do %>
     <%= styled_form_with model: @setting, url: zakat_settings_path, method: :patch, class: "space-y-6",

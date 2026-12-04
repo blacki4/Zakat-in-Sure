@@ -10,6 +10,8 @@ en:
         hawl_incomplete: Year not complete
         needs_input: Needs input
       settings: Settings
+      currency: "Show amounts in"
+      switch_language: "Show this page in %{language}"
       monthly_loading: Working out the monthly estimates…
       warnings:
         no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
@@ -70,6 +72,21 @@ en:
         m10: Shawwal
         m11: Dhu al-Qadah
         m12: Dhu al-Hijjah
+    languages:
+      en: "English"
+      ar: "العربية"
+    currencies:
+      USD: "US dollar"
+      EUR: "Euro"
+      GBP: "British pound"
+      ILS: "Israeli shekel"
+      JOD: "Jordanian dinar"
+      SAR: "Saudi riyal"
+      AED: "UAE dirham"
+      KWD: "Kuwaiti dinar"
+      QAR: "Qatari riyal"
+      EGP: "Egyptian pound"
+      TRY: "Turkish lira"
     authorities:
       fatwa_council_48: "Islamic Council for Fatwa (inside the 1948 areas)"
       dar_al_ifta_jerusalem: "Dar al-Ifta, Jerusalem"
@@ -221,11 +238,16 @@ en:
       unknown: Unknown
     walkthrough:
       show_accounts: "Show accounts (%{count})"
+      show_rates: "Show exchange rates (%{count})"
+      fx_rate: "1 %{from} = %{rate} %{to}"
       why: "Why? Show the Shari'ah evidence (الدليل الشرعي)"
       passed: "Yes"
       failed: "No"
       date_with_hijri: "%{date} (about %{day} %{month} %{year} AH)"
       steps:
+        converted:
+          title: "Change other currencies into one"
+          body: "Amounts in other currencies were changed into %{currency} at the exchange rate on %{date}."
         paid:
           title: "Take away what you already paid"
           body: "You already paid %{paid} this lunar year, including any early payment, so %{remaining} is left."

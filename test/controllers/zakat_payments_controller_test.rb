@@ -86,6 +86,19 @@ class ZakatPaymentsControllerTest < ActionDispatch::IntegrationTest
     assert ZakatPayment.exists?(others.id)
   end
 
+  test "a payment is recorded in the currency the Zakat is shown in" do
+    ZakatSetting.create!(family: @user.family, user: @user, currency: "EUR")
+    ExchangeRate.stubs(:find_or_fetch_rate).returns(OpenStruct.new(rate: BigDecimal("0.9")))
+
+    get new_zakat_payment_url
+    assert_select "label", text: I18n.t("zakat_payments.new.details.amount", currency: "EUR")
+
+    post zakat_payments_url, params: { zakat_payment: payment_params }
+
+    assert_redirected_to zakat_url
+    assert_equal "EUR", ZakatPayment.where(user: @user).last.currency
+  end
+
   private
     def payment_params(**overrides)
       { amount: "250", paid_on: Date.current.to_s, recipient_kind: "organization",

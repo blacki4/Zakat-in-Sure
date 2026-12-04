@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ZakatControllerTest < ActionDispatch::IntegrationTest
+  PLURAL_KEYS = %w[zero one two few many other].freeze
+
   setup do
     @user = users(:family_admin)
     sign_in @user
@@ -96,6 +98,14 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The Zakat pages can be switched to Arabic, so no English string may be
+  # left untranslated (which would show English through the fallback).
+  test "every English Zakat string has an Arabic translation" do
+    missing = zakat_locale_keys(:en) - zakat_locale_keys(:ar)
+
+    assert_empty missing, "missing from config/locales/views/zakat/ar.yml"
+  end
+
   test "previous years load lazily and list what is still owed" do
     stub_metal_price(per_gram: 1)
 
@@ -157,5 +167,21 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
         Zakat::MetalPrice::Quote.new(metal: :gold, currency: @user.family.currency, date: Date.current,
           per_gram: BigDecimal(per_gram.to_s), source: "test")
       )
+    end
+
+
+    # Dotted keys of a Zakat locale file. Plural forms count as one key,
+    # since Arabic has more of them than English.
+    def zakat_locale_keys(locale)
+      data = YAML.load_file(Rails.root.join("config/locales/views/zakat/#{locale}.yml"))
+      flatten_locale_keys(data.fetch(locale.to_s))
+    end
+
+    def flatten_locale_keys(hash, prefix = nil)
+      hash.flat_map do |key, value|
+        path = [ prefix, key ].compact.join(".")
+        nested = value.is_a?(Hash) && (value.keys - PLURAL_KEYS).any?
+        nested ? flatten_locale_keys(value, path) : [ path ]
+      end
     end
 end

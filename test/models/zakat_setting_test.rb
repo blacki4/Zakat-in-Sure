@@ -18,6 +18,45 @@ class ZakatSettingTest < ActiveSupport::TestCase
     assert_not setting.zakat_date_set?
   end
 
+  test "the Zakat currency is stored upper case and falls back to the family currency" do
+    setting = ZakatSetting.for(@user)
+    assert_equal @user.family.currency, setting.calculation_currency
+
+    setting.currency = " jod "
+    assert_equal "JOD", setting.currency
+    assert_equal "JOD", setting.calculation_currency
+
+    setting.currency = ""
+    assert_nil setting.currency
+  end
+
+  test "only known currencies and the languages the Zakat pages are written in are accepted" do
+    setting = ZakatSetting.for(@user)
+
+    setting.currency = "ZZZ"
+    assert_not setting.valid?
+    assert setting.errors.added?(:currency, :inclusion)
+
+    setting.currency = "EUR"
+    setting.locale = "de"
+    assert_not setting.valid?
+
+    setting.locale = "ar"
+    assert setting.valid?
+  end
+
+  test "currency choices start with the family currency and keep the current choice" do
+    setting = ZakatSetting.for(@user)
+    setting.currency = "CHF"
+
+    choices = setting.currency_choices
+
+    assert_equal @user.family.currency, choices.first
+    assert_includes choices, "CHF"
+    assert_includes choices, "JOD"
+    assert_equal choices.uniq, choices
+  end
+
   test "for returns the saved row" do
     saved = ZakatSetting.create!(family: @user.family, user: @user, hijri_month: 9, hijri_day: 1)
 

@@ -8,13 +8,24 @@ class ZakatSetting < ApplicationRecord
   GOLD_KARATS = [ 24, 22, 21, 18 ].freeze
   REMINDER_DAYS = [ 1, 7, 30 ].freeze
 
+  # Languages the Zakat pages are written in (config/locales/views/zakat).
+  LOCALES = %w[en ar].freeze
+
+  # Offered on the Zakat page after the family's own currencies.
+  COMMON_CURRENCIES = %w[USD EUR GBP ILS JOD SAR AED KWD QAR EGP TRY].freeze
+
   NISAB_GOLD_GRAMS = 85
   NISAB_SILVER_GRAMS = 595
 
   belongs_to :family
   belongs_to :user
 
+  normalizes :currency, with: ->(code) { code.strip.upcase.presence }
+  normalizes :locale, with: ->(locale) { locale.strip.presence }
+
   validates :user_id, uniqueness: { scope: :family_id }
+  validates :locale, inclusion: { in: LOCALES }, allow_nil: true
+  validate :currency_is_known
   validates :nisab_standard, inclusion: { in: NISAB_STANDARDS }
   validates :nisab_source, inclusion: { in: NISAB_SOURCES }
   validates :debt_mode, inclusion: { in: DEBT_MODES }
@@ -57,6 +68,19 @@ class ZakatSetting < ApplicationRecord
     [ "metal_price", *Zakat::NisabAnnouncements::AUTHORITIES.map { |a| "announced:#{a}" }, "manual_amount" ]
   end
 
+  # The currency the Zakat is worked out and shown in.
+  def calculation_currency
+    currency || family.currency
+  end
+
+  # Currencies offered on the Zakat page: the family's own, those it enabled
+  # in its settings, then common ones, keeping the current choice.
+  def currency_choices
+    codes = [ family.currency, calculation_currency ]
+    codes.concat(Array(family.enabled_currencies)) if family.custom_enabled_currencies?
+    (codes + COMMON_CURRENCIES).map(&:upcase).uniq
+  end
+
   def zakat_date_set?
     hijri_month.present? && hijri_day.present?
   end
@@ -85,6 +109,12 @@ class ZakatSetting < ApplicationRecord
   end
 
   private
+    def currency_is_known
+      return if currency.nil? || Money::Currency.all.key?(currency.downcase)
+
+      errors.add(:currency, :inclusion)
+    end
+
     def user_belongs_to_family
       return if user.nil? || family_id.nil?
 

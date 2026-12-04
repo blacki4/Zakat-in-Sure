@@ -1,18 +1,21 @@
 # Recording Zakat the user has paid. Sure moves no money: the user pays by
 # bank transfer, card or cash, then records it here, optionally adding it to
-# the paying account's transactions.
+# the paying account's transactions. Payments are in the currency the Zakat
+# page shows.
 class ZakatPaymentsController < ApplicationController
+  include ZakatLocale
+
   before_action :set_result, only: %i[new create]
 
   def new
     @payment = payments.new(
       paid_on: Date.current, applies_on: past_zakat_date || Date.current, amount: suggested_amount,
-      currency: Current.family.currency, recipient_kind: "organization", payment_method: "bank_transfer"
+      currency: payment_currency, recipient_kind: "organization", payment_method: "bank_transfer"
     )
   end
 
   def create
-    @payment = payments.new(payment_params.merge(currency: Current.family.currency))
+    @payment = payments.new(payment_params.merge(currency: payment_currency))
     @payment.account = payable_accounts.find_by(id: params.dig(:zakat_payment, :account_id))
 
     if @payment.save
@@ -39,10 +42,14 @@ class ZakatPaymentsController < ApplicationController
       @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t("zakat_payments.new.title"), nil ] ]
     end
 
-    # Cash accounts in the family currency that the user may write to.
+    def payment_currency
+      @result.currency
+    end
+
+    # Cash accounts in the payment currency that the user may write to.
     def payable_accounts
       Current.family.accounts.visible.writable_by(Current.user)
-        .where(accountable_type: "Depository", currency: Current.family.currency)
+        .where(accountable_type: "Depository", currency: payment_currency)
         .alphabetically
     end
 

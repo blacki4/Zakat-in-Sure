@@ -41,4 +41,14 @@ class ZakatReminderJobTest < ActiveJob::TestCase
     assert_includes email.text_part.body.to_s, I18n.t("zakat.show.hijri_months.m9")
     assert_includes email.html_part.body.to_s, "/zakat"
   end
+
+  test "the reminder is written in the language chosen for the Zakat pages" do
+    setting = ZakatSetting.create!(family: @user.family, user: @user, hijri_month: 9, hijri_day: 1,
+                                   reminder_days_before: 7, locale: "ar")
+
+    email = ZakatMailer.reminder(setting: setting)
+
+    assert_equal I18n.t("zakat_mailer.reminder.subject", count: 7, locale: :ar), email.subject
+    assert_includes email.html_part.body.to_s, 'dir="rtl"'
+  end
 end

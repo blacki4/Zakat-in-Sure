@@ -1,5 +1,6 @@
 # The only thing the Zakat UI reads. All amounts the UI shows are Money in
-# `currency` (the family currency) unless a field says it is the original.
+# `currency` (the currency chosen for Zakat, the family currency by default)
+# unless a field says it is the original.
 # Any conversion from another currency, gold or silver is already done by the
 # calculator and recorded on the line item so the page can explain it.
 #
@@ -129,6 +130,14 @@ module Zakat
       return nil if net_zakatable >= nisab.value
 
       nisab.value - net_zakatable
+    end
+
+    # The exchange rate used for each other currency, as { "ILS" => rate },
+    # where 1 unit of that currency is `rate` units of the result currency.
+    # All conversions use the same date, so each currency has one rate.
+    def fx_rates
+      (line_items + deductions).select(&:fx_rate)
+        .to_h { |item| [ item.original.currency.iso_code, item.fx_rate ] }
     end
 
     # Every rule the result used, in the order first cited, for the

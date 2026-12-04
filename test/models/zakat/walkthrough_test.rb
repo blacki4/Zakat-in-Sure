@@ -74,6 +74,23 @@ class Zakat::WalkthroughTest < ActiveSupport::TestCase
     assert_not_includes step(walkthrough.steps, :counted).rule_ids, :stocks_long_term_dividends
   end
 
+  test "accounts in other currencies add a first step with the rates used" do
+    base = result(:due, assets: 10_000)
+    shekels = Zakat::Result::LineItem.new(
+      account_id: "a5", account_name: "Shekel savings", asset_kind: :cash,
+      original: Money.new(4_000, "ILS"), converted: Money.new(1_000, "USD"), fx_rate: BigDecimal("0.25"),
+      valued_on: @today, included_ratio: 1, zakatable: Money.new(1_000, "USD"), rule_id: :cash_full
+    )
+    result = Zakat::Result.new(status: :due, currency: "USD", as_of: @today, nisab: base.nisab,
+                               line_items: base.line_items + [ shekels ])
+    step = walkthrough(result).steps.first
+
+    assert_equal({ "ILS" => BigDecimal("0.25") }, result.fx_rates)
+    assert_equal :converted, step.key
+    assert_equal({ currency: "USD", date: @today }, step.values)
+    assert_equal [ :currencies_converted_on_zakat_date ], step.rule_ids
+  end
+
   test "payments already made add a final step" do
     base = result(:due, assets: 10_000)
     paid = Zakat::Result.new(status: :due, currency: "USD", as_of: @today, nisab: base.nisab,

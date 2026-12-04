@@ -1,7 +1,8 @@
 # Turns a Zakat::Result into the short, ordered steps the page shows under
-# "See how we worked it out": what was counted, what was left out, debts, the
-# nisab check, the lunar-year check and the amount. Each step names the rules
-# it applied so the page can show their evidence next to it.
+# "See how we worked it out": the exchange rates used, what was counted, what
+# was left out, debts, the nisab check, the lunar-year check and the amount.
+# Each step names the rules it applied so the page can show their evidence
+# next to it.
 #
 # It only reads the result; it never recalculates anything.
 module Zakat
@@ -15,7 +16,7 @@ module Zakat
     end
 
     def steps
-      [ counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step, paid_step ].compact
+      [ converted_step, counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step, paid_step ].compact
     end
 
     # Lines that add to the total, largest first.
@@ -38,9 +39,17 @@ module Zakat
     private
       attr_reader :result, :debt_mode
 
+      # Only when some account is in another currency. The page lists each
+      # rate under this step.
+      def converted_step
+        return nil if result.fx_rates.empty?
+
+        Step.new(key: :converted, outcome: :info, values: { currency: result.currency, date: result.as_of },
+                 rule_ids: [ :currencies_converted_on_zakat_date ])
+      end
+
       def counted_step
         rule_ids = counted_items.map(&:rule_id).uniq + [ :combine_assets_for_nisab ]
-        rule_ids << :currencies_converted_on_zakat_date if converted_any?
 
         Step.new(key: :counted, outcome: :info, values: { total: result.total_assets }, rule_ids: rule_ids)
       end
@@ -109,10 +118,6 @@ module Zakat
 
         Step.new(key: :paid, outcome: :info, values: { paid: result.paid, remaining: result.remaining_due },
                  rule_ids: %i[payments_credited early_payment_allowed])
-      end
-
-      def converted_any?
-        (result.line_items + result.deductions).any?(&:fx_rate)
       end
   end
 end

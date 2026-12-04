@@ -10,6 +10,8 @@ ar:
         hawl_incomplete: لم يكتمل الحول
         needs_input: معلومات ناقصة
       settings: الإعدادات
+      currency: "اعرض المبالغ بعملة"
+      switch_language: "اعرض هذه الصفحة باللغة: %{language}"
       monthly_loading: جارٍ حساب التقديرات الشهرية…
       warnings:
         no_metal_price: "تعذّر إيجاد سعر للذهب أو الفضة، لذا النصاب غير معروف. حاول لاحقًا، أو حدّد مبلغًا ثابتًا للنصاب."
@@ -73,6 +75,21 @@ ar:
         m10: شوال
         m11: ذو القعدة
         m12: ذو الحجة
+    languages:
+      en: "English"
+      ar: "العربية"
+    currencies:
+      USD: "دولار أمريكي"
+      EUR: "يورو"
+      GBP: "جنيه إسترليني"
+      ILS: "شيكل"
+      JOD: "دينار أردني"
+      SAR: "ريال سعودي"
+      AED: "درهم إماراتي"
+      KWD: "دينار كويتي"
+      QAR: "ريال قطري"
+      EGP: "جنيه مصري"
+      TRY: "ليرة تركية"
     authorities:
       fatwa_council_48: "المجلس الإسلامي للإفتاء في الداخل الفلسطيني"
       dar_al_ifta_jerusalem: "دار الإفتاء الفلسطينية في القدس"
@@ -230,11 +247,16 @@ ar:
       obligation_quote: "«وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ»"
       obligation_source: "سورة البقرة، الآية 43"
       show_accounts: "عرض الحسابات (%{count})"
+      show_rates: "عرض أسعار الصرف (%{count})"
+      fx_rate: "1 %{from} = %{rate} %{to}"
       why: "لماذا؟ اعرض الدليل الشرعي"
       passed: "نعم"
       failed: "لا"
       date_with_hijri: "%{date} (نحو %{day} %{month} %{year} هـ)"
       steps:
+        converted:
+          title: "حوّل العملات الأخرى إلى عملة واحدة"
+          body: "حُوّلت المبالغ التي بعملات أخرى إلى %{currency} بسعر الصرف في %{date}."
         paid:
           title: "اخصم ما دفعته"
           body: "دفعت %{paid} خلال هذا الحول، ومن ذلك ما عجّلته، فيبقى عليك %{remaining}."

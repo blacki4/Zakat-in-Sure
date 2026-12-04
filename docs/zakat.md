@@ -22,9 +22,10 @@ calculation aid, not a fatwa.
 3. **Each account counts by its category.** A category is chosen per account
    on the **Zakat accounts** page. Without a choice, the account type decides
    (see [Default categories](#default-categories)).
-4. **Currencies.** Every balance is converted to the family currency at the
-   exchange rate on the Zakat date. An account with no rate is left out and the
-   page warns about it.
+4. **Currencies.** Every balance is converted at the exchange rate on the
+   Zakat date into the currency chosen on the page (the family currency by
+   default; see [Currency and language](#currency-and-language)). An account
+   with no rate is left out and the page warns about it.
 5. **Debts.** Debts due now are subtracted when the debt setting is on. Debts
    due later are not.
 6. **Nisab.** Net wealth is compared with the nisab: the value of 85 g of gold
@@ -43,9 +44,9 @@ with one plain answer ("You need to pay Zakat", the amount and one sentence),
 then the nisab and the next Zakat date. Everything else is one click away:
 
 - **See how we worked it out** lists numbered steps built by
-  `Zakat::Walkthrough` from the result, without recalculating: what counts,
-  what is left out, debts due now, the nisab check, the lunar-year check and
-  the amount. Checks show a pass or fail mark. Each step can list its accounts
+  `Zakat::Walkthrough` from the result, without recalculating: the exchange
+  rate used for each other currency, what counts, what is left out, debts due
+  now, the nisab check, the lunar-year check and the amount. Checks show a pass or fail mark. Each step can list its accounts
   and, under **Why?**, the evidence for the rules it applied: the Qur'an verse
   or hadith in Arabic where there is one, its meaning, and the source. The
   evidence text lives in `zakat.evidence.<rule_id>` in both locales, and a
@@ -119,8 +120,32 @@ Dar al-Ifta.
 
 The page counts down to the next Zakat date. Users can ask for an email 1, 7
 or 30 days before it; `ZakatReminderJob` runs daily (`config/schedule.yml`) and
-`ZakatMailer#reminder` sends the date and today's figure in the user's
-language.
+`ZakatMailer#reminder` sends the date and today's figure in the language
+chosen for the Zakat pages, else the user's own.
+
+## Currency and language
+
+Two switches sit on the Zakat page itself. `ZakatPreferencesController` keeps
+them per user in `ZakatSetting` (`currency`, `locale`), so they also apply on
+the next visit and in reminder emails.
+
+- **Show amounts in** recalculates everything in the chosen currency. Each
+  balance, debt and payment is converted at its own date's rate, the metal
+  nisab is priced in that currency, and an announced or fixed nisab is
+  converted. The list offers the family currency, the currencies the family
+  enabled in its settings, then common ones for the region (USD, EUR, GBP, ILS,
+  JOD, SAR, AED, KWD, QAR, EGP, TRY); any ISO 4217 code is accepted. Payments
+  are recorded in that currency, and **Paid from** lists the accounts held in
+  it. **See how we worked it out** then starts with the rate used for each
+  currency, for example "1 USD = 0.709 JOD". Rates come from Sure's own
+  exchange-rate provider; Frankfurter (the keyless default) covers ILS and JOD.
+- **العربية / English** switches the Zakat pages and reminder emails between
+  English and Arabic without changing the language of the rest of Sure
+  (`ZakatLocale`, included in the Zakat controllers). Arabic pages read right
+  to left. Only the Zakat content is flipped (`dir="rtl"` on its container),
+  because Sure's own layout is not built for right to left. A `?locale=`
+  parameter still wins, as elsewhere in Sure. A test fails if any English
+  Zakat string lacks an Arabic translation.
 
 ## Rules and sources
 
@@ -196,11 +221,14 @@ Each user has their own settings (`ZakatSetting.for(user)`).
 | Setting | Choices | Default |
 | --- | --- | --- |
 | Zakat date | Hijri day and month | not set |
-| Nisab based on | today's metal price / a fixed amount | metal price |
+| Reminder email | none / 1 / 7 / 30 days before | none |
+| Nisab based on | today's gold price / announced by a fatwa body / a fixed amount | gold price |
 | Metal | gold (85 g) / silver (595 g) | gold |
 | Gold purity | 24 / 22 / 21 / 18 karat | 24 |
 | Debts | deduct debts due now / don't deduct | deduct |
 | Long-term stocks | dividends only / full market value | dividends only |
+| Currency (on the page) | any ISO 4217 currency | family currency |
+| Language (on the page) | English / Arabic | the app language |
 
 ## Default categories
 
@@ -227,7 +255,7 @@ the category applies to everyone in the family who can see that account.
   calendar, 30-year cycle, astronomical epoch. It can differ from moon sighting
   or Umm al-Qura by a day or two, and the page says "approx.".
 - **Metal prices** come from Frankfurter (XAU and XAG per troy ounce, converted
-  to grams in the family currency), looking back up to five days for a quote.
+  to grams in the Zakat currency), looking back up to five days for a quote.
   They are stored in Sure's `exchange_rates` table (XAU and XAG are ISO 4217
   codes), so each day is fetched once; a missing day fetches the whole
   lookback window in one request, and the monthly table fetches only the month
@@ -267,8 +295,12 @@ the category applies to everyone in the family who can see that account.
 - `test/controllers/zakat_access_test.rb`: another family sees none of this
   family's accounts; a family member sees only accounts shared with them;
   settings are per user; only full-control users change an account's category.
-- `test/controllers/zakat_controller_test.rb`: the page states, and that every
-  rule, kind, reason and category has English and Arabic text and evidence.
+- `test/controllers/zakat_controller_test.rb`: the page states, that every
+  rule, kind, reason and category has English and Arabic text and evidence,
+  and that every English Zakat string has an Arabic translation.
+- `test/controllers/zakat_preferences_controller_test.rb`: switching the
+  currency and the language, refusing unknown ones, right-to-left Arabic
+  pages, and the rest of Sure keeping its own language.
 
 ## Not supported
 
@@ -285,9 +317,8 @@ the category applies to everyone in the family who can see that account.
 - Changing an asset from personal use to trade during the year (a new hawl
   would start from that point).
 - Company Zakat (AAOIFI 35 covers it; Sure handles households).
-- An Arabic interface. All Zakat text exists in Arabic, but Sure itself has no
-  Arabic locale or right-to-left layout; Qur'an and hadith quotes are shown
-  right to left on their own.
+- An Arabic interface for the rest of Sure. The Zakat pages switch to Arabic
+  and read right to left, but Sure's own menus stay in the app language.
 
 ## Decisions and open questions
 

@@ -28,7 +28,7 @@ module Zakat
     end
 
     def total_owed
-      years.sum(Money.new(0, family.currency), &:owed)
+      years.sum(Money.new(0, settings.calculation_currency), &:owed)
     end
 
     private

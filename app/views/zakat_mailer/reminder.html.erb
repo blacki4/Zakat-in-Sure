@@ -1,13 +1,15 @@
-<h1><%= t(".heading", count: @days) %></h1>
+<div lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
+  <h1><%= t(".heading", count: @days) %></h1>
 
-<p><%= t(".date", hijri: t(".hijri", day: @hijri.day, month: t("zakat.show.hijri_months.m#{@hijri.month}"), year: @hijri.year), date: I18n.l(@zakat_date, format: :long)) %></p>
+  <p><%= t(".date", hijri: t(".hijri", day: @hijri.day, month: t("zakat.show.hijri_months.m#{@hijri.month}"), year: @hijri.year), date: I18n.l(@zakat_date, format: :long)) %></p>
 
-<% if (estimate = @result.due? ? @result.remaining_due : @result.estimated_due) %>
-  <p><%= t(".estimate", amount: estimate.format) %></p>
-<% end %>
+  <% if (estimate = @result.due? ? @result.remaining_due : @result.estimated_due) %>
+    <p><%= t(".estimate", amount: estimate.format) %></p>
+  <% end %>
 
-<p style="margin-top: 16px;">
-  <%= link_to t(".cta"), @zakat_url, class: "button" %>
-</p>
+  <p style="margin-top: 16px;">
+    <%= link_to t(".cta"), @zakat_url, class: "button" %>
+  </p>
 
-<p><%= t(".note") %></p>
+  <p><%= t(".note") %></p>
+</div>

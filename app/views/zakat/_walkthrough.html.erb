@@ -28,13 +28,15 @@
           <div class="ps-10 space-y-2">
             <% rows = zakat_step_rows(step, walkthrough, result) %>
             <% if rows.any? %>
-              <%= render DS::Disclosure.new(title: t("zakat.walkthrough.show_accounts", count: rows.size), variant: :inline, align: "left") do %>
+              <%= render DS::Disclosure.new(title: zakat_step_rows_title(step, rows.size), variant: :inline, align: "left") do %>
                 <div class="rounded-lg bg-container divide-y divide-subdued">
                   <% rows.each do |name, detail, amount| %>
                     <div class="flex items-center justify-between gap-4 px-3 py-2">
                       <div class="min-w-0">
                         <p class="text-sm text-primary truncate"><%= name %></p>
-                        <p class="text-xs text-secondary"><%= detail %></p>
+                        <% if detail %>
+                          <p class="text-xs text-secondary"><%= detail %></p>
+                        <% end %>
                       </div>
                       <% if amount %>
                         <p class="text-sm text-primary tabular-nums privacy-sensitive shrink-0"><%= amount %></p>

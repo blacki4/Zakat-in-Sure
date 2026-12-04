@@ -4,7 +4,8 @@
 #
 # Method (see docs/zakat.md for sources):
 # - one fixed Zakat date; wealth is the balance of each account on that date,
-#   converted to the family currency at that date's rate, all combined;
+#   converted at that date's rate into the currency the user chose for Zakat
+#   (the family currency by default), all combined;
 # - each account counts according to its ZakatAccountRule category;
 # - due debts are deducted when the user's setting says so;
 # - due when net wealth reaches the nisab on the Zakat date and had also
@@ -106,7 +107,7 @@ module Zakat
       attr_reader :fx_rates
 
       def currency
-        family.currency
+        @currency ||= settings.calculation_currency
       end
 
       def status_for(snapshot, nisab)
@@ -129,7 +130,7 @@ module Zakat
       # ----- Payments -----
 
       # Payments the user made in the lunar year ending on the date, in the
-      # family currency at each payment's date. A payment whose currency has
+      # result currency at each payment's date. A payment whose currency has
       # no rate is left out rather than counted at 1.
       def payments_credited_on(date)
         family.zakat_payments.for_user(user).credited_on(date).sum(Money.new(0, currency)) do |payment|

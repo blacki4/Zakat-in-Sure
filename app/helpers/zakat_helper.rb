@@ -1,4 +1,27 @@
 module ZakatHelper
+  RTL_LANGUAGES = %w[ar fa he ur].freeze
+
+  # Arabic reads right to left. Only the Zakat content flips; the app around
+  # it keeps its own direction.
+  def zakat_dir
+    RTL_LANGUAGES.include?(I18n.locale.to_s.split("-").first) ? "rtl" : "ltr"
+  end
+
+  # The languages the Zakat page can switch to from the current one.
+  def zakat_other_locales
+    ZakatSetting::LOCALES - [ I18n.locale.to_s ]
+  end
+
+  # "Israeli shekel (ILS)", named in the page language when we have the name.
+  def zakat_currency_label(code)
+    name = t("zakat.currencies.#{code}", default: Money::Currency.new(code).name)
+    "#{name} (#{code})"
+  end
+
+  def zakat_currency_options(setting)
+    setting.currency_choices.map { |code| [ zakat_currency_label(code), code ] }
+  end
+
   # The one sentence under the answer on the Zakat page.
   def zakat_summary(result)
     case result.status
@@ -24,9 +47,15 @@ module ZakatHelper
     t("zakat.walkthrough.steps.#{step.key}.body#{suffix}", **zakat_step_values(step))
   end
 
-  # The accounts listed under a step, as [name, detail, amount or nil].
+  # The rows listed under a step, as [name, detail or nil, amount or nil]:
+  # accounts, or the exchange rate for each currency.
   def zakat_step_rows(step, walkthrough, result)
     case step.key
+    when :converted
+      result.fx_rates.map do |code, rate|
+        [ zakat_currency_label(code), nil, t("zakat.walkthrough.fx_rate", from: code, to: result.currency,
+                                             rate: number_with_precision(rate, precision: 4, strip_insignificant_zeros: true)) ]
+      end
     when :counted
       walkthrough.counted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), format_money(item.zakatable) ] }
     when :excluded
@@ -37,6 +66,10 @@ module ZakatHelper
     else
       []
     end
+  end
+
+  def zakat_step_rows_title(step, count)
+    t(step.key == :converted ? "zakat.walkthrough.show_rates" : "zakat.walkthrough.show_accounts", count: count)
   end
 
   def zakat_date_with_hijri(date)
@@ -82,7 +115,7 @@ module ZakatHelper
         when Date then zakat_date_with_hijri(value)
         when Symbol then key == :authority ? t("zakat.authorities.#{value}") : t("zakat.show.metals.#{value}")
         when BigDecimal then zakat_percentage(value)
-        else value
+        else key == :currency ? zakat_currency_label(value) : value
         end
         [ key, formatted ]
       end

@@ -1,4 +1,6 @@
 class ZakatSettingsController < ApplicationController
+  include ZakatLocale
+
   before_action :set_setting
 
   def edit
@@ -14,7 +16,7 @@ class ZakatSettingsController < ApplicationController
 
   private
     def set_setting
-      @setting = ZakatSetting.for(Current.user)
+      @setting = zakat_setting
     end
 
     def setting_params
@@ -24,7 +26,7 @@ class ZakatSettingsController < ApplicationController
       )
       # A fixed amount only applies when that source is chosen.
       source = permitted[:nisab_choice].present? ? permitted[:nisab_choice].split(":").first : permitted[:nisab_source]
-      unless source == "manual_amount"
+      if source.present? && source != "manual_amount"
         permitted[:manual_nisab_amount] = nil
         permitted[:manual_nisab_currency] = nil
       end

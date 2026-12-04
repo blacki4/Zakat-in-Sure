@@ -39,6 +39,39 @@ class ZakatHelperTest < ActionView::TestCase
                  zakat_step_rows(counted, walkthrough, result)
   end
 
+  test "the conversion step names the currency and lists each exchange rate" do
+    base = result(:due, assets: 10_000)
+    shekels = Zakat::Result::LineItem.new(
+      account_id: "a2", account_name: "Shekel savings", asset_kind: :cash,
+      original: Money.new(4_000, "ILS"), converted: Money.new(1_000, "USD"), fx_rate: BigDecimal("0.25"),
+      valued_on: @today, included_ratio: 1, zakatable: Money.new(1_000, "USD"), rule_id: :cash_full
+    )
+    result = Zakat::Result.new(status: :due, currency: "USD", as_of: @today, nisab: base.nisab,
+                               line_items: base.line_items + [ shekels ])
+    walkthrough = Zakat::Walkthrough.new(result, debt_mode: "due_now")
+    converted = walkthrough.steps.first
+
+    assert_equal [ [ "Israeli shekel (ILS)", nil, "1 ILS = 0.25 USD" ] ], zakat_step_rows(converted, walkthrough, result)
+    assert_includes zakat_step_text(converted), "US dollar (USD)"
+    assert_equal I18n.t("zakat.walkthrough.show_rates", count: 1), zakat_step_rows_title(converted, 1)
+  end
+
+  test "Arabic pages read right to left" do
+    I18n.with_locale(:ar) { assert_equal "rtl", zakat_dir }
+    I18n.with_locale(:en) { assert_equal "ltr", zakat_dir }
+  end
+
+  test "the language switch offers the other Zakat languages" do
+    I18n.with_locale(:en) { assert_equal [ "ar" ], zakat_other_locales }
+    I18n.with_locale(:ar) { assert_equal [ "en" ], zakat_other_locales }
+  end
+
+  test "currencies are named in the page language, with their code" do
+    assert_equal "Jordanian dinar (JOD)", zakat_currency_label("JOD")
+    I18n.with_locale(:ar) { assert_equal "دينار أردني (JOD)", zakat_currency_label("JOD") }
+    assert_equal "#{Money::Currency.new("CHF").name} (CHF)", zakat_currency_label("CHF")
+  end
+
   private
     def result(status, assets:)
       Zakat::Result.new(

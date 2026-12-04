@@ -1,4 +1,4 @@
-<div class="@container max-w-2xl mx-auto space-y-6 pb-6 lg:pb-12">
+<div class="@container max-w-2xl mx-auto space-y-6 pb-6 lg:pb-12" lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
   <header class="space-y-1">
     <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
     <p class="text-base text-secondary"><%= t(".intro") %></p>
@@ -63,7 +63,7 @@
     <%= render DS::Card.new(class: "gap-3") do %>
       <h2 class="text-base font-medium text-primary"><span class="text-secondary">3.</span> <%= t(".details.question") %></h2>
       <div class="grid grid-cols-1 @md:grid-cols-2 gap-2">
-        <%= f.number_field :amount, label: t(".details.amount", currency: Current.family.currency), min: 0.01, step: 0.01 %>
+        <%= f.number_field :amount, label: t(".details.amount", currency: @payment.currency), min: 0.01, step: 0.01 %>
         <%= f.date_field :paid_on, label: t(".details.paid_on"), max: Date.current %>
       </div>
 
