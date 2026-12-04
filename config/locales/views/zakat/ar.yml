@@ -34,6 +34,13 @@ ar:
         next_date: تاريخ زكاتك القادم
         hijri: "%{day} %{month}"
         gregorian_approx: "نحو %{date}"
+        days_left:
+          zero: "اليوم"
+          one: "غدًا"
+          two: "بعد يومين"
+          few: "بعد %{count} أيام"
+          many: "بعد %{count} يومًا"
+          other: "بعد %{count} يوم"
         no_date: لم يُحدَّد بعد
         set_date: اختر تاريخك
       metals:
@@ -435,6 +442,27 @@ ar:
           attributes:
             paid_on:
               in_future: "لا يمكن أن يكون في المستقبل"
+  zakat_mailer:
+    reminder:
+      subject:
+        zero: "موعد زكاتك اليوم"
+        one: "موعد زكاتك غدًا"
+        two: "موعد زكاتك بعد يومين"
+        few: "موعد زكاتك بعد %{count} أيام"
+        many: "موعد زكاتك بعد %{count} يومًا"
+        other: "موعد زكاتك بعد %{count} يوم"
+      heading:
+        zero: "موعد زكاتك اليوم"
+        one: "موعد زكاتك غدًا"
+        two: "موعد زكاتك بعد يومين"
+        few: "موعد زكاتك بعد %{count} أيام"
+        many: "موعد زكاتك بعد %{count} يومًا"
+        other: "موعد زكاتك بعد %{count} يوم"
+      date: "%{hijri}، نحو %{date}."
+      hijri: "%{day} %{month} %{year} هـ"
+      estimate: "بحسب أرصدتك اليوم، زكاتك نحو %{amount}."
+      cta: "اعرض زكاتك"
+      note: "طلبت هذا التذكير في إعدادات الزكاة، ويمكنك إيقافه من هناك."
   zakat_settings:
     edit:
       heading: إعدادات الزكاة
@@ -450,6 +478,15 @@ ar:
         manual_amount:
           label: "مبلغ أُدخله بنفسي"
           hint: "مثلًا مبلغ أعلنه مسجدك أو لجنة الزكاة في بلدتك."
+      reminder: "ذكّرني بالبريد الإلكتروني"
+      no_reminder: "بدون تذكير"
+      reminder_days:
+        zero: "في اليوم نفسه"
+        one: "قبل يوم واحد"
+        two: "قبل يومين"
+        few: "قبل %{count} أيام"
+        many: "قبل %{count} يومًا"
+        other: "قبل %{count} يوم"
       zakat_date_question: متى تُخرج زكاتك عادةً؟
       advanced: خيارات متقدّمة
       advanced_hint: هذه مسائل اختلف فيها العلماء، ويمكنك تركها كما هي.

@@ -34,6 +34,10 @@ en:
         next_date: Your next Zakat date
         hijri: "%{day} %{month}"
         gregorian_approx: "Around %{date}"
+        days_left:
+          zero: "That's today"
+          one: "Tomorrow"
+          other: "In %{count} days"
         no_date: Not chosen yet
         set_date: Choose your date
       metals:
@@ -336,6 +340,19 @@ en:
           attributes:
             paid_on:
               in_future: "can not be in the future"
+  zakat_mailer:
+    reminder:
+      subject:
+        one: "Your Zakat date is tomorrow"
+        other: "Your Zakat date is in %{count} days"
+      heading:
+        one: "Your Zakat date is tomorrow"
+        other: "Your Zakat date is in %{count} days"
+      date: "%{hijri}, around %{date}."
+      hijri: "%{day} %{month} %{year} AH"
+      estimate: "Based on your balances today, your Zakat is about %{amount}."
+      cta: "See your Zakat"
+      note: "You asked for this reminder in your Zakat settings. You can turn it off there."
   zakat_settings:
     edit:
       heading: Zakat settings
@@ -351,6 +368,11 @@ en:
         manual_amount:
           label: "An amount I enter"
           hint: "For example, one announced by your local mosque or committee."
+      reminder: "Remind me by email"
+      no_reminder: "No reminder"
+      reminder_days:
+        one: "1 day before"
+        other: "%{count} days before"
       zakat_date_question: When do you usually pay Zakat?
       advanced: Advanced options
       advanced_hint: Scholars differ on these points. You can leave them as they are.

@@ -67,6 +67,15 @@ class ZakatSettingTest < ActiveSupport::TestCase
     assert_not ZakatSetting.new(family: @user.family, user: @user, nisab_choice: "announced:unknown_body").valid?
   end
 
+  test "a reminder is due the chosen number of days before the next Zakat date" do
+    setting = ZakatSetting.new(family: @user.family, user: @user, hijri_month: 9, hijri_day: 1, reminder_days_before: 7)
+    zakat_date = setting.next_zakat_date(on: Date.new(2026, 12, 4))
+
+    assert setting.reminder_due_on?(zakat_date - 7)
+    assert_not setting.reminder_due_on?(zakat_date - 6)
+    assert_not ZakatSetting.new(family: @user.family, user: @user, reminder_days_before: 5).valid?
+  end
+
   test "nisab grams and purity follow the standard" do
     gold = ZakatSetting.new(nisab_standard: "gold", nisab_gold_karat: 21)
     silver = ZakatSetting.new(nisab_standard: "silver")

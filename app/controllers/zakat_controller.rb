@@ -28,7 +28,7 @@ class ZakatController < ApplicationController
     def next_zakat_date(settings)
       return unless settings.zakat_date_set?
 
-      gregorian = Zakat::HijriDate.next_occurrence_after(Date.current - 1, month: settings.hijri_month, day: settings.hijri_day)
-      { gregorian: gregorian, hijri: Zakat::HijriDate.from_gregorian(gregorian) }
+      gregorian = settings.next_zakat_date
+      { gregorian: gregorian, hijri: Zakat::HijriDate.from_gregorian(gregorian), days_left: (gregorian - Date.current).to_i }
     end
 end

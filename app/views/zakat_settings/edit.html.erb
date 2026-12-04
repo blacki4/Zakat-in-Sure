@@ -16,6 +16,9 @@
                        (1..12).map { |m| [ t("zakat.show.hijri_months.m#{m}"), m ] },
                        { label: t(".hijri_month"), include_blank: t(".choose") } %>
         </div>
+        <%= f.select :reminder_days_before,
+                     ZakatSetting::REMINDER_DAYS.map { |days| [ t(".reminder_days", count: days), days ] },
+                     { label: t(".reminder"), include_blank: t(".no_reminder") } %>
       </fieldset>
 
       <fieldset class="space-y-2">

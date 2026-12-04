@@ -6,6 +6,7 @@ class ZakatSetting < ApplicationRecord
   DEBT_MODES = %w[due_now none].freeze
   LONG_TERM_STOCKS_MODES = %w[dividends_only full_value].freeze
   GOLD_KARATS = [ 24, 22, 21, 18 ].freeze
+  REMINDER_DAYS = [ 1, 7, 30 ].freeze
 
   NISAB_GOLD_GRAMS = 85
   NISAB_SILVER_GRAMS = 595
@@ -21,6 +22,7 @@ class ZakatSetting < ApplicationRecord
   validates :nisab_gold_karat, inclusion: { in: GOLD_KARATS }
   validates :hijri_month, numericality: { only_integer: true, in: 1..12 }, allow_nil: true
   validates :hijri_day, numericality: { only_integer: true, in: 1..30 }, allow_nil: true
+  validates :reminder_days_before, inclusion: { in: REMINDER_DAYS }, allow_nil: true
   validates :manual_nisab_amount, numericality: { greater_than: 0 }, allow_nil: true
   validates :manual_nisab_amount, :manual_nisab_currency, presence: true, if: :manual_nisab?
   validates :nisab_authority, inclusion: { in: Zakat::NisabAnnouncements::AUTHORITIES.map(&:to_s) }, if: :announced_nisab?
@@ -57,6 +59,20 @@ class ZakatSetting < ApplicationRecord
 
   def zakat_date_set?
     hijri_month.present? && hijri_day.present?
+  end
+
+  # The first Zakat date on or after `on`, or nil when no date is set.
+  def next_zakat_date(on: Date.current)
+    return nil unless zakat_date_set?
+
+    Zakat::HijriDate.next_occurrence_after(on - 1, month: hijri_month, day: hijri_day)
+  end
+
+  # Whether a reminder email is due on `date`.
+  def reminder_due_on?(date)
+    return false if reminder_days_before.nil? || !zakat_date_set?
+
+    (next_zakat_date(on: date) - date).to_i == reminder_days_before
   end
 
   def nisab_grams

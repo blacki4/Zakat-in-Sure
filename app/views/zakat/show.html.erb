@@ -69,6 +69,7 @@
         <% hijri = @next_zakat_date[:hijri] %>
         <p class="text-xl font-medium text-primary"><%= t(".facts.hijri", day: hijri.day, month: t(".hijri_months.m#{hijri.month}")) %></p>
         <p class="text-sm text-secondary"><%= t(".facts.gregorian_approx", date: l(@next_zakat_date[:gregorian], format: :long)) %></p>
+        <p class="text-sm font-medium text-primary"><%= t(".facts.days_left", count: @next_zakat_date[:days_left]) %></p>
       <% else %>
         <p class="text-base text-primary"><%= t(".facts.no_date") %></p>
         <%= link_to t(".facts.set_date"), edit_zakat_settings_path, data: { turbo_frame: :modal }, class: "text-sm font-medium text-primary underline" %>

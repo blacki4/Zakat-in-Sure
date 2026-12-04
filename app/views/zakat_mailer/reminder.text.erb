@@ -1,0 +1,10 @@
+<%= t(".heading", count: @days) %>
+
+<%= t(".date", hijri: t(".hijri", day: @hijri.day, month: t("zakat.show.hijri_months.m#{@hijri.month}"), year: @hijri.year), date: I18n.l(@zakat_date, format: :long)) %>
+<% if (estimate = @result.due? ? @result.remaining_due : @result.estimated_due) %>
+<%= t(".estimate", amount: estimate.format) %>
+<% end %>
+
+<%= t(".cta") %>: <%= @zakat_url %>
+
+<%= t(".note") %>
