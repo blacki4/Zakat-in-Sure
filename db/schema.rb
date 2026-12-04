@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3198,8 +3198,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_210000) do
     t.string "payment_method", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "applies_on", null: false
     t.index ["account_id"], name: "index_zakat_payments_on_account_id"
     t.index ["entry_id"], name: "index_zakat_payments_on_entry_id"
+    t.index ["family_id", "user_id", "applies_on"], name: "index_zakat_payments_on_family_id_and_user_id_and_applies_on"
     t.index ["family_id", "user_id", "paid_on"], name: "index_zakat_payments_on_family_id_and_user_id_and_paid_on"
     t.index ["family_id"], name: "index_zakat_payments_on_family_id"
     t.index ["user_id"], name: "index_zakat_payments_on_user_id"
