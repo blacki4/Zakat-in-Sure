@@ -2,6 +2,8 @@
 # applies to every family member who can see that account; only users who
 # can edit the account may change it.
 class ZakatAccountRulesController < ApplicationController
+  GROUPS = %i[counted debts not_counted].freeze
+
   def index
     @accounts = Current.user.accessible_accounts.visible.alphabetically.includes(:accountable)
     @writable_ids = Current.family.accounts.writable_by(Current.user).where(id: @accounts.map(&:id)).pluck(:id).to_set
@@ -25,8 +27,6 @@ class ZakatAccountRulesController < ApplicationController
   end
 
   private
-    GROUPS = %i[counted debts not_counted].freeze
-
     # Sections of the page by the effect of each account's current category.
     def group_accounts(accounts, rules)
       grouped = accounts.group_by do |account|

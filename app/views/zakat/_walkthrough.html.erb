@@ -26,14 +26,7 @@
           </div>
 
           <div class="ps-10 space-y-2">
-            <% rows = case step.key
-                      when :counted then walkthrough.counted_items.map { |i| [ i.account_name, t("zakat.rules.#{i.rule_id}.name"), format_money(i.zakatable) ] }
-                      when :excluded
-                        result.exclusions.map { |e| [ e.account_name, t("zakat.exclusion_reasons.#{e.reason}"), nil ] } +
-                          walkthrough.uncounted_items.map { |i| [ i.account_name, t("zakat.rules.#{i.rule_id}.name"), nil ] }
-                      when :debts then result.deductions.map { |d| [ d.account_name, t("zakat.rules.#{d.rule_id}.name"), format_money(-d.deducted) ] }
-                      else []
-                      end %>
+            <% rows = zakat_step_rows(step, walkthrough, result) %>
             <% if rows.any? %>
               <%= render DS::Disclosure.new(title: t("zakat.walkthrough.show_accounts", count: rows.size), variant: :inline, align: "left") do %>
                 <div class="rounded-lg bg-container divide-y divide-subdued">

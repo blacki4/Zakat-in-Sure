@@ -1,4 +1,3 @@
-<% rate = number_to_percentage(@result.rate * 100, precision: 1, strip_insignificant_zeros: true) %>
 <% nisab = @result.nisab %>
 
 <div class="@container max-w-3xl mx-auto space-y-6 pb-6 lg:pb-12">
@@ -15,18 +14,7 @@
       <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive"><%= format_money(@result.amount_due) %></p>
     <% end %>
 
-    <p class="text-base text-secondary max-w-md">
-      <% case @result.status %>
-      <% when :due %>
-        <%= t(".summary.due", rate: rate, net: format_money(@result.net_zakatable)) %>
-      <% when :below_nisab %>
-        <%= t(".summary.below_nisab", net: format_money(@result.net_zakatable), nisab: format_money(nisab.value)) %>
-      <% when :hawl_incomplete %>
-        <%= t(".summary.hawl_incomplete", nisab: format_money(nisab.value)) %>
-      <% else %>
-        <%= t(".summary.needs_input") %>
-      <% end %>
-    </p>
+    <p class="text-base text-secondary max-w-md"><%= zakat_summary(@result) %></p>
   <% end %>
 
   <% @result.warnings.map(&:code).uniq.each do |code| %>

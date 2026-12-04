@@ -161,6 +161,8 @@ module Zakat
 
           if account.liability?
             add_debt(account, category, balance, rate, date, deductions, exclusions)
+          elsif category == "cash" && balance[:total].to_d.negative?
+            add_overdraft(account, balance, rate, date, deductions)
           else
             add_asset_lines(account, category, balance, rate, date, items)
           end
@@ -213,18 +215,35 @@ module Zakat
         items << line_item(account, :stocks_long_term, rule_id, holdings, rate, date, ratio: full ? 1 : 0)
       end
 
+      # A liability balance is what is owed. Zero or negative (an overpaid
+      # card, where the bank owes the user) leaves nothing to deduct.
       def add_debt(account, category, balance, rate, date, deductions, exclusions)
+        owed = balance[:total].to_d
+        return unless owed.positive?
+
         if category == "debt_due_now" && settings.debt_mode == "due_now"
-          original = Money.new(balance[:total].to_d.abs, account.currency)
-          converted = convert(original, rate)
-          deductions << Result::Deduction.new(
-            account_id: account.id, account_name: account.name,
-            original: original, converted: converted, fx_rate: rate_or_nil(rate),
-            valued_on: date, deducted: converted, rule_id: :debt_due_now
-          )
+          deductions << deduction(account, owed, rate, date)
         else
           exclusions << exclusion(account, :deferred_debt, :deferred_debt_not_deducted)
         end
+      end
+
+      # An overdrawn cash account is money owed to the bank now.
+      def add_overdraft(account, balance, rate, date, deductions)
+        return unless settings.debt_mode == "due_now"
+
+        deductions << deduction(account, -balance[:total].to_d, rate, date)
+      end
+
+      def deduction(account, owed, rate, date)
+        original = Money.new(owed, account.currency)
+        converted = convert(original, rate)
+
+        Result::Deduction.new(
+          account_id: account.id, account_name: account.name,
+          original: original, converted: converted, fx_rate: rate_or_nil(rate),
+          valued_on: date, deducted: converted, rule_id: :debt_due_now
+        )
       end
 
       def line_item(account, kind, rule_id, amount, rate, date, ratio:)

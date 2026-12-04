@@ -135,6 +135,27 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_includes result.exclusions.map(&:rule_id), :deferred_debt_not_deducted
   end
 
+  test "an overpaid credit card is not deducted" do
+    cash_account(20_000, since: @year_ago - 30)
+    create_account(CreditCard.new, -500, since: @year_ago - 30)
+
+    result = calculate
+
+    assert_empty result.deductions
+    assert_equal Money.new(20_000, "USD"), result.net_zakatable
+  end
+
+  test "an overdrawn cash account is deducted as a debt due now" do
+    cash_account(20_000, since: @year_ago - 30)
+    cash_account(-1_000, since: @year_ago - 30)
+
+    result = calculate
+
+    assert_equal [ :debt_due_now ], result.deductions.map(&:rule_id)
+    assert_equal Money.new(1_000, "USD"), result.total_deductions
+    assert_equal Money.new(19_000, "USD"), result.net_zakatable
+  end
+
   test "debt mode none deducts nothing" do
     ZakatSetting.create!(family: @family, user: @user, debt_mode: "none")
     cash_account(20_000, since: @year_ago - 30)
