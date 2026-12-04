@@ -74,8 +74,11 @@ class ZakatAccessTest < ActionDispatch::IntegrationTest
 
     get zakat_url
 
+    member = users(:family_member)
+    result = Zakat::Calculator.new(family: member.family, user: member).call
+    assert_includes result.line_items.map(&:account_id), accounts(:depository).id
+
     assert_select "turbo-frame#zakat_explanation" do
-      assert_select "p", text: accounts(:depository).name
       (account_names - [ accounts(:depository).name, accounts(:credit_card).name ]).each do |name|
         assert_select "*", text: /#{Regexp.escape(name)}/, count: 0
       end

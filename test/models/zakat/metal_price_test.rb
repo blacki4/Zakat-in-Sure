@@ -44,16 +44,16 @@ class Zakat::MetalPriceTest < ActiveSupport::TestCase
     assert_nil price(:gold, "JOD").quote
   end
 
-  test "prefetch stores a whole range with one request" do
-    start_date = Date.new(2026, 1, 31)
-    days = (start_date - 5..@date).index_with { 3_000 }
-    provider = @provider
-    provider.expects(:fetch_exchange_rates).once
-      .with(from: "XAU", to: "USD", start_date: start_date - 5, end_date: @date)
+  test "prefetch fetches the missing dates with one request, then not again" do
+    dates = [ Date.new(2026, 10, 31), Date.new(2026, 11, 30) ]
+    days = (dates.first - 5..dates.last).index_with { 3_000 }
+    @provider.expects(:fetch_exchange_rates).once
+      .with(from: "XAU", to: "USD", start_date: dates.first - 5, end_date: dates.last)
       .returns(rates_response("XAU", "USD", days))
-    Provider::Frankfurter.stubs(:new).returns(provider)
+    Provider::Frankfurter.stubs(:new).returns(@provider)
 
-    Zakat::MetalPrice.prefetch(metal: :gold, currency: "USD", start_date: start_date, end_date: @date)
+    Zakat::MetalPrice.prefetch(metal: :gold, currency: "USD", dates: dates)
+    Zakat::MetalPrice.prefetch(metal: :gold, currency: "USD", dates: dates)
 
     assert_equal days.size, ExchangeRate.where(from_currency: "XAU", to_currency: "USD").count
   end

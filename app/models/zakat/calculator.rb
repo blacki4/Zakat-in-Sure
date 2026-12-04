@@ -77,7 +77,7 @@ module Zakat
     # Hawl is not checked here; the page labels these figures as estimates.
     def monthly_breakdown(months: 12)
       ends = month_ends(months)
-      prefetch_metal_prices(ends.first, ends.last)
+      prefetch_metal_prices(ends)
 
       ends.map do |month_end|
         net = snapshot_on(month_end).net(currency)
@@ -297,10 +297,10 @@ module Zakat
       end
 
       # One request for the whole series instead of one per month end.
-      def prefetch_metal_prices(start_date, end_date)
+      def prefetch_metal_prices(dates)
         return if settings.manual_nisab?
 
-        MetalPrice.prefetch(metal: settings.nisab_standard.to_sym, currency: currency, start_date: start_date, end_date: end_date)
+        MetalPrice.prefetch(metal: settings.nisab_standard.to_sym, currency: currency, dates: dates)
       end
 
       def nisab_warnings(nisab)

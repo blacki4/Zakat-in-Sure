@@ -23,10 +23,14 @@ module Zakat
         new(metal: metal, currency: currency, date: date).quote
       end
 
-      # Stores every day in a range with one request, so a series of lookups
-      # (the monthly breakdown) reads from the database.
-      def prefetch(metal:, currency:, start_date:, end_date:)
-        new(metal: metal, currency: currency, date: end_date).fetch_range(start_date - LOOKBACK_DAYS)
+      # Makes sure every date has a stored price, fetching the dates that
+      # lack one with a single request, so a series of lookups (the monthly
+      # breakdown) reads from the database.
+      def prefetch(metal:, currency:, dates:)
+        missing = dates.reject { |date| new(metal: metal, currency: currency, date: date).stored? }
+        return true if missing.empty?
+
+        new(metal: metal, currency: currency, date: missing.max).fetch_range(missing.min - LOOKBACK_DAYS)
       end
     end
 
@@ -50,6 +54,10 @@ module Zakat
         per_gram: (rate.rate.to_d / GRAMS_PER_TROY_OUNCE).round(4),
         source: "frankfurter"
       )
+    end
+
+    def stored?
+      stored_rate.present?
     end
 
     # Fetches the ounce prices from start_date to the quote date and stores

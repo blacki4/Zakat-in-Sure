@@ -48,6 +48,17 @@ class ZakatRecalculationTest < ActionDispatch::IntegrationTest
     assert_equal Money.new(500, "USD"), zakat.amount_due - before
   end
 
+  test "deleting the old balance makes the lunar year incomplete again" do
+    record_balance(20_000, on: Date.current - 30)
+    record_balance(20_000, on: Date.current - 400)
+    assert_equal :due, zakat.status
+
+    old_entry = @account.entries.find_by!(date: Date.current - 400)
+    perform_enqueued_jobs { delete valuation_path(old_entry) }
+
+    assert_equal :hawl_incomplete, zakat.status
+  end
+
   private
     def record_balance(amount, on:)
       perform_enqueued_jobs do
