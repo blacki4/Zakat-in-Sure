@@ -1,38 +1,19 @@
 <%# locals: (result:, counted:, hidden_zero_count:) %>
 
-<% percent = ->(ratio) { number_to_percentage(ratio * 100, precision: 2, strip_insignificant_zeros: true) } %>
-<% conversion = ->(row) {
-     next nil if row.fx_rate.nil?
-     t(".converted_from", original: format_money(row.original),
-       rate: t(".fx_rate", from: row.original.currency.iso_code, to: row.converted.currency.iso_code,
-               rate: number_with_precision(row.fx_rate, precision: 4, strip_insignificant_zeros: true)))
-   } %>
-
 <%= turbo_frame_tag "zakat_explanation" do %>
   <div class="space-y-3">
-    <div>
-      <h2 class="text-lg font-medium text-primary"><%= t(".title") %></h2>
-      <p class="text-sm text-secondary"><%= t(".intro") %></p>
-    </div>
-
-    <%= render DS::Section.new(title: t(".assets"), count: counted.size) do |section| %>
-      <% section.with_aside { tag.p(format_money(result.total_assets), class: "text-xs font-medium text-primary tabular-nums privacy-sensitive") } %>
+    <%= render DS::Section.new(title: t(".assets"), count: counted.size, inset: false) do |section| %>
+      <% section.with_aside { tag.p(format_money(result.total_assets), class: "text-sm font-medium text-primary tabular-nums privacy-sensitive") } %>
       <% if counted.empty? %>
         <p class="px-4 py-3 text-sm text-secondary"><%= t(".no_assets") %></p>
       <% end %>
       <% counted.each do |item| %>
-        <div class="flex items-start justify-between gap-4 px-4 py-3">
+        <div class="flex items-center justify-between gap-4 px-4 py-3">
           <div class="min-w-0">
-            <p class="text-sm text-primary truncate"><%= item.account_name %></p>
-            <p class="text-xs text-secondary">
-              <%= safe_join([
-                    t("zakat.rules.#{item.rule_id}.name"),
-                    conversion.call(item),
-                    (t(".share", percent: percent.call(item.included_ratio), value: format_money(item.converted)) if item.included_ratio < 1)
-                  ].compact, " · ") %>
-            </p>
+            <p class="text-base text-primary truncate"><%= item.account_name %></p>
+            <p class="text-xs text-secondary"><%= t("zakat.rules.#{item.rule_id}.name") %></p>
           </div>
-          <p class="text-sm font-medium tabular-nums privacy-sensitive shrink-0 <%= item.zakatable.amount.zero? ? "text-subdued" : "text-primary" %>">
+          <p class="text-base tabular-nums privacy-sensitive shrink-0 <%= item.zakatable.amount.zero? ? "text-subdued" : "text-primary" %>">
             <%= format_money(item.zakatable) %>
           </p>
         </div>
@@ -43,36 +24,34 @@
     <% end %>
 
     <% if result.deductions.any? %>
-      <%= render DS::Section.new(title: t(".deductions"), count: result.deductions.size) do |section| %>
-        <% section.with_aside { tag.p(format_money(-result.total_deductions), class: "text-xs font-medium text-primary tabular-nums privacy-sensitive") } %>
+      <%= render DS::Section.new(title: t(".deductions"), count: result.deductions.size, inset: false) do |section| %>
+        <% section.with_aside { tag.p(format_money(-result.total_deductions), class: "text-sm font-medium text-primary tabular-nums privacy-sensitive") } %>
         <% result.deductions.sort_by { |d| -d.deducted.amount }.each do |deduction| %>
-          <div class="flex items-start justify-between gap-4 px-4 py-3">
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
             <div class="min-w-0">
-              <p class="text-sm text-primary truncate"><%= deduction.account_name %></p>
-              <p class="text-xs text-secondary">
-                <%= safe_join([ t("zakat.rules.#{deduction.rule_id}.name"), conversion.call(deduction) ].compact, " · ") %>
-              </p>
+              <p class="text-base text-primary truncate"><%= deduction.account_name %></p>
+              <p class="text-xs text-secondary"><%= t("zakat.rules.#{deduction.rule_id}.name") %></p>
             </div>
-            <p class="text-sm font-medium text-primary tabular-nums privacy-sensitive shrink-0"><%= format_money(-deduction.deducted) %></p>
+            <p class="text-base text-primary tabular-nums privacy-sensitive shrink-0"><%= format_money(-deduction.deducted) %></p>
           </div>
         <% end %>
       <% end %>
     <% end %>
 
     <% if result.exclusions.any? %>
-      <%= render DS::Section.new(title: t(".exclusions"), count: result.exclusions.size, collapsible: true) do %>
+      <%= render DS::Section.new(title: t(".exclusions"), count: result.exclusions.size, inset: false) do %>
         <% result.exclusions.each do |exclusion| %>
-          <div class="flex items-start justify-between gap-4 px-4 py-3">
-            <p class="text-sm text-primary min-w-0 truncate"><%= exclusion.account_name %></p>
-            <p class="text-xs text-secondary text-right shrink-0"><%= t("zakat.exclusion_reasons.#{exclusion.reason}") %></p>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <p class="text-base text-primary min-w-0 truncate"><%= exclusion.account_name %></p>
+            <p class="text-sm text-secondary text-right shrink-0"><%= t("zakat.exclusion_reasons.#{exclusion.reason}") %></p>
           </div>
         <% end %>
       <% end %>
     <% end %>
 
-    <p class="text-xs text-subdued">
+    <p class="text-sm text-secondary">
       <%= t(".change_hint") %>
-      <%= link_to t(".change_link"), zakat_accounts_path, class: "underline" %>
+      <%= link_to t(".change_link"), zakat_accounts_path, class: "font-medium text-primary underline" %>
     </p>
   </div>
 <% end %>

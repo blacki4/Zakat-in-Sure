@@ -1,5 +1,5 @@
 <%= render DS::Dialog.new do |dialog| %>
-  <% dialog.with_header(title: t(".heading"), subtitle: t(".subheading")) %>
+  <% dialog.with_header(title: t(".heading")) %>
   <% dialog.with_body do %>
     <%= styled_form_with model: @setting, url: zakat_settings_path, method: :patch, class: "space-y-6",
                          data: { controller: "zakat-settings-form" } do |f| %>
@@ -8,8 +8,8 @@
       <% end %>
 
       <fieldset class="space-y-2">
-        <legend class="text-sm font-medium text-primary"><%= t(".zakat_date") %></legend>
-        <p class="text-xs text-secondary"><%= t(".zakat_date_hint") %></p>
+        <legend class="text-base font-medium text-primary"><%= t(".zakat_date_question") %></legend>
+        <p class="text-sm text-secondary"><%= t(".zakat_date_hint") %></p>
         <div class="grid grid-cols-2 gap-2">
           <%= f.select :hijri_day, (1..30).to_a, { label: t(".hijri_day"), include_blank: t(".choose") } %>
           <%= f.select :hijri_month,
@@ -18,45 +18,50 @@
         </div>
       </fieldset>
 
-      <fieldset class="space-y-2">
-        <legend class="text-sm font-medium text-primary"><%= t(".nisab") %></legend>
-        <p class="text-xs text-secondary"><%= t(".nisab_hint") %></p>
-        <%= f.select :nisab_source,
-                     ZakatSetting::NISAB_SOURCES.map { |s| [ t(".nisab_sources.#{s}"), s ] },
-                     { label: t(".nisab_source") },
-                     data: { zakat_settings_form_target: "source", action: "zakat-settings-form#update" } %>
+      <%= render DS::Disclosure.new(title: t(".advanced"), variant: :card) do %>
+        <div class="space-y-5">
+          <p class="text-sm text-secondary"><%= t(".advanced_hint") %></p>
 
-        <div class="space-y-2" data-zakat-settings-form-target="metalFields">
-          <%= f.select :nisab_standard,
-                       ZakatSetting::NISAB_STANDARDS.map { |s| [ t(".nisab_standards.#{s}"), s ] },
-                       { label: t(".nisab_standard") },
-                       data: { zakat_settings_form_target: "standard", action: "zakat-settings-form#update" } %>
-          <div data-zakat-settings-form-target="goldFields">
-            <%= f.select :nisab_gold_karat,
-                         ZakatSetting::GOLD_KARATS.map { |k| [ t(".karat", karat: k), k ] },
-                         { label: t(".nisab_gold_karat") } %>
-          </div>
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium text-primary"><%= t(".nisab") %></legend>
+            <%= f.select :nisab_source,
+                         ZakatSetting::NISAB_SOURCES.map { |s| [ t(".nisab_sources.#{s}"), s ] },
+                         { label: t(".nisab_source") },
+                         data: { zakat_settings_form_target: "source", action: "zakat-settings-form#update" } %>
+
+            <div class="space-y-2" data-zakat-settings-form-target="metalFields">
+              <%= f.select :nisab_standard,
+                           ZakatSetting::NISAB_STANDARDS.map { |s| [ t(".nisab_standards.#{s}"), s ] },
+                           { label: t(".nisab_standard") },
+                           data: { zakat_settings_form_target: "standard", action: "zakat-settings-form#update" } %>
+              <div data-zakat-settings-form-target="goldFields">
+                <%= f.select :nisab_gold_karat,
+                             ZakatSetting::GOLD_KARATS.map { |k| [ t(".karat", karat: k), k ] },
+                             { label: t(".nisab_gold_karat") } %>
+              </div>
+            </div>
+
+            <div class="space-y-2" data-zakat-settings-form-target="manualFields">
+              <%= f.money_field :manual_nisab_amount,
+                                currency_method: :manual_nisab_currency,
+                                default_currency: Current.family.primary_currency_code,
+                                label: t(".manual_nisab_amount"),
+                                min: 0 %>
+              <p class="text-xs text-secondary"><%= t(".manual_nisab_hint") %></p>
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium text-primary"><%= t(".method") %></legend>
+            <%= f.select :debt_mode,
+                         ZakatSetting::DEBT_MODES.map { |m| [ t(".debt_modes.#{m}"), m ] },
+                         { label: t(".debt_mode") } %>
+            <%= f.select :long_term_stocks_mode,
+                         ZakatSetting::LONG_TERM_STOCKS_MODES.map { |m| [ t(".long_term_stocks_modes.#{m}"), m ] },
+                         { label: t(".long_term_stocks_mode") } %>
+          </fieldset>
         </div>
-
-        <div class="space-y-2" data-zakat-settings-form-target="manualFields">
-          <%= f.money_field :manual_nisab_amount,
-                            currency_method: :manual_nisab_currency,
-                            default_currency: Current.family.primary_currency_code,
-                            label: t(".manual_nisab_amount"),
-                            min: 0 %>
-          <p class="text-xs text-secondary"><%= t(".manual_nisab_hint") %></p>
-        </div>
-      </fieldset>
-
-      <fieldset class="space-y-2">
-        <legend class="text-sm font-medium text-primary"><%= t(".method") %></legend>
-        <%= f.select :debt_mode,
-                     ZakatSetting::DEBT_MODES.map { |m| [ t(".debt_modes.#{m}"), m ] },
-                     { label: t(".debt_mode") } %>
-        <%= f.select :long_term_stocks_mode,
-                     ZakatSetting::LONG_TERM_STOCKS_MODES.map { |m| [ t(".long_term_stocks_modes.#{m}"), m ] },
-                     { label: t(".long_term_stocks_mode") } %>
-      </fieldset>
+      <% end %>
 
       <%= f.submit t(".save") %>
     <% end %>

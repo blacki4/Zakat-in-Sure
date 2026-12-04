@@ -1,13 +1,10 @@
 <%= turbo_frame_tag "zakat_monthly" do %>
-  <%= render DS::Disclosure.new(variant: :card) do |disclosure| %>
-    <% disclosure.with_summary_content do %>
-      <div class="flex flex-wrap items-center gap-2">
-        <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
-        <%= render DS::Pill.new(label: t(".estimate"), tone: :neutral, marker: false) %>
-      </div>
-    <% end %>
-
-    <p class="text-sm text-secondary mb-3"><%= t(".note") %></p>
+  <div class="space-y-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <h3 class="text-sm font-medium text-primary"><%= t(".title") %></h3>
+      <%= render DS::Pill.new(label: t(".estimate"), tone: :neutral, marker: false) %>
+    </div>
+    <p class="text-sm text-secondary"><%= t(".note") %></p>
 
     <%= render DS::Table.new(rows: @estimates, inset: true, label: t(".title")) do |table| %>
       <% table.with_column(t(".month_end"), row_header: true) { |estimate| l(estimate.month_end, format: :long) } %>
@@ -16,5 +13,5 @@
       <% table.with_column(t(".estimated_zakat"), numeric: true, class: "privacy-sensitive") { |estimate| format_money(estimate.estimated_zakat) } %>
       <% table.with_column(t(".status"), align: :right) { |estimate| render "zakat/status_pill", status: estimate.status } %>
     <% end %>
-  <% end %>
+  </div>
 <% end %>

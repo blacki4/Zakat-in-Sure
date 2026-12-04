@@ -14,8 +14,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: I18n.t("zakat.show.title")
-    assert_select "[role=progressbar][aria-label=?]", I18n.t("zakat.show.progress_label")
-    assert_select "dt", text: /#{Regexp.escape(I18n.t("zakat.show.equation.net"))}/
+    assert_includes response.body, I18n.t("zakat.show.facts.nisab")
+    assert_includes response.body, I18n.t("zakat.show.how_title")
   end
 
   test "below the nisab shows how much is left to reach it" do
@@ -26,8 +26,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     result = Zakat::Calculator.new(family: @user.family, user: @user, as_of: Date.current).call
     assert_equal :below_nisab, result.status
     assert_includes response.body, I18n.t("zakat.show.statuses.below_nisab")
-    assert_includes response.body, I18n.t("zakat.show.progress_label")
-    assert_includes response.body, ApplicationController.helpers.format_money(result.remaining_to_nisab)
+    assert_includes response.body, I18n.t("zakat.show.headline.below_nisab")
+    assert_includes response.body, ApplicationController.helpers.format_money(result.nisab.value)
   end
 
   test "warns when no metal price is available for the nisab" do
@@ -48,8 +48,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
     hijri = Zakat::HijriDate.from_gregorian(Zakat::HijriDate.next_occurrence_after(Date.current - 1, month: 9, day: 1))
     assert_equal 9, hijri.month
-    assert_includes response.body, I18n.t("zakat.show.hijri_date_approx",
-      day: 1, month: I18n.t("zakat.show.hijri_months.m9"), year: hijri.year)
+    assert_includes response.body, I18n.t("zakat.show.facts.hijri", day: 1, month: I18n.t("zakat.show.hijri_months.m9"))
   end
 
   test "says when the Zakat date is not set" do
@@ -57,7 +56,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
     get zakat_url
 
-    assert_includes response.body, I18n.t("zakat.show.zakat_date_not_set")
+    assert_includes response.body, I18n.t("zakat.show.facts.no_date")
   end
 
   test "explains each counted account with its rule, and lists the rules used" do

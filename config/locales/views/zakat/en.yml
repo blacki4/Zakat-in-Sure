@@ -43,25 +43,33 @@ en:
       total_deductions: Debts deducted
       net_zakatable: Net zakatable wealth
       rate: Rate
-      setup:
-        title: Set your Zakat date
-        message: Choose the Hijri day you pay Zakat each year. Until then, this page shows what you would pay if today were your Zakat date.
-        action: Choose a date
-      progress_label: Net zakatable wealth compared with the nisab
-      progress_value: "%{net} of %{nisab}"
-      nisab_basis:
-        metal: "Nisab: %{grams} g of %{metal} at %{price} per gram (%{date})"
-        manual: "Nisab: the fixed amount in your settings"
+      headline:
+        due: You need to pay Zakat
+        below_nisab: No Zakat is due
+        hawl_incomplete: No Zakat is due yet
+        needs_input: We need a little more information
+      summary:
+        due: "This is %{rate} of the %{net} you own after your debts."
+        below_nisab: "You own %{net}, which is less than the %{nisab} needed before Zakat is due."
+        hawl_incomplete: "Your wealth has not stayed above %{nisab} for a full lunar year yet."
+        needs_input: "Some information is missing. See the note below."
+      facts:
+        nisab: Minimum for Zakat (nisab)
+        nisab_basis: "The value of %{grams} g of %{metal}"
+        nisab_fixed: The amount you set
+        next_date: Your next Zakat date
+        hijri: "%{day} %{month}"
+        gregorian_approx: "Around %{date}"
+        no_date: Not chosen yet
+        set_date: Choose your date
       metals:
         gold: gold
         silver: silver
-      remaining: "%{amount} more to reach it"
-      equation:
-        assets: Zakatable assets
-        debts: Debts deducted
-        net: Net zakatable
-        due: Zakat at %{rate}
+      how_title: See how we worked it out
+      how_summary: "We added up %{assets} you own, took away %{debts} of debts due now, and took %{rate} of the %{net} left."
+      more_title: More details
       rules_title: Rules applied (%{count})
+      disclaimer: This is a guide, not a fatwa. If you are unsure, ask a scholar you trust.
       hijri_months:
         m1: Muharram
         m2: Safar
@@ -93,9 +101,6 @@ en:
       excluded: Not counted
     explanation:
       title: How this was worked out
-      intro: Every account you can see, with the rule that decided how it counts.
-      converted_from: "%{original} at %{rate}"
-      share: "%{percent} of %{value} counted"
       hidden_zero:
         one: 1 account with a zero balance is not listed.
         other: "%{count} accounts with a zero balance are not listed."
@@ -223,9 +228,10 @@ en:
   zakat_settings:
     edit:
       heading: Zakat settings
-      subheading: These choices follow positions scholars differ on. The defaults follow the team's research notes.
       choose: Choose…
-      nisab_hint: The threshold your wealth must reach before Zakat is due.
+      zakat_date_question: When do you usually pay Zakat?
+      advanced: Advanced options
+      advanced_hint: Scholars differ on these points. You can leave them as they are.
       zakat_date: Zakat date
       zakat_date_hint: The Hijri day you pay Zakat each year. Gregorian dates are approximate.
       hijri_day: Day

@@ -43,25 +43,33 @@ ar:
       total_deductions: الديون المخصومة
       net_zakatable: صافي المال الخاضع للزكاة
       rate: النسبة
-      setup:
-        title: حدّد تاريخ زكاتك
-        message: اختر اليوم الهجري الذي تُخرج فيه الزكاة كل عام. إلى أن تفعل، تعرض هذه الصفحة ما عليك لو كان اليوم هو تاريخ زكاتك.
-        action: اختر تاريخًا
-      progress_label: صافي المال الخاضع للزكاة مقارنةً بالنصاب
-      progress_value: "%{net} من %{nisab}"
-      nisab_basis:
-        metal: "النصاب: %{grams} غرامًا من %{metal} بسعر %{price} للغرام (%{date})"
-        manual: "النصاب: المبلغ الثابت في إعداداتك"
+      headline:
+        due: عليك إخراج الزكاة
+        below_nisab: لا زكاة عليك
+        hawl_incomplete: لا زكاة عليك بعد
+        needs_input: نحتاج معلومة إضافية
+      summary:
+        due: "هذا %{rate} من %{net} تملكها بعد خصم ديونك."
+        below_nisab: "تملك %{net}، وهذا أقل من %{nisab} اللازمة لوجوب الزكاة."
+        hawl_incomplete: "لم يبقَ مالك فوق %{nisab} حولًا قمريًا كاملًا بعد."
+        needs_input: "بعض المعلومات ناقصة. انظر الملاحظة أدناه."
+      facts:
+        nisab: الحدّ الأدنى لوجوب الزكاة (النصاب)
+        nisab_basis: "قيمة %{grams} غرامًا من %{metal}"
+        nisab_fixed: المبلغ الذي حدّدته
+        next_date: تاريخ زكاتك القادم
+        hijri: "%{day} %{month}"
+        gregorian_approx: "نحو %{date}"
+        no_date: لم يُحدَّد بعد
+        set_date: اختر تاريخك
       metals:
         gold: الذهب
         silver: الفضة
-      remaining: "يلزم %{amount} لبلوغه"
-      equation:
-        assets: الأصول الخاضعة للزكاة
-        debts: الديون المخصومة
-        net: الصافي الخاضع للزكاة
-        due: الزكاة بنسبة %{rate}
+      how_title: كيف حسبناها
+      how_summary: "جمعنا %{assets} مما تملك، وطرحنا %{debts} من الديون الحالّة، ثم أخذنا %{rate} من الباقي وهو %{net}."
+      more_title: تفاصيل أكثر
       rules_title: القواعد المطبّقة (%{count})
+      disclaimer: هذه أداة إرشادية وليست فتوى. إن كنت غير متأكد فاسأل عالمًا تثق به.
       hijri_months:
         m1: محرم
         m2: صفر
@@ -93,9 +101,6 @@ ar:
       excluded: لا يُحتسب
     explanation:
       title: كيف حُسبت
-      intro: كل حساب تراه، مع القاعدة التي حدّدت طريقة احتسابه.
-      converted_from: "%{original} بسعر %{rate}"
-      share: "احتُسب %{percent} من %{value}"
       hidden_zero:
         zero: لا توجد حسابات برصيد صفري.
         one: حساب واحد برصيد صفري غير معروض.
@@ -227,9 +232,10 @@ ar:
   zakat_settings:
     edit:
       heading: إعدادات الزكاة
-      subheading: هذه الخيارات مسائل اختلف فيها العلماء. القيم الافتراضية مبنية على ملاحظات بحث الفريق.
       choose: اختر…
-      nisab_hint: الحدّ الذي يجب أن يبلغه مالك قبل أن تجب الزكاة.
+      zakat_date_question: متى تُخرج زكاتك عادةً؟
+      advanced: خيارات متقدّمة
+      advanced_hint: هذه مسائل اختلف فيها العلماء، ويمكنك تركها كما هي.
       zakat_date: تاريخ الزكاة
       zakat_date_hint: اليوم الهجري الذي تُخرج فيه الزكاة كل عام. التواريخ الميلادية تقريبية.
       hijri_day: اليوم
