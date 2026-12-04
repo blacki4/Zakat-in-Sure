@@ -74,6 +74,17 @@ class Zakat::WalkthroughTest < ActiveSupport::TestCase
     assert_not_includes step(walkthrough.steps, :counted).rule_ids, :stocks_long_term_dividends
   end
 
+  test "payments already made add a final step" do
+    base = result(:due, assets: 10_000)
+    paid = Zakat::Result.new(status: :due, currency: "USD", as_of: @today, nisab: base.nisab,
+                             line_items: base.line_items, paid: Money.new(100, "USD"))
+    step = walkthrough(paid).steps.last
+
+    assert_equal :paid, step.key
+    assert_equal Money.new(150, "USD"), step.values[:remaining]
+    assert_equal %i[payments_credited early_payment_allowed], step.rule_ids
+  end
+
   private
     def walkthrough(result, debt_mode: "due_now")
       Zakat::Walkthrough.new(result, debt_mode: debt_mode)

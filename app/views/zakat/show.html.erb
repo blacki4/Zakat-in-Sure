@@ -8,13 +8,36 @@
 
   <%= render DS::Card.new(class: "gap-4 text-center items-center py-10") do %>
     <%= render "zakat/status_pill", status: @result.status %>
-    <h2 class="text-xl font-medium text-primary"><%= t(".headline.#{@result.status}") %></h2>
+    <h2 class="text-xl font-medium text-primary"><%= t(".headline.#{@result.fully_paid? ? :paid : @result.status}") %></h2>
 
     <% if @result.due? %>
       <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive"><%= format_money(@result.amount_due) %></p>
     <% end %>
 
     <p class="text-base text-secondary max-w-md"><%= zakat_summary(@result) %></p>
+
+    <% if @result.paid.positive? %>
+      <p class="text-base text-primary privacy-sensitive">
+        <%= t(".paid_so_far", paid: format_money(@result.paid), remaining: format_money(@result.remaining_due)) %>
+      </p>
+    <% end %>
+
+    <% if @result.due? && !@result.fully_paid? %>
+      <%= render DS::Link.new(text: t(".pay"), variant: "primary", size: "lg", icon: "hand-coins", href: new_zakat_payment_path) %>
+    <% end %>
+  <% end %>
+
+  <% if @result.status == :hawl_incomplete && @result.estimated_due %>
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h2 class="text-base font-medium text-primary"><%= t(".early.title") %></h2>
+      <p class="text-base text-secondary privacy-sensitive"><%= t(".early.message", amount: format_money(@result.estimated_due)) %></p>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= render DS::Link.new(text: t(".early.pay"), variant: "secondary", icon: "hand-coins", href: new_zakat_payment_path) %>
+      </div>
+      <%= render DS::Disclosure.new(title: t("zakat.walkthrough.why"), variant: :inline, align: "left") do %>
+        <%= render "zakat/evidence", rule_ids: %i[early_payment_allowed payments_credited] %>
+      <% end %>
+    <% end %>
   <% end %>
 
   <% @result.warnings.map(&:code).uniq.each do |code| %>
@@ -46,6 +69,26 @@
       <% end %>
     <% end %>
   </div>
+
+  <% if @payments.any? %>
+    <%= render DS::Disclosure.new(title: t(".payments_title", count: @payments.size), variant: :card, align: "left", body_class: "mt-4") do %>
+      <div class="rounded-lg bg-surface-inset divide-y divide-subdued">
+        <% @payments.each do |payment| %>
+          <div class="flex items-center justify-between gap-4 px-3 py-2">
+            <div class="min-w-0">
+              <p class="text-sm text-primary truncate"><%= zakat_payment_recipient(payment) %></p>
+              <p class="text-xs text-secondary"><%= l(payment.paid_on, format: :long) %> · <%= t("zakat_payments.new.method.kinds.#{payment.payment_method}.label") %></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <p class="text-sm text-primary tabular-nums privacy-sensitive"><%= format_money(payment.amount_money) %></p>
+              <%= render DS::Button.new(variant: "ghost", size: "sm", icon: "trash-2", href: zakat_payment_path(payment), method: :delete,
+                    confirm: CustomConfirm.for_resource_deletion(t(".payment_name")), aria: { label: t(".delete_payment") }) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
 
   <%= render DS::Disclosure.new(title: t(".how_title"), variant: :card, align: "left", body_class: "mt-4") do %>
     <%= render "zakat/walkthrough", walkthrough: @walkthrough, result: @result %>

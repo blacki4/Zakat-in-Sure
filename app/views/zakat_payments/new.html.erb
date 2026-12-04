@@ -1,0 +1,69 @@
+<div class="@container max-w-2xl mx-auto space-y-6 pb-6 lg:pb-12">
+  <header class="space-y-1">
+    <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+    <p class="text-base text-secondary"><%= t(".intro") %></p>
+  </header>
+
+  <% unless @result.due? %>
+    <%= render DS::Alert.new(title: t(".early.title"), variant: :info) do %>
+      <p><%= t(".early.message") %></p>
+    <% end %>
+  <% end %>
+
+  <%= styled_form_with model: @payment, url: zakat_payments_path, class: "space-y-6" do |f| %>
+    <% if @payment.errors.any? %>
+      <%= render DS::Alert.new(message: @payment.errors.full_messages.to_sentence, variant: :error) %>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h2 class="text-base font-medium text-primary"><span class="text-secondary">1.</span> <%= t(".recipient.question") %></h2>
+      <div class="grid grid-cols-1 @md:grid-cols-2 gap-2">
+        <% ZakatPayment::RECIPIENT_KINDS.each do |kind| %>
+          <%= render "goals/radio_card", form: f, attribute: :recipient_kind, value: kind,
+                label: t(".recipient.kinds.#{kind}.label"), hint: t(".recipient.kinds.#{kind}.hint") %>
+        <% end %>
+      </div>
+      <%= f.text_field :recipient_name, label: t(".recipient.name"), placeholder: t(".recipient.name_placeholder") %>
+      <p class="text-sm text-secondary">
+        <%= icon "map-pin", size: "sm", class: "inline align-text-bottom" %>
+        <%= link_to t(".recipient.find_nearby"), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(t(".recipient.maps_query"))}",
+              target: "_blank", rel: "noopener noreferrer", class: "font-medium text-primary underline" %>
+        <span class="text-subdued"><%= t(".recipient.find_nearby_hint") %></span>
+      </p>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h2 class="text-base font-medium text-primary"><span class="text-secondary">2.</span> <%= t(".method.question") %></h2>
+      <div class="grid grid-cols-1 @md:grid-cols-3 gap-2">
+        <% ZakatPayment::PAYMENT_METHODS.each do |method| %>
+          <%= render "goals/radio_card", form: f, attribute: :payment_method, value: method,
+                label: t(".method.kinds.#{method}.label"), hint: t(".method.kinds.#{method}.hint") %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h2 class="text-base font-medium text-primary"><span class="text-secondary">3.</span> <%= t(".details.question") %></h2>
+      <div class="grid grid-cols-1 @md:grid-cols-2 gap-2">
+        <%= f.number_field :amount, label: t(".details.amount", currency: Current.family.currency), min: 0.01, step: 0.01 %>
+        <%= f.date_field :paid_on, label: t(".details.paid_on"), max: Date.current %>
+      </div>
+
+      <% if @accounts.any? %>
+        <%= f.collection_select :account_id, @accounts, :id, :name,
+              { label: t(".details.account"), include_blank: t(".details.no_account") } %>
+        <label class="flex items-start gap-2 text-sm text-primary cursor-pointer">
+          <%= check_box_tag "zakat_payment[record_transaction]", "1", true, class: "checkbox mt-0.5" %>
+          <span><%= t(".details.record_transaction") %></span>
+        </label>
+      <% end %>
+    <% end %>
+
+    <p class="text-sm text-secondary"><%= t(".no_money_moved") %></p>
+
+    <div class="flex flex-wrap gap-2">
+      <%= f.submit t(".save") %>
+      <%= render DS::Link.new(text: t(".cancel"), variant: "secondary", href: zakat_path) %>
+    </div>
+  <% end %>
+</div>

@@ -45,6 +45,10 @@ module ZakatHelper
       date: l(date, format: :long), day: hijri.day, month: t("zakat.show.hijri_months.m#{hijri.month}"), year: hijri.year)
   end
 
+  def zakat_payment_recipient(payment)
+    payment.recipient_name.presence || t("zakat_payments.recipient_kinds.#{payment.recipient_kind}")
+  end
+
   def zakat_percentage(rate)
     number_to_percentage(rate * 100, precision: 1, strip_insignificant_zeros: true)
   end

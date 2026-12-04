@@ -16,6 +16,7 @@ en:
         no_exchange_rate: "An exchange rate is missing, so some accounts are left out of the total."
       nisab_unknown: The nisab can't be worked out without a metal price or a fixed amount.
       headline:
+        paid: "Your Zakat for this year is paid"
         due: You need to pay Zakat
         below_nisab: No Zakat is due
         hawl_incomplete: No Zakat is due yet
@@ -37,6 +38,15 @@ en:
       metals:
         gold: gold
         silver: silver
+      paid_so_far: "Already paid: %{paid}. Left to pay: %{remaining}."
+      pay: "Pay Zakat"
+      early:
+        title: "You can pay early (ta'jil)"
+        message: "Your wealth has reached the nisab but a full lunar year has not passed yet. In the Hanbali school you may pay before the year ends. Based on today, that would be about %{amount}."
+        pay: "Pay early"
+      payments_title: "Payments this year (%{count})"
+      payment_name: "payment"
+      delete_payment: "Delete this payment"
       how_title: See how we worked it out
       monthly_title: Month by month (estimate)
       disclaimer: This is a guide, not a fatwa. If you are unsure, ask a scholar you trust.
@@ -166,6 +176,12 @@ en:
       currencies_converted_on_zakat_date:
         name: Converted on the Zakat date
         description: Other currencies are converted at the exchange rate on the Zakat date.
+      payments_credited:
+        name: "Zakat already paid is taken off"
+        description: "Payments you recorded in the lunar year before your Zakat date, including early ones, are taken off what you owe."
+      early_payment_allowed:
+        name: "Paying early (ta'jil) is allowed"
+        description: "Once your wealth reaches the nisab you may pay before the lunar year is complete, and it counts for that year."
     monthly:
       title: Month by month
       estimate: Estimate
@@ -183,6 +199,9 @@ en:
       failed: "No"
       date_with_hijri: "%{date} (about %{day} %{month} %{year} AH)"
       steps:
+        paid:
+          title: "Take away what you already paid"
+          body: "You already paid %{paid} this lunar year, including any early payment, so %{remaining} is left."
         counted:
           title: "Add up what counts"
           body: "Your cash, savings and other wealth that counts for Zakat come to %{total}."
@@ -216,6 +235,64 @@ en:
         amount:
           title: "Work out the Zakat"
           body: "%{rate} of %{net} is %{amount}."
+  zakat_payments:
+    entry_name: "Zakat to %{recipient}"
+    recipient_kinds:
+      person: "someone I know"
+      organization: "a Zakat organization"
+    new:
+      title: "Pay Zakat"
+      intro: "Three short questions. Pay the way you prefer, then save it here so we take it off what you owe."
+      early:
+        title: "This is an early payment (ta'jil)"
+        message: "A full lunar year has not passed yet. In the Hanbali school paying early is allowed once you own the nisab, and it counts for this year."
+      recipient:
+        question: "Who will receive it?"
+        kinds:
+          person:
+            label: "Someone you know"
+            hint: "A relative, neighbour or person in need you know personally."
+          organization:
+            label: "A Zakat organization near you"
+            hint: "A local Zakat committee or fund that distributes it for you."
+        name: "Name (optional)"
+        name_placeholder: "For example, the local Zakat committee"
+        find_nearby: "Find Zakat organizations near me"
+        find_nearby_hint: "(opens a map; it uses your location only in the map)"
+        maps_query: "لجنة زكاة"
+      method:
+        question: "How will you pay?"
+        kinds:
+          bank_transfer:
+            label: "Bank transfer"
+            hint: "From your bank app or branch to the recipient's account."
+          card:
+            label: "Card"
+            hint: "On the organization's own website or at its office."
+          cash:
+            label: "Cash"
+            hint: "Withdraw it and hand it over yourself."
+      details:
+        question: "How much and when?"
+        amount: "Amount (%{currency})"
+        paid_on: "Date paid"
+        account: "Paid from"
+        no_account: "Don't link to an account"
+        record_transaction: "Also add it to this account's transactions"
+      no_money_moved: "Sure does not send money. Pay through your bank, card or by hand, then save the payment here."
+      save: "Save payment"
+      cancel: "Cancel"
+    create:
+      success: "Payment saved. It has been taken off what you owe."
+    destroy:
+      success: "Payment deleted."
+  activerecord:
+    errors:
+      models:
+        zakat_payment:
+          attributes:
+            paid_on:
+              in_future: "can not be in the future"
   zakat_settings:
     edit:
       heading: Zakat settings

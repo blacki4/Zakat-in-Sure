@@ -70,11 +70,11 @@ module Zakat
     attr_reader :status, :currency, :as_of, :zakat_date, :rate, :nisab,
                 :line_items, :deductions, :exclusions, :warnings,
                 :total_assets, :total_deductions, :net_zakatable, :amount_due,
-                :estimate
+                :estimate, :paid
 
     def initialize(status:, currency:, as_of:, zakat_date: nil, rate: BigDecimal("0.025"),
                    nisab: nil, line_items: [], deductions: [], exclusions: [], warnings: [],
-                   estimate: false)
+                   estimate: false, paid: nil)
       raise ArgumentError, "unknown status #{status.inspect}" unless STATUSES.include?(status)
 
       @status = status
@@ -93,9 +93,29 @@ module Zakat
       @total_deductions = sum(deductions.map(&:deducted))
       @net_zakatable = [ @total_assets - @total_deductions, zero ].max
       @amount_due = status == :due ? @net_zakatable * rate : zero
+      @paid = paid || zero
     end
 
     def due? = status == :due
+
+    # What is still owed after payments already made this lunar year,
+    # including payments made early (ta'jil).
+    def remaining_due
+      [ amount_due - paid, zero ].max
+    end
+
+    def fully_paid?
+      due? && paid.positive? && remaining_due.zero?
+    end
+
+    # Zakat on today's wealth whatever the status, for paying early before
+    # the lunar year completes. Nil below the nisab, where paying early is
+    # not Zakat.
+    def estimated_due
+      return nil unless nisab && net_zakatable >= nisab.value
+
+      net_zakatable * rate
+    end
 
     # How much more zakatable wealth would reach the nisab; nil when the nisab
     # is unknown or already reached.

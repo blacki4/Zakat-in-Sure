@@ -1,0 +1,61 @@
+# Recording Zakat the user has paid. Sure moves no money: the user pays by
+# bank transfer, card or cash, then records it here, optionally adding it to
+# the paying account's transactions.
+class ZakatPaymentsController < ApplicationController
+  before_action :set_result, only: %i[new create]
+
+  def new
+    @payment = payments.new(
+      paid_on: Date.current, amount: suggested_amount, currency: Current.family.currency,
+      recipient_kind: "organization", payment_method: "bank_transfer"
+    )
+  end
+
+  def create
+    @payment = payments.new(payment_params.merge(currency: Current.family.currency))
+    @payment.account = payable_accounts.find_by(id: params.dig(:zakat_payment, :account_id))
+
+    if @payment.save
+      @payment.record_transaction! if record_transaction?
+      redirect_to zakat_path, notice: t(".success")
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    payments.find(params[:id]).destroy_with_entry!
+    redirect_to zakat_path, notice: t(".success")
+  end
+
+  private
+    def payments
+      Current.family.zakat_payments.for_user(Current.user)
+    end
+
+    def set_result
+      @result = Zakat::Calculator.new(family: Current.family, user: Current.user, as_of: Date.current).call
+      @accounts = payable_accounts
+      @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t("zakat_payments.new.title"), nil ] ]
+    end
+
+    # Cash accounts in the family currency that the user may write to.
+    def payable_accounts
+      Current.family.accounts.visible.writable_by(Current.user)
+        .where(accountable_type: "Depository", currency: Current.family.currency)
+        .alphabetically
+    end
+
+    # What is left to pay, or today's estimate when paying early.
+    def suggested_amount
+      (@result.due? ? @result.remaining_due : @result.estimated_due)&.amount&.round(2)
+    end
+
+    def record_transaction?
+      params.dig(:zakat_payment, :record_transaction) == "1"
+    end
+
+    def payment_params
+      params.require(:zakat_payment).permit(:amount, :paid_on, :recipient_kind, :recipient_name, :payment_method)
+    end
+end

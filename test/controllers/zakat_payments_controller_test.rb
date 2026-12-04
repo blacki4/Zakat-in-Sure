@@ -1,0 +1,80 @@
+require "test_helper"
+
+class ZakatPaymentsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @user = users(:family_admin)
+    sign_in @user
+    ensure_tailwind_build
+    Zakat::MetalPrice.stubs(:prefetch)
+    Zakat::MetalPrice.stubs(:per_gram).returns(
+      Zakat::MetalPrice::Quote.new(metal: :gold, currency: "USD", date: Date.current, per_gram: BigDecimal("1"), source: "test")
+    )
+  end
+
+  test "shows the three questions and a nearby-organizations map link" do
+    get new_zakat_payment_url
+
+    assert_response :success
+    assert_select "input[type=radio][name='zakat_payment[recipient_kind]']", count: ZakatPayment::RECIPIENT_KINDS.size
+    assert_select "input[type=radio][name='zakat_payment[payment_method]']", count: ZakatPayment::PAYMENT_METHODS.size
+    assert_select "a[href^='https://www.google.com/maps/search/'][target=_blank]"
+  end
+
+  test "saves a payment in the family currency and credits it" do
+    assert_difference -> { ZakatPayment.where(user: @user).count }, 1 do
+      post zakat_payments_url, params: { zakat_payment: payment_params }
+    end
+
+    assert_redirected_to zakat_url
+    payment = ZakatPayment.where(user: @user).last
+    assert_equal @user.family.currency, payment.currency
+    assert_equal "Local committee", payment.recipient_name
+  end
+
+  test "records the payment as a transaction on a chosen account" do
+    account = accounts(:depository)
+
+    assert_difference -> { account.entries.count }, 1 do
+      post zakat_payments_url, params: { zakat_payment: payment_params(account_id: account.id, record_transaction: "1") }
+    end
+    assert_equal account, ZakatPayment.where(user: @user).last.account
+  end
+
+  test "ignores an account the user cannot write to" do
+    sign_in users(:family_member)
+    other_users_account = @user.family.accounts.create!(name: "Admin savings", balance: 100, currency: "USD",
+                                                       accountable: Depository.new, owner: @user)
+
+    post zakat_payments_url, params: { zakat_payment: payment_params(account_id: other_users_account.id, record_transaction: "1") }
+
+    assert_nil ZakatPayment.where(user: users(:family_member)).last.account
+    assert_equal 0, other_users_account.entries.count
+  end
+
+  test "rejects a future date" do
+    post zakat_payments_url, params: { zakat_payment: payment_params(paid_on: Date.current + 3) }
+
+    assert_response :unprocessable_entity
+  end
+
+  test "deletes only the user's own payments" do
+    own = ZakatPayment.create!(family: @user.family, user: @user, amount: 10, currency: "USD", paid_on: Date.current,
+                               recipient_kind: "person", payment_method: "cash")
+    others = ZakatPayment.create!(family: @user.family, user: users(:family_member), amount: 10, currency: "USD",
+                                  paid_on: Date.current, recipient_kind: "person", payment_method: "cash")
+
+    delete zakat_payment_url(own)
+    assert_redirected_to zakat_url
+    assert_not ZakatPayment.exists?(own.id)
+
+    delete zakat_payment_url(others)
+    assert_response :not_found
+    assert ZakatPayment.exists?(others.id)
+  end
+
+  private
+    def payment_params(**overrides)
+      { amount: "250", paid_on: Date.current.to_s, recipient_kind: "organization",
+        recipient_name: "Local committee", payment_method: "bank_transfer" }.merge(overrides)
+    end
+end

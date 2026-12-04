@@ -156,6 +156,44 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal Money.new(19_000, "USD"), result.net_zakatable
   end
 
+  test "payments made this lunar year, early ones included, are taken off what is due" do
+    cash_account(20_000, since: @year_ago - 30)
+    pay(100, on: @today - 300) # early: before the Zakat date, inside the year
+    pay(50, on: @today - 10)
+    pay(999, on: @today - 400) # last year's Zakat, not credited
+
+    result = calculate
+
+    assert_equal Money.new(500, "USD"), result.amount_due
+    assert_equal Money.new(150, "USD"), result.paid
+    assert_equal Money.new(350, "USD"), result.remaining_due
+    assert_not result.fully_paid?
+  end
+
+  test "paying everything marks the Zakat as fully paid" do
+    cash_account(20_000, since: @year_ago - 30)
+    pay(500, on: @today - 1)
+
+    assert calculate.fully_paid?
+  end
+
+  test "an early estimate is offered once the nisab is reached, even before the lunar year completes" do
+    account = cash_account(1_000, since: @year_ago - 30)
+    set_balance(account, @today - 10, 20_000)
+
+    result = calculate
+
+    assert_equal :hawl_incomplete, result.status
+    assert_equal Money.new(0, "USD"), result.amount_due
+    assert_equal Money.new(500, "USD"), result.estimated_due
+  end
+
+  test "no early estimate below the nisab" do
+    cash_account(1_000, since: @year_ago - 30)
+
+    assert_nil calculate.estimated_due
+  end
+
   test "debt mode none deducts nothing" do
     ZakatSetting.create!(family: @family, user: @user, debt_mode: "none")
     cash_account(20_000, since: @year_ago - 30)
@@ -269,6 +307,11 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
       cash ||= amount
       row = account.balances.find_or_initialize_by(date: date, currency: account.currency)
       row.update!(balance: amount, start_cash_balance: cash, start_non_cash_balance: amount - cash)
+    end
+
+    def pay(amount, on:)
+      ZakatPayment.create!(family: @family, user: @user, amount: amount, currency: "USD", paid_on: on,
+                           recipient_kind: "person", payment_method: "cash")
     end
 
     def stub_metal_price(per_gram)

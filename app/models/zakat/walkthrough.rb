@@ -15,7 +15,7 @@ module Zakat
     end
 
     def steps
-      [ counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step ].compact
+      [ counted_step, excluded_step, debts_step, nisab_step, hawl_step, amount_step, paid_step ].compact
     end
 
     # Lines that add to the total, largest first.
@@ -92,6 +92,14 @@ module Zakat
         Step.new(key: :amount, outcome: :info,
                  values: { net: result.net_zakatable, rate: result.rate, amount: result.amount_due },
                  rule_ids: [ :rate_2_5_percent ])
+      end
+
+      # Payments already made this lunar year, early ones included.
+      def paid_step
+        return nil unless result.due? && result.paid.positive?
+
+        Step.new(key: :paid, outcome: :info, values: { paid: result.paid, remaining: result.remaining_due },
+                 rule_ids: %i[payments_credited early_payment_allowed])
       end
 
       def converted_any?

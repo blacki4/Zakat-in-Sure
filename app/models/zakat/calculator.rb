@@ -69,7 +69,8 @@ module Zakat
         line_items: snapshot.line_items,
         deductions: snapshot.deductions,
         exclusions: snapshot.exclusions,
-        warnings: snapshot.warnings + nisab_warnings(nisab)
+        warnings: snapshot.warnings + nisab_warnings(nisab),
+        paid: payments_credited_on(as_of)
       )
     end
 
@@ -123,6 +124,18 @@ module Zakat
         return true if start_nisab.nil?
 
         snapshot_on(start_date).net(currency) >= start_nisab.value
+      end
+
+      # ----- Payments -----
+
+      # Payments the user made in the lunar year ending on the date, in the
+      # family currency at each payment's date. A payment whose currency has
+      # no rate is left out rather than counted at 1.
+      def payments_credited_on(date)
+        family.zakat_payments.for_user(user).credited_on(date).sum(Money.new(0, currency)) do |payment|
+          rate = fx_rate(payment.currency, payment.paid_on)
+          rate ? convert(payment.amount_money, rate) : Money.new(0, currency)
+        end
       end
 
       # ----- Wealth on a date -----

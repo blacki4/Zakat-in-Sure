@@ -38,7 +38,11 @@ module Zakat
       Rule.new(id: :nisab_manual_amount, kind: :threshold),
       Rule.new(id: :hawl_one_lunar_year, kind: :threshold),
       Rule.new(id: :combine_assets_for_nisab, kind: :threshold),
-      Rule.new(id: :currencies_converted_on_zakat_date, kind: :threshold)
+      Rule.new(id: :currencies_converted_on_zakat_date, kind: :threshold),
+
+      # Payments already made (kind: :payment)
+      Rule.new(id: :payments_credited, kind: :payment),
+      Rule.new(id: :early_payment_allowed, kind: :payment)
     ].freeze
 
     IDS = ALL.map(&:id).freeze
