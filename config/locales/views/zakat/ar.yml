@@ -184,7 +184,7 @@ ar:
       obligation_quote: "«وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ»"
       obligation_source: "سورة البقرة، الآية 43"
       show_accounts: "عرض الحسابات (%{count})"
-      why: "لماذا؟ اعرض الدليل"
+      why: "لماذا؟ اعرض الدليل الشرعي"
       passed: "نعم"
       failed: "لا"
       date_with_hijri: "%{date} (نحو %{day} %{month} %{year} هـ)"

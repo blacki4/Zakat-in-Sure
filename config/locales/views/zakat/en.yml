@@ -177,10 +177,8 @@ en:
       status: Status
       unknown: Unknown
     walkthrough:
-      obligation_quote: "«وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ»"
-      obligation_source: "Al-Baqarah 2:43"
       show_accounts: "Show accounts (%{count})"
-      why: "Why? See the evidence"
+      why: "Why? Show the Shari'ah evidence (الدليل الشرعي)"
       passed: "Yes"
       failed: "No"
       date_with_hijri: "%{date} (about %{day} %{month} %{year} AH)"
@@ -218,86 +216,6 @@ en:
         amount:
           title: "Work out the Zakat"
           body: "%{rate} of %{net} is %{amount}."
-    evidence:
-      source_label: "Source"
-      rate_2_5_percent:
-        quote: "«فَإِذَا كَانَ لَكَ عِشْرُونَ دِينَارًا وَحَالَ عَلَيْهَا الْحَوْلُ فَفِيهَا نِصْفُ دِينَارٍ»"
-        meaning: "Twenty dinars of gold held for a year owe half a dinar: one fortieth, or 2.5%."
-        source: "Sunan Abi Dawud 1573, from Ali ibn Abi Talib. The rate of a quarter of a tenth is agreed upon."
-      hawl_one_lunar_year:
-        quote: "«مَنِ اسْتَفَادَ مَالًا فَلَا زَكَاةَ عَلَيْهِ حَتَّى يَحُولَ عَلَيْهِ الْحَوْلُ عِنْدَ رَبِّهِ»"
-        meaning: "No Zakat is due on wealth until a full year has passed over it with its owner. The year is a lunar (Hijri) year of 354 days."
-        source: "Sunan al-Tirmidhi 631, from Ibn Umar."
-      combine_assets_for_nisab:
-        meaning: "Cash, gold, silver and goods for sale are added together to reach the nisab."
-        source: "Islamic Fiqh Council of the Muslim World League (resolution 6); Council of Senior Scholars, Saudi Arabia; al-Mawsu'a al-Fiqhiyya 23/269."
-      currencies_converted_on_zakat_date:
-        meaning: "Different currencies are one kind of money. They are added up at the exchange rate on your Zakat day."
-        source: "Team research notes (PAL-Scholar: Zakat with several currencies)."
-      nisab_gold_85g:
-        quote: "«وَلَيْسَ عَلَيْكَ شَيْءٌ - يَعْنِي فِي الذَّهَبِ - حَتَّى يَكُونَ لَكَ عِشْرُونَ دِينَارًا»"
-        meaning: "No Zakat is due on gold below twenty dinars, which is about 85 g of gold."
-        source: "Sunan Abi Dawud 1573, from Ali ibn Abi Talib. Team notes: 20 dinars = 85 g."
-      nisab_silver_595g:
-        quote: "«فَإِذَا كَانَتْ لَكَ مِائَتَا دِرْهَمٍ وَحَالَ عَلَيْهَا الْحَوْلُ فَفِيهَا خَمْسَةُ دَرَاهِمَ»"
-        meaning: "The silver nisab is two hundred dirhams, which is about 595 g of pure silver."
-        source: "Sunan Abi Dawud 1573, from Ali ibn Abi Talib. Sheikh Hasan al-Yaddak, fatwa secretary: 595 g of pure silver."
-      nisab_manual_amount:
-        meaning: "You chose a fixed nisab amount, for example one announced by a fatwa council."
-        source: "Your settings."
-      cash_full:
-        meaning: "Zakat is due on gold, silver and the paper money people use today."
-        source: "Team research notes (Ibn Baz: what Zakat is due on)."
-      gold_stored_market_value:
-        meaning: "Gold kept as savings or for trade is zakatable at its value. There is no disagreement on this."
-        source: "Team research notes on gold."
-      silver_stored_market_value:
-        meaning: "Silver kept as savings, such as bars, is zakatable."
-        source: "Sheikh Hasan al-Yaddak, fatwa secretary (team research notes)."
-      stocks_trade_full:
-        meaning: "Shares bought to trade are goods for sale: Zakat is due on their market value on the Zakat day."
-        source: "International Islamic Fiqh Academy (OIC); Council of Senior Scholars, Saudi Arabia."
-      stocks_long_term_dividends:
-        meaning: "Shares held for their yearly income are treated like rented property: no Zakat on the share itself, only on the income once a year has passed."
-        source: "International Islamic Fiqh Academy (OIC); Council of Senior Scholars, Saudi Arabia."
-      stocks_long_term_full_value:
-        meaning: "You chose to count long-term shares at their full value, as some scholars hold when the company's assets are goods for sale."
-        source: "Your settings; International Islamic Fiqh Academy (OIC)."
-      crypto_market_value:
-        meaning: "The team's notes have no ruling on crypto yet. Sure counts it at market value, like cash or goods for sale."
-        source: "Not covered by the team's sources yet."
-      receivable_collectible:
-        meaning: "Money owed to you that you expect back is zakatable every year, as if you held it. You may delay paying until you receive it."
-        source: "IslamQA: the views of scholars on Zakat on debts."
-      trade_goods_market_value:
-        quote: "«أَمَّا بَعْدُ، فَإِنَّ رَسُولَ اللَّهِ ﷺ كَانَ يَأْمُرُنَا أَنْ نُخْرِجَ الصَّدَقَةَ مِنَ الَّذِي نُعِدُّ لِلْبَيْعِ»"
-        meaning: "Zakat is paid on goods prepared for sale, valued at their market price on the Zakat day."
-        source: "Sunan Abi Dawud 1562, from Samura ibn Jundab; Ibn Qudama, al-Mughni; AAOIFI Shari'ah Standard 35."
-      debt_due_now:
-        meaning: "Debts you must pay now reduce the wealth Zakat is paid on."
-        source: "al-Mawsu'a al-Fiqhiyya; Islamweb fatwa on deducting debts."
-      personal_use_exempt:
-        quote: "«لَيْسَ عَلَى الْمُسْلِمِ فِي عَبْدِهِ وَلَا فَرَسِهِ صَدَقَةٌ»"
-        meaning: "Things kept for personal use, such as your home, car and furniture, carry no Zakat."
-        source: "Sahih al-Bukhari 1464 and Sahih Muslim 982, from Abu Hurayra; Ibn Qudama, al-Mughni (consensus)."
-      jewelry_exempt:
-        meaning: "No Zakat is due on gold or silver worn as jewelry, only on what is stored."
-        source: "Team research notes on gold; Sheikh Hasan al-Yaddak on silver."
-      rented_property_exempt:
-        meaning: "A property you rent out carries no Zakat itself. The rent you keep counts as cash."
-        source: "Team research notes."
-      receivable_doubtful_exempt:
-        meaning: "Money you are unlikely to get back carries no Zakat. Once it is repaid, the safer course is to pay for one year."
-        source: "IslamQA: the views of scholars on Zakat on debts."
-      deferred_debt_not_deducted:
-        meaning: "Only debts due now are taken away. Payments due in later years are not."
-        source: "Follows from the rule on debts due now."
-      unsupported_asset_type:
-        meaning: "This kind of account, such as a retirement fund, is outside what this calculator covers, or you set it to not count."
-        source: "See the unsupported cases in the Zakat documentation."
-      missing_exchange_rate:
-        meaning: "We couldn't convert this account to your currency, so it is left out for now."
-        source: "A technical limit, not a ruling."
   zakat_settings:
     edit:
       heading: Zakat settings

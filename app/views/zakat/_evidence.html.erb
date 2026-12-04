@@ -1,14 +1,15 @@
 <%# locals: (rule_ids:) %>
-<ul class="space-y-3">
+<%# The Shari'ah evidence is always shown in Arabic, whatever the interface language. %>
+<ul class="space-y-3" dir="rtl" lang="ar">
   <% rule_ids.each do |rule_id| %>
-    <% quote = t("zakat.evidence.#{rule_id}.quote", default: "") %>
+    <% quote = t("zakat.evidence.#{rule_id}.quote", locale: :ar, default: "") %>
     <li id="<%= "zakat_rule_#{rule_id}" %>" class="border-s-2 border-secondary ps-3 space-y-1">
-      <p class="text-sm font-medium text-primary"><%= t("zakat.rules.#{rule_id}.name") %></p>
+      <p class="text-sm font-medium text-primary"><%= t("zakat.rules.#{rule_id}.name", locale: :ar) %></p>
       <% if quote.present? %>
-        <blockquote class="text-lg leading-relaxed text-primary" lang="ar" dir="rtl"><%= quote %></blockquote>
+        <blockquote class="text-lg leading-relaxed text-primary"><%= quote %></blockquote>
       <% end %>
-      <p class="text-sm text-secondary"><%= t("zakat.evidence.#{rule_id}.meaning") %></p>
-      <p class="text-xs text-subdued"><%= t("zakat.evidence.source_label") %>: <%= t("zakat.evidence.#{rule_id}.source") %></p>
+      <p class="text-sm text-secondary"><%= t("zakat.evidence.#{rule_id}.meaning", locale: :ar) %></p>
+      <p class="text-xs text-subdued"><%= t("zakat.evidence.source_label", locale: :ar) %>: <%= t("zakat.evidence.#{rule_id}.source", locale: :ar) %></p>
     </li>
   <% end %>
 </ul>

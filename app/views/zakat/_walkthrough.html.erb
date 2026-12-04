@@ -3,8 +3,8 @@
 <%= turbo_frame_tag "zakat_explanation" do %>
   <div class="space-y-4">
     <figure class="text-center space-y-1">
-      <blockquote class="text-xl leading-relaxed text-primary" lang="ar" dir="rtl"><%= t("zakat.walkthrough.obligation_quote") %></blockquote>
-      <figcaption class="text-xs text-secondary"><%= t("zakat.walkthrough.obligation_source") %></figcaption>
+      <blockquote class="text-xl leading-relaxed text-primary" lang="ar" dir="rtl"><%= t("zakat.walkthrough.obligation_quote", locale: :ar) %></blockquote>
+      <figcaption class="text-xs text-secondary" lang="ar" dir="rtl"><%= t("zakat.walkthrough.obligation_source", locale: :ar) %></figcaption>
     </figure>
 
     <ol class="space-y-3">

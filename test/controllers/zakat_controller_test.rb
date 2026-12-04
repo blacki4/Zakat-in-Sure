@@ -74,7 +74,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
         assert_select "p", text: I18n.t("zakat.rules.#{item.rule_id}.name")
       end
       steps.flat_map(&:rule_ids).each { |rule_id| assert_select "li#zakat_rule_#{rule_id}" }
-      assert_select "li#zakat_rule_#{result.nisab.rule_id} blockquote", text: I18n.t("zakat.evidence.#{result.nisab.rule_id}.quote")
+      assert_select "li#zakat_rule_#{result.nisab.rule_id} blockquote", text: I18n.t("zakat.evidence.#{result.nisab.rule_id}.quote", locale: :ar)
     end
   end
 
@@ -83,12 +83,16 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
       Zakat::Rules::IDS.each do |id|
         assert I18n.exists?("zakat.rules.#{id}.name", locale), "#{locale}: rule #{id} name"
         assert I18n.exists?("zakat.rules.#{id}.description", locale), "#{locale}: rule #{id} description"
-        assert I18n.exists?("zakat.evidence.#{id}.meaning", locale), "#{locale}: rule #{id} evidence meaning"
-        assert I18n.exists?("zakat.evidence.#{id}.source", locale), "#{locale}: rule #{id} evidence source"
       end
       Zakat::Result::ASSET_KINDS.each { |kind| assert I18n.exists?("zakat.asset_kinds.#{kind}", locale), "#{locale}: #{kind}" }
       Zakat::Result::EXCLUSION_REASONS.each { |reason| assert I18n.exists?("zakat.exclusion_reasons.#{reason}", locale), "#{locale}: #{reason}" }
       ZakatAccountRule::CATEGORIES.each { |category| assert I18n.exists?("zakat.categories.#{category}", locale), "#{locale}: #{category}" }
+    end
+
+    # The Shari'ah evidence is shown in Arabic only.
+    Zakat::Rules::IDS.each do |id|
+      assert I18n.exists?("zakat.evidence.#{id}.meaning", :ar), "ar: rule #{id} evidence meaning"
+      assert I18n.exists?("zakat.evidence.#{id}.source", :ar), "ar: rule #{id} evidence source"
     end
   end
 
