@@ -60,8 +60,9 @@ Code: `Zakat::Calculator` (calculation), `Zakat::Result` (what the page reads),
 
 ## Paying Zakat and paying early (ta'jil)
 
-**Pay Zakat** (`/zakat/payments/new`, `ZakatPaymentsController`) asks three
-plain questions: who receives it (someone the user knows, or a Zakat
+**Pay Zakat** (`/zakat/payments/new`, `ZakatPaymentsController`) lists who may
+receive Zakat (the eight groups of at-Tawbah 9:60) and asks three plain
+questions: who receives it (someone the user knows, or a Zakat
 organization, with a link that opens a map search for nearby Zakat committees
 using the browser's location), how it is paid (bank transfer, card on the
 organization's own site, cash), and how much and when. **Sure moves no
@@ -84,6 +85,42 @@ due. Below the nisab early payment is not offered, since it would not count as
 Zakat. Per al-Mughni, if wealth then falls below the nisab by more than what
 was paid early, the payment does not count as Zakat; Sure does not track this
 case and says so here.
+
+## Nisab announced by local fatwa bodies
+
+Settings ask "which nisab do you follow?": today's gold price, the amount
+announced by the Islamic Council for Fatwa (inside the 1948 areas) or by Dar
+al-Ifta in Jerusalem, or an amount the user enters. These bodies publish once
+a year before Ramadan with no machine-readable source, so the figures are
+curated with their source in `Zakat::NisabAnnouncements` and must be added each
+year:
+
+| Body | 1446 AH | 1447 AH |
+| --- | --- | --- |
+| Islamic Council for Fatwa (48) | 26,000 ILS ([22 Feb 2025](https://yaffa48.com/site/post/68897)) | 32,000 ILS ([12 Feb 2026](https://yaffa48.com/site/post/75947)) |
+| Dar al-Ifta, Jerusalem | 5,600 JOD ([5 Mar 2025](https://www.aliqtisadi.ps/ar/Article/103298/)) | 7,000 JOD ([14 Feb 2026](https://www.raya.ps/news/1211766.html)) |
+
+A date uses the latest announcement made by then, so the lunar-year check
+compares with last year's figure and the Zakat date with this year's, as the
+council's own rule does (26,000 last Ramadan and 32,000 now).
+
+## Previous years
+
+`Zakat::History` works out the Zakat on each past Zakat date (the yearly Hijri
+date, or lunar years back when none is set) from Sure's balance history, less
+payments recorded for that year, and the page lists what is still owed with a
+**Pay** button per year. A payment's `applies_on` date decides which year it
+counts for, so a late payment for an earlier year is credited to that year
+only. Unpaid Zakat stays owed: al-Mawsu'a al-Fiqhiyya reports the four schools
+agree it must be paid for every past year, as do Ibn Baz's fatwa and Egypt's
+Dar al-Ifta.
+
+## Reminders
+
+The page counts down to the next Zakat date. Users can ask for an email 1, 7
+or 30 days before it; `ZakatReminderJob` runs daily (`config/schedule.yml`) and
+`ZakatMailer#reminder` sends the date and today's figure in the user's
+language.
 
 ## Rules and sources
 
@@ -109,6 +146,7 @@ should confirm the citation before the demo.
 | --- | --- | --- |
 | `nisab_gold_85g` | Nisab is the value of 85 g of gold (20 dinars/mithqal) at the chosen purity. | Team notes on gold: 20 dinars = 85 g. Nisab of paper money equals 20 mithqal of gold or 140 mithqal of silver at the time Zakat is due. Sunan Abi Dawud 1573 (Ali: nothing is due on gold below twenty dinars).* |
 | `nisab_silver_595g` | Nisab is the value of 595 g of pure silver. | Sheikh Hasan al-Yaddak, fatwa secretary (أمين الفتوى), as cited in the team notes: silver nisab is 595 g of pure silver (1000 fineness). Sunan Abi Dawud 1573 (Ali: five dirhams on two hundred dirhams).* |
+| `nisab_announced` | Nisab is the amount the chosen fatwa body announced, converted to the family currency. | The announcements above. |
 | `nisab_manual_amount` | Nisab is a fixed amount the user enters, for example one announced by a fatwa council. | User's choice; no ruling implied. |
 
 ### Counted (assets)
@@ -136,6 +174,7 @@ should confirm the citation before the demo.
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
 | `payments_credited` | Payments recorded in the lunar year before the Zakat date are taken off what is due. | Ibn Qudama, al-Mughni, Kitab al-Zakat (early payment counts for that year). |
+| `past_years_owed` | Zakat owed from past years is listed and can be paid late, credited to its year. | al-Mawsu'a al-Fiqhiyya; Ibn Baz, fatwa 6500; Dar al-Ifta (Egypt). |
 | `early_payment_allowed` | Early payment is offered once the nisab is reached and before the year completes. | Sunan Abi Dawud 1624 and al-Tirmidhi 678 (al-Abbas, from Ali); al-Mughni: permitted once the full nisab is owned. More than one year ahead has two narrations in al-Mughni; Sure credits only the current year. |
 
 ### Not counted (exclusions)

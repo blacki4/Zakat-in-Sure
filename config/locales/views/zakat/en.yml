@@ -380,10 +380,6 @@ en:
       hijri_day: Day
       hijri_month: Month
       nisab: Nisab
-      nisab_source: Nisab based on
-      nisab_sources:
-        metal_price: Today's gold or silver price
-        manual_amount: A fixed amount
       nisab_standard: Metal
       nisab_standards:
         gold: Gold (85 g)
@@ -391,7 +387,6 @@ en:
       nisab_gold_karat: Gold purity
       karat: "%{karat} karat"
       manual_nisab_amount: Fixed nisab amount
-      manual_nisab_hint: Only used when the nisab is based on a fixed amount, for example one announced by a fatwa council.
       method: Method
       debt_mode: Debts
       debt_modes:

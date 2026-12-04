@@ -494,10 +494,6 @@ ar:
       hijri_day: اليوم
       hijri_month: الشهر
       nisab: النصاب
-      nisab_source: يُحسب النصاب على أساس
-      nisab_sources:
-        metal_price: سعر الذهب أو الفضة اليوم
-        manual_amount: مبلغ ثابت
       nisab_standard: المعدن
       nisab_standards:
         gold: الذهب (85 غرامًا)
@@ -505,7 +501,6 @@ ar:
       nisab_gold_karat: عيار الذهب
       karat: عيار %{karat}
       manual_nisab_amount: مبلغ النصاب الثابت
-      manual_nisab_hint: يُستخدم فقط عند اعتماد مبلغ ثابت للنصاب، كالذي تعلنه هيئة فتوى.
       method: طريقة الحساب
       debt_mode: الديون
       debt_modes:
