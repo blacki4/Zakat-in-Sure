@@ -12,7 +12,7 @@ class Zakat::HistoryTest < ActiveSupport::TestCase
       Zakat::MetalPrice::Quote.new(metal: :gold, currency: "USD", date: @today, per_gram: BigDecimal(100), source: "test")
     )
     account = @family.accounts.create!(name: "Savings", balance: 20_000, currency: "USD", accountable: Depository.new, owner: @user)
-    account.balances.create!(date: @today - 1200, balance: 20_000, currency: "USD", start_cash_balance: 20_000)
+    account.balances.create!(date: @today - 1500, balance: 20_000, currency: "USD", start_cash_balance: 20_000)
   end
 
   test "works out each past lunar year without a Zakat date, oldest first" do
