@@ -17,9 +17,11 @@ en:
         hawl_incomplete: Your wealth has not been above the nisab for a full lunar year yet.
         needs_input: Zakat can't be worked out until the missing information is added.
       hijri_date_approx: "%{day} %{month} %{year} AH (approx.)"
+      accounts: Accounts
+      settings: Settings
       as_of: Balances as of
       next_zakat_date: Next Zakat date
-      zakat_date_not_set: Not set yet
+      zakat_date_not_set: Not set. Choose a date
       warnings:
         no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
         no_exchange_rate: "An exchange rate is missing, so some accounts are left out of the total."
@@ -53,3 +55,66 @@ en:
         m10: Shawwal
         m11: Dhu al-Qadah
         m12: Dhu al-Hijjah
+    categories:
+      cash: Cash
+      gold_stored: Gold, stored or invested
+      gold_jewelry: Gold jewelry for personal use
+      silver_stored: Silver, stored or invested
+      silver_jewelry: Silver jewelry for personal use
+      stocks_trade: Stocks held for trading
+      stocks_long_term: Stocks held long term
+      crypto: Crypto
+      receivable_collectible: Money owed to you, likely to be repaid
+      receivable_doubtful: Money owed to you, doubtful
+      trade_goods: Goods held for sale
+      personal_use: Personal use (house, car)
+      debt_due_now: Debt due now
+      debt_deferred: Debt due later
+      excluded: Not counted
+  zakat_settings:
+    edit:
+      heading: Zakat settings
+      zakat_date: Zakat date
+      zakat_date_hint: The Hijri day you pay Zakat each year. Gregorian dates are approximate.
+      hijri_day: Day
+      hijri_month: Month
+      nisab: Nisab
+      nisab_source: Nisab based on
+      nisab_sources:
+        metal_price: Today's gold or silver price
+        manual_amount: A fixed amount
+      nisab_standard: Metal
+      nisab_standards:
+        gold: Gold (85 g)
+        silver: Silver (595 g)
+      nisab_gold_karat: Gold purity
+      karat: "%{karat} karat"
+      manual_nisab_amount: Fixed nisab amount
+      manual_nisab_hint: Only used when the nisab is based on a fixed amount, for example one announced by a fatwa council.
+      method: Method
+      debt_mode: Debts
+      debt_modes:
+        due_now: Deduct debts that are due now
+        none: Don't deduct debts
+      long_term_stocks_mode: Long-term stocks
+      long_term_stocks_modes:
+        dividends_only: Count dividends only
+        full_value: Count full market value
+      save: Save settings
+    update:
+      success: Zakat settings saved.
+  zakat_account_rules:
+    index:
+      title: Zakat accounts
+      subtitle: Choose how each account counts for Zakat. Accounts you don't change use the default for their type.
+      empty: You have no accounts yet.
+      account: Account
+      category: Counts as
+      category_for: How %{account} counts for Zakat
+      karat_for: Gold purity for %{account}
+      source: Set by
+      chosen: You
+      default: Default
+      read_only: Only the account owner can change this.
+    update:
+      success: Updated how %{account} counts for Zakat.

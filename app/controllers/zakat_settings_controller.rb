@@ -1,0 +1,32 @@
+class ZakatSettingsController < ApplicationController
+  before_action :set_setting
+
+  def edit
+  end
+
+  def update
+    if @setting.update(setting_params)
+      redirect_to zakat_path, notice: t(".success")
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  private
+    def set_setting
+      @setting = ZakatSetting.for(Current.user)
+    end
+
+    def setting_params
+      permitted = params.require(:zakat_setting).permit(
+        :hijri_month, :hijri_day, :nisab_standard, :nisab_gold_karat, :nisab_source,
+        :manual_nisab_amount, :manual_nisab_currency, :debt_mode, :long_term_stocks_mode
+      )
+      # A fixed amount only applies when that source is chosen.
+      unless permitted[:nisab_source] == "manual_amount"
+        permitted[:manual_nisab_amount] = nil
+        permitted[:manual_nisab_currency] = nil
+      end
+      permitted
+    end
+end

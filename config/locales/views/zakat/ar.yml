@@ -17,9 +17,11 @@ ar:
         hawl_incomplete: لم يمضِ على بلوغ مالك النصاب حول قمري كامل بعد.
         needs_input: لا يمكن حساب الزكاة حتى تُضاف المعلومات الناقصة.
       hijri_date_approx: "%{day} %{month} %{year} هـ (تقريبي)"
+      accounts: الحسابات
+      settings: الإعدادات
       as_of: الأرصدة بتاريخ
       next_zakat_date: تاريخ الزكاة القادم
-      zakat_date_not_set: لم يُحدَّد بعد
+      zakat_date_not_set: لم يُحدَّد. اختر تاريخًا
       warnings:
         no_metal_price: "تعذّر إيجاد سعر للذهب أو الفضة، لذا النصاب غير معروف. حاول لاحقًا، أو حدّد مبلغًا ثابتًا للنصاب."
         no_exchange_rate: "سعر صرف مفقود، لذا استُبعدت بعض الحسابات من المجموع."
@@ -53,3 +55,66 @@ ar:
         m10: شوال
         m11: ذو القعدة
         m12: ذو الحجة
+    categories:
+      cash: نقد
+      gold_stored: ذهب مدّخر أو للاستثمار
+      gold_jewelry: حُليّ ذهب للاستعمال الشخصي
+      silver_stored: فضة مدّخرة أو للاستثمار
+      silver_jewelry: حُليّ فضة للاستعمال الشخصي
+      stocks_trade: أسهم للمتاجرة
+      stocks_long_term: أسهم طويلة الأجل
+      crypto: عملات رقمية
+      receivable_collectible: دَين لك مرجوّ السداد
+      receivable_doubtful: دَين لك مشكوك في سداده
+      trade_goods: عروض تجارة
+      personal_use: للاستعمال الشخصي (منزل، سيارة)
+      debt_due_now: دَين حالّ
+      debt_deferred: دَين مؤجّل
+      excluded: لا يُحتسب
+  zakat_settings:
+    edit:
+      heading: إعدادات الزكاة
+      zakat_date: تاريخ الزكاة
+      zakat_date_hint: اليوم الهجري الذي تُخرج فيه الزكاة كل عام. التواريخ الميلادية تقريبية.
+      hijri_day: اليوم
+      hijri_month: الشهر
+      nisab: النصاب
+      nisab_source: يُحسب النصاب على أساس
+      nisab_sources:
+        metal_price: سعر الذهب أو الفضة اليوم
+        manual_amount: مبلغ ثابت
+      nisab_standard: المعدن
+      nisab_standards:
+        gold: الذهب (85 غرامًا)
+        silver: الفضة (595 غرامًا)
+      nisab_gold_karat: عيار الذهب
+      karat: عيار %{karat}
+      manual_nisab_amount: مبلغ النصاب الثابت
+      manual_nisab_hint: يُستخدم فقط عند اعتماد مبلغ ثابت للنصاب، كالذي تعلنه هيئة فتوى.
+      method: طريقة الحساب
+      debt_mode: الديون
+      debt_modes:
+        due_now: خصم الديون الحالّة
+        none: عدم خصم الديون
+      long_term_stocks_mode: الأسهم طويلة الأجل
+      long_term_stocks_modes:
+        dividends_only: احتساب الأرباح الموزّعة فقط
+        full_value: احتساب القيمة السوقية كاملة
+      save: حفظ الإعدادات
+    update:
+      success: حُفظت إعدادات الزكاة.
+  zakat_account_rules:
+    index:
+      title: حسابات الزكاة
+      subtitle: اختر كيف يُحتسب كل حساب في الزكاة. الحسابات التي لا تغيّرها تأخذ الإعداد الافتراضي لنوعها.
+      empty: لا توجد لديك حسابات بعد.
+      account: الحساب
+      category: يُحتسب كـ
+      category_for: كيف يُحتسب %{account} في الزكاة
+      karat_for: عيار الذهب في %{account}
+      source: حدّده
+      chosen: أنت
+      default: افتراضي
+      read_only: لا يغيّر هذا إلا مالك الحساب.
+    update:
+      success: تم تحديث طريقة احتساب %{account} في الزكاة.
