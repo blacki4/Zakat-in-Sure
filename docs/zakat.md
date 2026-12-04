@@ -36,6 +36,24 @@ calculation aid, not a fatwa.
 The page also shows a month-by-month estimate for the last twelve month ends,
 treating each as if it were the Zakat date, without the hawl check.
 
+## How the page explains it
+
+The page is written for people who are not finance or fiqh experts. It leads
+with one plain answer ("You need to pay Zakat", the amount and one sentence),
+then the nisab and the next Zakat date. Everything else is one click away:
+
+- **See how we worked it out** lists numbered steps built by
+  `Zakat::Walkthrough` from the result, without recalculating: what counts,
+  what is left out, debts due now, the nisab check, the lunar-year check and
+  the amount. Checks show a pass or fail mark. Each step can list its accounts
+  and, under **Why?**, the evidence for the rules it applied: the Qur'an verse
+  or hadith in Arabic where there is one, its meaning, and the source. The
+  evidence text lives in `zakat.evidence.<rule_id>` in both locales, and a
+  test fails if any rule lacks it.
+- **Month by month (estimate)** loads the monthly table on demand.
+- **Settings** asks one question up front (the Hijri Zakat date) and keeps the
+  points scholars differ on under **Advanced options**.
+
 Code: `Zakat::Calculator` (calculation), `Zakat::Result` (what the page reads),
 `Zakat::Rules` (rule ids), `Zakat::MetalPrice` (gold and silver prices),
 `Zakat::HijriDate` (calendar), `ZakatSetting`, `ZakatAccountRule`.
@@ -49,17 +67,21 @@ descriptions are in `config/locales/views/zakat/{en,ar}.yml`.
 
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
-| `rate_2_5_percent` | Zakat is 2.5% (a quarter of a tenth) of net zakatable wealth. | Obligation: Qur'an al-Baqarah 2:43, 2:110; at-Tawbah 9:71. Rate: team notes on cash and gold ("ربع العشر"). |
+| `rate_2_5_percent` | Zakat is 2.5% (a quarter of a tenth) of net zakatable wealth. | Obligation: Qur'an al-Baqarah 2:43, 2:110; at-Tawbah 9:71. Rate: team notes on cash and gold ("ربع العشر", no disagreement). Sunan Abi Dawud 1573 (Ali: half a dinar on twenty dinars after a year).* |
 | `hawl_one_lunar_year` | Due only if net wealth was at or above the nisab on the Zakat date and 354 days earlier. | Hawl is a Hijri year of 354 days, starting when wealth reaches the nisab. Sunan al-Tirmidhi 631, from Ibn Umar: no Zakat on acquired wealth until a year passes over it. |
 | `combine_assets_for_nisab` | All counted assets (cash, gold, silver, trade goods, receivables) are added together before comparing with the nisab. | Islamic Fiqh Council of the Muslim World League, resolution 6 (p. 101); Council of Senior Scholars, Saudi Arabia (1/88); Permanent Committee fatwas, 2nd collection (8/324); al-Mawsu'a al-Fiqhiyya (23/269, citing Ibn Qudama: no known disagreement); Ibn Baz, Majmu' Fatawa. |
 | `currencies_converted_on_zakat_date` | Accounts in other currencies are converted at the rate on the Zakat date and combined as one sum. | Team notes (PAL-Scholar): paper currencies are one kind of money and are combined; take one Zakat date and convert at that day's rate. |
+
+\* Sunan Abi Dawud 1573 is the classical text for the rate and both nisabs.
+It was added during review and is not in the team notes; Sarah and Deema
+should confirm the citation before the demo.
 
 ### Nisab
 
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
-| `nisab_gold_85g` | Nisab is the value of 85 g of gold (20 dinars/mithqal) at the chosen purity. | Team notes on gold: 20 dinars = 85 g. Nisab of paper money equals 20 mithqal of gold or 140 mithqal of silver at the time Zakat is due. |
-| `nisab_silver_595g` | Nisab is the value of 595 g of pure silver. | Sheikh Hasan al-Yaddak, fatwa secretary (أمين الفتوى), as cited in the team notes: silver nisab is 595 g of pure silver (1000 fineness). |
+| `nisab_gold_85g` | Nisab is the value of 85 g of gold (20 dinars/mithqal) at the chosen purity. | Team notes on gold: 20 dinars = 85 g. Nisab of paper money equals 20 mithqal of gold or 140 mithqal of silver at the time Zakat is due. Sunan Abi Dawud 1573 (Ali: nothing is due on gold below twenty dinars).* |
+| `nisab_silver_595g` | Nisab is the value of 595 g of pure silver. | Sheikh Hasan al-Yaddak, fatwa secretary (أمين الفتوى), as cited in the team notes: silver nisab is 595 g of pure silver (1000 fineness). Sunan Abi Dawud 1573 (Ali: five dirhams on two hundred dirhams).* |
 | `nisab_manual_amount` | Nisab is a fixed amount the user enters, for example one announced by a fatwa council. | User's choice; no ruling implied. |
 
 ### Counted (assets)
@@ -133,7 +155,11 @@ the category applies to everyone in the family who can see that account.
   or Umm al-Qura by a day or two, and the page says "approx.".
 - **Metal prices** come from Frankfurter (XAU and XAG per troy ounce, converted
   to grams in the family currency), looking back up to five days for a quote.
-  With no price, the nisab is unknown and the page asks for input.
+  They are stored in Sure's `exchange_rates` table (XAU and XAG are ISO 4217
+  codes), so each day is fetched once; a missing day fetches the whole
+  lookback window in one request, and the monthly table fetches only the month
+  ends it lacks. With no price, the nisab is unknown and the page asks for
+  input.
 - **Balances** are the latest balance on or before the date. For investment
   accounts, the account's cash is counted as cash and its holdings by the
   long-term stocks setting.
@@ -155,6 +181,22 @@ the category applies to everyone in the family who can see that account.
 - **The monthly table** is an estimate: it treats each month end as the Zakat
   date and skips the hawl check.
 
+## Tests
+
+- `test/models/zakat/calculator_test.rb`: one test per rule and setting, the
+  hawl, currencies, missing rates and per-user access.
+- `test/models/zakat/walkthrough_test.rb`: the explanation steps and the rules
+  each one cites.
+- `test/integration/zakat_recalculation_test.rb`: adding, editing and deleting
+  a past balance through Sure's normal valuation form, with its sync jobs,
+  changes the result; no Zakat-specific hook is involved. Imports and provider
+  syncs write entries and rebuild balances through the same sync.
+- `test/controllers/zakat_access_test.rb`: another family sees none of this
+  family's accounts; a family member sees only accounts shared with them;
+  settings are per user; only full-control users change an account's category.
+- `test/controllers/zakat_controller_test.rb`: the page states, and that every
+  rule, kind, reason and category has English and Arabic text and evidence.
+
 ## Not supported
 
 - Crops and fruit, and livestock (zakatable, but not represented in Sure).
@@ -165,6 +207,9 @@ the category applies to everyone in the family who can see that account.
 - Changing an asset from personal use to trade during the year (a new hawl
   would start from that point).
 - Company Zakat (AAOIFI 35 covers it; Sure handles households).
+- An Arabic interface. All Zakat text exists in Arabic, but Sure itself has no
+  Arabic locale or right-to-left layout; Qur'an and hadith quotes are shown
+  right to left on their own.
 
 ## Decisions and open questions
 
