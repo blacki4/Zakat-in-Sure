@@ -102,7 +102,7 @@ should confirm the citation before the demo.
 
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
-| `debt_due_now` | Debts due now (credit cards, other liabilities by default) are subtracted, when the debt setting is "deduct". | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
+| `debt_due_now` | Debts due now (credit cards, other liabilities by default, and overdrawn cash accounts) are subtracted, when the debt setting is "deduct". A liability with a zero or negative balance (an overpaid card) has nothing to deduct. | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
 
 ### Not counted (exclusions)
 
