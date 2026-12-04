@@ -65,6 +65,9 @@ class Family < ApplicationRecord
 
   has_many :goals, dependent: :destroy
 
+  has_many :zakat_settings, dependent: :destroy
+  has_many :zakat_account_rules, dependent: :destroy
+
   # Net inflow into every depository account linked to any primary-currency
   # goal, over the given window. Transfers between linked accounts net to zero
   # because both sides of an internal move land inside the same account set;
