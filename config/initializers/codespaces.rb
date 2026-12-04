@@ -13,6 +13,11 @@ if Rails.env.development? && ENV["CODESPACES"] == "true"
     Rails.application.config.hosts << /\A.*\.githubpreview\.dev\z/
   end
 
+  # The port-forwarding proxy rewrites the Origin header to localhost, so the
+  # origin check rejects every form post made through a forwarded URL. The
+  # authenticity token is still verified.
+  Rails.application.config.action_controller.forgery_protection_origin_check = false
+
   # If you use the VS Code "Preview" (iframe), you need SameSite=None; Secure
   # Codespaces serves over HTTPS, so secure: true is OK here.
   # Re-declare the cookie store so we can set Codespaces-only cookie flags, but
