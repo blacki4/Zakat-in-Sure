@@ -23,6 +23,19 @@
                 label: t(".recipient.kinds.#{kind}.label"), hint: t(".recipient.kinds.#{kind}.hint") %>
         <% end %>
       </div>
+      <%= render DS::Disclosure.new(title: t(".recipients.title"), variant: :inline, align: "left") do %>
+        <div class="space-y-3">
+          <figure class="space-y-1" lang="ar" dir="rtl">
+            <blockquote class="text-lg leading-relaxed text-primary"><%= t("zakat_payments.recipients_verse", locale: :ar) %></blockquote>
+            <figcaption class="text-xs text-secondary"><%= t("zakat_payments.recipients_verse_source", locale: :ar) %></figcaption>
+          </figure>
+          <ol class="grid grid-cols-1 @md:grid-cols-2 gap-x-4 gap-y-1 list-decimal ps-5 text-sm text-primary">
+            <% ZakatPayment::ELIGIBLE_RECIPIENTS.each do |group| %>
+              <li><%= t(".recipients.groups.#{group}") %></li>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
       <%= f.text_field :recipient_name, label: t(".recipient.name"), placeholder: t(".recipient.name_placeholder") %>
       <p class="text-sm text-secondary">
         <%= icon "map-pin", size: "sm", class: "inline align-text-bottom" %>

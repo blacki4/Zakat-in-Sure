@@ -19,11 +19,12 @@ class ZakatSettingsController < ApplicationController
 
     def setting_params
       permitted = params.require(:zakat_setting).permit(
-        :hijri_month, :hijri_day, :nisab_standard, :nisab_gold_karat, :nisab_source,
+        :hijri_month, :hijri_day, :nisab_standard, :nisab_gold_karat, :nisab_source, :nisab_choice,
         :manual_nisab_amount, :manual_nisab_currency, :debt_mode, :long_term_stocks_mode
       )
       # A fixed amount only applies when that source is chosen.
-      unless permitted[:nisab_source] == "manual_amount"
+      source = permitted[:nisab_choice].present? ? permitted[:nisab_choice].split(":").first : permitted[:nisab_source]
+      unless source == "manual_amount"
         permitted[:manual_nisab_amount] = nil
         permitted[:manual_nisab_currency] = nil
       end

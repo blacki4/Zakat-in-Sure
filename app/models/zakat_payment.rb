@@ -8,6 +8,11 @@ class ZakatPayment < ApplicationRecord
   RECIPIENT_KINDS = %w[person organization].freeze
   PAYMENT_METHODS = %w[bank_transfer card cash].freeze
 
+  # The eight groups Zakat may be given to, in the order of at-Tawbah 9:60.
+  ELIGIBLE_RECIPIENTS = %w[
+    poor needy collectors reconciled captives debtors cause_of_god travellers
+  ].freeze
+
   belongs_to :family
   belongs_to :user
   belongs_to :account, optional: true

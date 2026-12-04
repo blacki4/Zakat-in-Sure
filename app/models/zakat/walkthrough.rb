@@ -67,11 +67,20 @@ module Zakat
         return Step.new(key: :nisab_unknown, outcome: :fail, values: {}, rule_ids: []) if nisab.nil?
 
         Step.new(
-          key: nisab.grams ? :nisab : :nisab_fixed,
+          key: nisab_step_key(nisab),
           outcome: result.net_zakatable >= nisab.value ? :pass : :fail,
-          values: { net: result.net_zakatable, nisab: nisab.value, grams: nisab.grams, metal: nisab.standard },
+          values: { net: result.net_zakatable, nisab: nisab.value, grams: nisab.grams,
+                    metal: (nisab.standard if nisab.grams),
+                    authority: nisab.announcement&.authority, year: nisab.announcement&.hijri_year }.compact,
           rule_ids: [ nisab.rule_id ]
         )
+      end
+
+      def nisab_step_key(nisab)
+        if nisab.announcement then :nisab_announced
+        elsif nisab.grams then :nisab
+        else :nisab_fixed
+        end
       end
 
       # Only reached once the nisab is met today.

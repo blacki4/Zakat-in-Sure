@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Shows only the nisab fields that apply: metal and purity for a price-based
-// nisab (purity for gold only), the amount for a fixed nisab.
+// Shows only the nisab fields that apply to the chosen nisab: the amount for
+// a fixed nisab, and the metal and purity (purity for gold only) for a nisab
+// based on today's metal price.
 export default class extends Controller {
   static targets = [
-    "source",
+    "choice",
     "standard",
     "metalFields",
     "goldFields",
@@ -16,12 +17,13 @@ export default class extends Controller {
   }
 
   update() {
-    const manual = this.sourceTarget.value === "manual_amount";
+    const selected = this.choiceTargets.find((input) => input.checked)?.value;
+    const metal = selected === "metal_price";
     const gold = this.standardTarget.value === "gold";
 
-    this.#toggle(this.metalFieldsTarget, !manual);
-    this.#toggle(this.goldFieldsTarget, !manual && gold);
-    this.#toggle(this.manualFieldsTarget, manual);
+    this.#toggle(this.manualFieldsTarget, selected === "manual_amount");
+    this.#toggle(this.metalFieldsTarget, metal);
+    this.#toggle(this.goldFieldsTarget, metal && gold);
   }
 
   #toggle(element, visible) {

@@ -29,6 +29,7 @@ en:
       facts:
         nisab: Minimum for Zakat (nisab)
         nisab_basis: "The value of %{grams} g of %{metal}"
+        nisab_announced: "Announced by %{authority} for %{year} AH"
         nisab_fixed: The amount you set
         next_date: Your next Zakat date
         hijri: "%{day} %{month}"
@@ -63,6 +64,9 @@ en:
         m10: Shawwal
         m11: Dhu al-Qadah
         m12: Dhu al-Hijjah
+    authorities:
+      fatwa_council_48: "Islamic Council for Fatwa (inside the 1948 areas)"
+      dar_al_ifta_jerusalem: "Dar al-Ifta, Jerusalem"
     categories:
       cash: Cash
       gold_stored: Gold, stored or invested
@@ -164,6 +168,9 @@ en:
       nisab_silver_595g:
         name: Nisab of 595 g of silver
         description: Zakat is due only when wealth reaches the value of 595 grams of silver.
+      nisab_announced:
+        name: "Nisab announced by a fatwa council"
+        description: "The nisab is the amount your local fatwa council announced for the year, based on the value of 85 g of gold."
       nisab_manual_amount:
         name: Fixed nisab amount
         description: The nisab is the fixed amount you entered, for example one announced by a fatwa council.
@@ -221,6 +228,10 @@ en:
           title: "Compare with the nisab"
           body_pass: "What remains, %{net}, reaches the nisab of %{nisab}, the value of %{grams} g of %{metal}."
           body_fail: "What remains, %{net}, is below the nisab of %{nisab}, the value of %{grams} g of %{metal}. No Zakat is due."
+        nisab_announced:
+          title: "Compare with the nisab"
+          body_pass: "What remains, %{net}, reaches the nisab of %{nisab} announced by %{authority} for %{year} AH."
+          body_fail: "What remains, %{net}, is below the nisab of %{nisab} announced by %{authority} for %{year} AH. No Zakat is due."
         nisab_fixed:
           title: "Compare with the nisab"
           body_pass: "What remains, %{net}, reaches the nisab you set, %{nisab}."
@@ -237,6 +248,8 @@ en:
           body: "%{rate} of %{net} is %{amount}."
   zakat_payments:
     entry_name: "Zakat to %{recipient}"
+    recipients_verse: "«إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ ۖ فَرِيضَةً مِّنَ اللَّهِ ۗ وَاللَّهُ عَلِيمٌ حَكِيمٌ»"
+    recipients_verse_source: "سورة التوبة، الآية 60"
     recipient_kinds:
       person: "someone I know"
       organization: "a Zakat organization"
@@ -246,6 +259,17 @@ en:
       early:
         title: "This is an early payment (ta'jil)"
         message: "A full lunar year has not passed yet. In the Hanbali school paying early is allowed once you own the nisab, and it counts for this year."
+      recipients:
+        title: "Who may receive Zakat? (the eight groups)"
+        groups:
+          poor: "The poor"
+          needy: "The needy"
+          collectors: "Those who collect and distribute Zakat"
+          reconciled: "Those whose hearts are being brought together"
+          captives: "Freeing those in bondage"
+          debtors: "People burdened by debt"
+          cause_of_god: "In the cause of God"
+          travellers: "The stranded traveller"
       recipient:
         question: "Who will receive it?"
         kinds:
@@ -297,6 +321,17 @@ en:
     edit:
       heading: Zakat settings
       choose: Choose…
+      nisab_question: "Which nisab do you follow?"
+      nisab_choices:
+        metal_price:
+          label: "Today's gold price"
+          hint: "The value of 85 g of gold at today's price. Changes every day."
+        announced:
+          label: "%{authority}: %{amount}"
+          hint: "Announced for %{year} AH, on %{date}."
+        manual_amount:
+          label: "An amount I enter"
+          hint: "For example, one announced by your local mosque or committee."
       zakat_date_question: When do you usually pay Zakat?
       advanced: Advanced options
       advanced_hint: Scholars differ on these points. You can leave them as they are.

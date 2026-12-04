@@ -36,6 +36,7 @@ module Zakat
       Rule.new(id: :nisab_gold_85g, kind: :threshold),
       Rule.new(id: :nisab_silver_595g, kind: :threshold),
       Rule.new(id: :nisab_manual_amount, kind: :threshold),
+      Rule.new(id: :nisab_announced, kind: :threshold),
       Rule.new(id: :hawl_one_lunar_year, kind: :threshold),
       Rule.new(id: :combine_assets_for_nisab, kind: :threshold),
       Rule.new(id: :currencies_converted_on_zakat_date, kind: :threshold),

@@ -49,6 +49,23 @@ module ZakatHelper
     payment.recipient_name.presence || t("zakat_payments.recipient_kinds.#{payment.recipient_kind}")
   end
 
+  # Label and hint for one answer to "which nisab do you follow?".
+  def zakat_nisab_choice_label(choice)
+    source, authority = choice.split(":", 2)
+    return t("zakat_settings.edit.nisab_choices.#{source}.label") unless authority
+
+    t("zakat_settings.edit.nisab_choices.announced.label",
+      authority: t("zakat.authorities.#{authority}"), amount: format_money(Zakat::NisabAnnouncements.latest(authority).money))
+  end
+
+  def zakat_nisab_choice_hint(choice)
+    source, authority = choice.split(":", 2)
+    return t("zakat_settings.edit.nisab_choices.#{source}.hint") unless authority
+
+    announcement = Zakat::NisabAnnouncements.latest(authority)
+    t("zakat_settings.edit.nisab_choices.announced.hint", year: announcement.hijri_year, date: l(announcement.announced_on, format: :long))
+  end
+
   def zakat_percentage(rate)
     number_to_percentage(rate * 100, precision: 1, strip_insignificant_zeros: true)
   end
@@ -59,14 +76,15 @@ module ZakatHelper
     end
 
     def zakat_step_values(step)
-      step.values.transform_values do |value|
-        case value
+      step.values.to_h do |key, value|
+        formatted = case value
         when Money then format_money(value)
         when Date then zakat_date_with_hijri(value)
-        when Symbol then t("zakat.show.metals.#{value}")
+        when Symbol then key == :authority ? t("zakat.authorities.#{value}") : t("zakat.show.metals.#{value}")
         when BigDecimal then zakat_percentage(value)
         else value
         end
+        [ key, formatted ]
       end
     end
 end

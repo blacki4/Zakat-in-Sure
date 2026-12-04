@@ -56,13 +56,18 @@ module Zakat
       end
     end
 
-    # The threshold in use. `standard` is :gold, :silver or :manual (an amount
-    # announced by a fatwa council). For metals, `price_per_gram` is the price
+    # The threshold in use. `standard` is :gold, :silver, :manual (an amount
+    # the user entered) or :announced (a fatwa body's announced amount). For metals, `price_per_gram` is the price
     # used and `value` is grams × price in the result currency; for :manual,
     # grams and price are nil.
+    # `announcement` is the fatwa body's announcement used, for :announced.
     Nisab = Data.define(
-      :standard, :grams, :price_per_gram, :price_currency, :price_date, :value, :rule_id
-    )
+      :standard, :grams, :price_per_gram, :price_currency, :price_date, :value, :rule_id, :announcement
+    ) do
+      def initialize(announcement: nil, **rest)
+        super
+      end
+    end
 
     # Soft problems the page shows but that do not stop a result.
     Warning = Data.define(:code, :account_id)

@@ -54,6 +54,19 @@ class ZakatSettingTest < ActiveSupport::TestCase
     assert setting.valid?
   end
 
+  test "nisab choice sets the source and the announcing authority" do
+    setting = ZakatSetting.new(family: @user.family, user: @user, nisab_choice: "announced:dar_al_ifta_jerusalem")
+
+    assert setting.valid?
+    assert setting.announced_nisab?
+    assert_equal "dar_al_ifta_jerusalem", setting.nisab_authority
+    assert_equal "announced:dar_al_ifta_jerusalem", setting.nisab_choice
+
+    setting.nisab_choice = "metal_price"
+    assert_nil setting.nisab_authority
+    assert_not ZakatSetting.new(family: @user.family, user: @user, nisab_choice: "announced:unknown_body").valid?
+  end
+
   test "nisab grams and purity follow the standard" do
     gold = ZakatSetting.new(nisab_standard: "gold", nisab_gold_karat: 21)
     silver = ZakatSetting.new(nisab_standard: "silver")

@@ -83,6 +83,22 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal Money.new(8_000, "USD"), result.nisab.value
   end
 
+  test "an announced nisab is converted, and the lunar-year check uses last year's announcement" do
+    ZakatSetting.create!(family: @family, user: @user, nisab_choice: "announced:fatwa_council_48")
+    stub_rate(0.25) # ILS to USD
+    account = cash_account(7_000, since: @year_ago - 30)
+    set_balance(account, @today - 10, 9_000)
+
+    result = calculate
+
+    # 32,000 ILS now (8,000 USD); 26,000 ILS a lunar year ago (6,500 USD).
+    assert_equal :announced, result.nisab.standard
+    assert_equal :nisab_announced, result.nisab.rule_id
+    assert_equal Money.new(8_000, "USD"), result.nisab.value
+    assert_equal 1447, result.nisab.announcement.hijri_year
+    assert_equal :due, result.status
+  end
+
   test "needs input when no metal price is available" do
     Zakat::MetalPrice.stubs(:per_gram).returns(nil)
     cash_account(50_000, since: @year_ago - 30)

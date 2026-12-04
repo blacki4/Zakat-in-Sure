@@ -50,7 +50,13 @@
       <% if nisab %>
         <p class="text-xl font-medium text-primary tabular-nums privacy-sensitive"><%= format_money(nisab.value) %></p>
         <p class="text-sm text-secondary">
-          <%= nisab.grams ? t(".facts.nisab_basis", grams: nisab.grams, metal: t(".metals.#{nisab.standard}")) : t(".facts.nisab_fixed") %>
+          <% if nisab.announcement %>
+            <%= t(".facts.nisab_announced", authority: t("zakat.authorities.#{nisab.announcement.authority}"), year: nisab.announcement.hijri_year) %>
+          <% elsif nisab.grams %>
+            <%= t(".facts.nisab_basis", grams: nisab.grams, metal: t(".metals.#{nisab.standard}")) %>
+          <% else %>
+            <%= t(".facts.nisab_fixed") %>
+          <% end %>
         </p>
       <% else %>
         <p class="text-base text-secondary"><%= t(".nisab_unknown") %></p>

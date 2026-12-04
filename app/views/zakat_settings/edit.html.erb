@@ -18,38 +18,40 @@
         </div>
       </fieldset>
 
+      <fieldset class="space-y-2">
+        <legend class="text-base font-medium text-primary"><%= t(".nisab_question") %></legend>
+        <div class="space-y-2" data-action="change->zakat-settings-form#update">
+          <% ZakatSetting.nisab_choices.each do |choice| %>
+            <%= render "goals/radio_card", form: f, attribute: :nisab_choice, value: choice,
+                  label: zakat_nisab_choice_label(choice), hint: zakat_nisab_choice_hint(choice),
+                  radio_options: { checked: @setting.nisab_choice == choice, data: { zakat_settings_form_target: "choice" } } %>
+          <% end %>
+        </div>
+
+        <div class="space-y-2" data-zakat-settings-form-target="manualFields">
+          <%= f.money_field :manual_nisab_amount,
+                            currency_method: :manual_nisab_currency,
+                            default_currency: Current.family.primary_currency_code,
+                            label: t(".manual_nisab_amount"),
+                            min: 0 %>
+        </div>
+      </fieldset>
+
       <%= render DS::Disclosure.new(title: t(".advanced"), variant: :card) do %>
         <div class="space-y-5">
           <p class="text-sm text-secondary"><%= t(".advanced_hint") %></p>
 
-          <fieldset class="space-y-2">
-            <legend class="text-sm font-medium text-primary"><%= t(".nisab") %></legend>
-            <%= f.select :nisab_source,
-                         ZakatSetting::NISAB_SOURCES.map { |s| [ t(".nisab_sources.#{s}"), s ] },
-                         { label: t(".nisab_source") },
-                         data: { zakat_settings_form_target: "source", action: "zakat-settings-form#update" } %>
-
-            <div class="space-y-2" data-zakat-settings-form-target="metalFields">
-              <%= f.select :nisab_standard,
-                           ZakatSetting::NISAB_STANDARDS.map { |s| [ t(".nisab_standards.#{s}"), s ] },
-                           { label: t(".nisab_standard") },
-                           data: { zakat_settings_form_target: "standard", action: "zakat-settings-form#update" } %>
-              <div data-zakat-settings-form-target="goldFields">
-                <%= f.select :nisab_gold_karat,
-                             ZakatSetting::GOLD_KARATS.map { |k| [ t(".karat", karat: k), k ] },
-                             { label: t(".nisab_gold_karat") } %>
-              </div>
+          <div class="space-y-2" data-zakat-settings-form-target="metalFields">
+            <%= f.select :nisab_standard,
+                         ZakatSetting::NISAB_STANDARDS.map { |s| [ t(".nisab_standards.#{s}"), s ] },
+                         { label: t(".nisab_standard") },
+                         data: { zakat_settings_form_target: "standard", action: "zakat-settings-form#update" } %>
+            <div data-zakat-settings-form-target="goldFields">
+              <%= f.select :nisab_gold_karat,
+                           ZakatSetting::GOLD_KARATS.map { |k| [ t(".karat", karat: k), k ] },
+                           { label: t(".nisab_gold_karat") } %>
             </div>
-
-            <div class="space-y-2" data-zakat-settings-form-target="manualFields">
-              <%= f.money_field :manual_nisab_amount,
-                                currency_method: :manual_nisab_currency,
-                                default_currency: Current.family.primary_currency_code,
-                                label: t(".manual_nisab_amount"),
-                                min: 0 %>
-              <p class="text-xs text-secondary"><%= t(".manual_nisab_hint") %></p>
-            </div>
-          </fieldset>
+          </div>
 
           <fieldset class="space-y-2">
             <legend class="text-sm font-medium text-primary"><%= t(".method") %></legend>

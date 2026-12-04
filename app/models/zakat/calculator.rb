@@ -300,17 +300,34 @@ module Zakat
       def nisab_on(date)
         return @nisabs[date] if @nisabs.key?(date)
 
-        @nisabs[date] = settings.manual_nisab? ? manual_nisab(date) : metal_nisab(date)
+        @nisabs[date] =
+          if settings.manual_nisab? then manual_nisab(date)
+          elsif settings.announced_nisab? then announced_nisab(date)
+          else metal_nisab(date)
+          end
       end
 
       def manual_nisab(date)
         amount = Money.new(settings.manual_nisab_amount, settings.manual_nisab_currency)
+        fixed_nisab(amount, date, standard: :manual, rule_id: :nisab_manual_amount)
+      end
+
+      # The amount the chosen fatwa body had announced by that date, so the
+      # lunar-year check uses the previous year's announcement.
+      def announced_nisab(date)
+        announcement = NisabAnnouncements.for(settings.nisab_authority, on: date)
+        return nil if announcement.nil?
+
+        fixed_nisab(announcement.money, date, standard: :announced, rule_id: :nisab_announced, announcement: announcement)
+      end
+
+      def fixed_nisab(amount, date, standard:, rule_id:, announcement: nil)
         rate = fx_rate(amount.currency.iso_code, date)
         return nil if rate.nil?
 
         Result::Nisab.new(
-          standard: :manual, grams: nil, price_per_gram: nil, price_currency: nil,
-          price_date: date, value: convert(amount, rate), rule_id: :nisab_manual_amount
+          standard: standard, grams: nil, price_per_gram: nil, price_currency: nil,
+          price_date: date, value: convert(amount, rate), rule_id: rule_id, announcement: announcement
         )
       end
 
@@ -330,13 +347,15 @@ module Zakat
 
       # One request for the whole series instead of one per month end.
       def prefetch_metal_prices(dates)
-        return if settings.manual_nisab?
+        return unless settings.nisab_source == "metal_price"
 
         MetalPrice.prefetch(metal: settings.nisab_standard.to_sym, currency: currency, dates: dates)
       end
 
       def nisab_warnings(nisab)
-        nisab.nil? ? [ Result::Warning.new(code: settings.manual_nisab? ? :no_exchange_rate : :no_metal_price, account_id: nil) ] : []
+        return [] if nisab
+
+        [ Result::Warning.new(code: settings.nisab_source == "metal_price" ? :no_metal_price : :no_exchange_rate, account_id: nil) ]
       end
 
       def month_ends(months)

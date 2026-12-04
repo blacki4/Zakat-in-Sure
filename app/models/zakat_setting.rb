@@ -2,7 +2,7 @@
 # on; the defaults follow the team's research notes (docs/zakat.md).
 class ZakatSetting < ApplicationRecord
   NISAB_STANDARDS = %w[gold silver].freeze
-  NISAB_SOURCES = %w[metal_price manual_amount].freeze
+  NISAB_SOURCES = %w[metal_price manual_amount announced].freeze
   DEBT_MODES = %w[due_now none].freeze
   LONG_TERM_STOCKS_MODES = %w[dividends_only full_value].freeze
   GOLD_KARATS = [ 24, 22, 21, 18 ].freeze
@@ -23,6 +23,7 @@ class ZakatSetting < ApplicationRecord
   validates :hijri_day, numericality: { only_integer: true, in: 1..30 }, allow_nil: true
   validates :manual_nisab_amount, numericality: { greater_than: 0 }, allow_nil: true
   validates :manual_nisab_amount, :manual_nisab_currency, presence: true, if: :manual_nisab?
+  validates :nisab_authority, inclusion: { in: Zakat::NisabAnnouncements::AUTHORITIES.map(&:to_s) }, if: :announced_nisab?
   validate :user_belongs_to_family
 
   # The settings row for a user, built (unsaved) with defaults when missing.
@@ -32,6 +33,26 @@ class ZakatSetting < ApplicationRecord
 
   def manual_nisab?
     nisab_source == "manual_amount"
+  end
+
+  def announced_nisab?
+    nisab_source == "announced"
+  end
+
+  # One value for the "which nisab do you follow?" question: the source, or
+  # "announced:<authority>" for a fatwa body's announced amount.
+  def nisab_choice
+    announced_nisab? ? "announced:#{nisab_authority}" : nisab_source
+  end
+
+  def nisab_choice=(value)
+    source, authority = value.to_s.split(":", 2)
+    self.nisab_source = source
+    self.nisab_authority = source == "announced" ? authority : nil
+  end
+
+  def self.nisab_choices
+    [ "metal_price", *Zakat::NisabAnnouncements::AUTHORITIES.map { |a| "announced:#{a}" }, "manual_amount" ]
   end
 
   def zakat_date_set?
