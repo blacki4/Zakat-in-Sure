@@ -404,6 +404,32 @@ the category applies to everyone in the family who can see that account.
 - `test/controllers/zakat_preferences_controller_test.rb`: switching the
   currency and the language, refusing unknown ones, right-to-left Arabic
   pages, and the rest of Sure keeping its own language.
+- `test/models/zakat/history_test.rb`: every unpaid year oldest first, unpaid
+  Zakat carried forward as a debt, and late payments credited to their year.
+- `test/models/zakat/inputs_test.rb`: the latest balance for each date, the
+  same number of queries however many years are worked out, and a new balance
+  or payment changing the result straight away (nothing is cached).
+- `test/models/zakat/metal_price_test.rb`: price per gram, one request per
+  lookback window, the pause after a failed request, and the last known price
+  used (marked stale) when no fresh one can be had.
+- `test/models/zakat/result_test.rb`, `hijri_date_test.rb`,
+  `nisab_announcements_test.rb`, `fitr_test.rb`: the result's totals, the
+  Hijri calendar, announced nisab amounts, and Zakat al-Fitr.
+- `test/models/zakat_setting_test.rb`, `zakat_account_rule_test.rb`,
+  `zakat_payment_test.rb`: validations, defaults, gold by weight, and payments
+  with their account transaction.
+- `test/controllers/zakat_payments_controller_test.rb`: paying (in the page
+  currency, the oldest unpaid year first), refusing other users' accounts and
+  future dates, and keeping the payment when its transaction can't be added.
+- `test/controllers/zakat_settings_controller_test.rb`,
+  `zakat_account_rules_controller_test.rb`, `zakat_fitr_controller_test.rb`:
+  the settings dialog, per-account categories and weights, and Zakat al-Fitr.
+- The failure states (no price, an old price, a missing exchange rate, an
+  unexpected error, a failed lazy section) are covered in
+  `zakat_controller_test.rb`.
+- `test/helpers/zakat_helper_test.rb`, `test/jobs/zakat_reminder_job_test.rb`,
+  `test/lib/tasks/zakat_demo_test.rb`: formatting (Latin currency codes on
+  English pages), reminder emails in the chosen language, and the demo data.
 
 ## Not supported
 
@@ -411,7 +437,6 @@ the category applies to everyone in the family who can see that account.
   cards.
 - Checking that an early payment still counts if wealth later drops below the
   nisab by more than the amount paid early.
-
 - Crops and fruit, and livestock (zakatable, but not represented in Sure).
 - Retirement and pension accounts (excluded by default).
 - Zakat on a doubtful debt for the year it is received.
