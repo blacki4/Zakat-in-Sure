@@ -35,6 +35,9 @@ class ZakatDemoTest < ActiveSupport::TestCase
 
     assert result.line_items.any? { |item| item.account_name == "Gold Bars" && item.rule_id == :gold_stored_market_value }
     assert_equal :exempt_jewelry, exclusion_for(result, "Wedding Jewelry").reason
+    assert_equal 100, result.line_items.find { |item| item.account_name == "Gold Coins (24k)" }.quantity_grams
+    assert result.line_items.any? { |item| item.account_name == "Silver Savings" && item.rule_id == :silver_stored_market_value }
+    assert_equal :exempt_jewelry, exclusion_for(result, "Gold Bracelets (21k)").reason
     assert_equal :exempt_personal_use, exclusion_for(result, "Family Home").reason
     assert_equal :deferred_debt, exclusion_for(result, "Car Loan").reason
     assert_equal [ "Visa Card" ], result.deductions.map(&:account_name)
@@ -51,6 +54,8 @@ class ZakatDemoTest < ActiveSupport::TestCase
 
     assert checking.balances.where(date: ..Date.current.prev_month(14)).exists?, "expected at least 14 months of balances"
     assert_equal 21_500, checking.balance
+    coins = family.accounts.find_by!(name: "Gold Coins (24k)")
+    assert coins.balances.where(date: ..Date.current.prev_month(35)).exists?, "expected three years of gold history"
     assert family.accounts.all? { |account| account.entries.valuations.exists? }
   end
 

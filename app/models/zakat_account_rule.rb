@@ -22,6 +22,12 @@ class ZakatAccountRule < ApplicationRecord
 
   GOLD_KARATS = ZakatSetting::GOLD_KARATS
 
+  # The questions asked when gold or silver is added as an other asset.
+  METALS = %w[gold silver].freeze
+  # Worn as jewelry (zeenah: not counted) or kept for trade or savings
+  # (counted at market value).
+  PURPOSES = %w[adornment trade].freeze
+
   # Investment subtypes held in retirement or pension wrappers. Their Zakat
   # ruling is outside what this feature supports, so they default to excluded.
   RETIREMENT_INVESTMENT_SUBTYPES = %w[
@@ -39,6 +45,22 @@ class ZakatAccountRule < ApplicationRecord
   validates :metal_grams, numericality: { greater_than: 0 }, allow_nil: true
   validate :account_belongs_to_family
   validate :category_matches_classification
+
+  # The rule for gold or silver added as an other asset, from the answers to
+  # "which metal", "worn or for trade" and, optionally, its weight. Nil when
+  # the asset is neither gold nor silver.
+  def self.for_new_metal(account, metal: nil, purpose: nil, grams: nil, karat: nil, owned_since: nil)
+    return unless METALS.include?(metal)
+
+    use = purpose == "adornment" ? "jewelry" : "stored"
+    account.family.zakat_account_rules.new(
+      account: account,
+      category: "#{metal}_#{use}",
+      gold_karat: metal == "gold" ? karat.presence&.to_i : nil,
+      metal_grams: grams.presence,
+      metal_owned_since: owned_since
+    )
+  end
 
   # The category an account gets when the user has not chosen one.
   def self.default_category_for(account)

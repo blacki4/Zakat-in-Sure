@@ -1,0 +1,31 @@
+<%# The Zakat questions for gold or silver added as an other asset. They post
+    as `zakat_metal`, beside the account's own fields, and are saved as the
+    account's Zakat rule (OtherAssetsController#create). %>
+<%= fields_for :zakat_metal, nil, builder: StyledFormBuilder do |z| %>
+  <fieldset class="space-y-3 rounded-lg border border-secondary p-3">
+    <legend class="px-1 text-sm font-medium text-primary"><%= t("zakat.new_metal.title") %></legend>
+
+    <div class="grid grid-cols-1 @md:grid-cols-3 gap-2">
+      <% [ "none", *ZakatAccountRule::METALS ].each do |metal| %>
+        <%= render "goals/radio_card", form: z, attribute: :metal, value: metal,
+              label: t("zakat.new_metal.metals.#{metal}"), hint: "", radio_options: { checked: metal == "none" } %>
+      <% end %>
+    </div>
+
+    <p class="text-xs text-secondary"><%= t("zakat.new_metal.hint") %></p>
+
+    <div class="grid grid-cols-1 @md:grid-cols-2 gap-2">
+      <% ZakatAccountRule::PURPOSES.each do |purpose| %>
+        <%= render "goals/radio_card", form: z, attribute: :purpose, value: purpose,
+              label: t("zakat.new_metal.purposes.#{purpose}.label"), hint: t("zakat.new_metal.purposes.#{purpose}.hint"),
+              radio_options: { checked: purpose == "trade" } %>
+      <% end %>
+    </div>
+
+    <div class="grid grid-cols-1 @md:grid-cols-2 gap-2">
+      <%= z.number_field :grams, label: t("zakat.new_metal.grams"), min: 0, step: 0.001, placeholder: t("zakat.new_metal.grams_placeholder") %>
+      <%= z.select :karat, ZakatAccountRule::GOLD_KARATS.map { |karat| [ t("zakat.new_metal.karat", karat: karat), karat ] },
+            { label: t("zakat.new_metal.karat_label"), selected: 24 } %>
+    </div>
+  </fieldset>
+<% end %>

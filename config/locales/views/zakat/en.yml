@@ -80,6 +80,25 @@ en:
         m10: Shawwal
         m11: Dhu al-Qadah
         m12: Dhu al-Hijjah
+    new_metal:
+      title: "For Zakat: is this gold or silver?"
+      hint: Only needed for gold or silver. Zakat on it then follows the answers below.
+      metals:
+        none: Neither
+        gold: Gold
+        silver: Silver
+      purposes:
+        adornment:
+          label: Adornment (worn as jewelry)
+          hint: Not counted for Zakat, as most scholars hold.
+        trade:
+          label: Trade or savings
+          hint: Counted for Zakat at its market value.
+      grams: Weight in grams (optional)
+      grams_placeholder: "e.g. 50"
+      karat_label: Gold purity
+      karat: "%{karat} karat"
+      not_saved: "The account was added, but its Zakat details weren't saved: %{errors}. You can set them on the Zakat accounts page."
     problems:
       try_again: Try again
       back_home: Back to the dashboard

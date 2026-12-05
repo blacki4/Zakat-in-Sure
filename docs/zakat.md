@@ -139,7 +139,12 @@ exactly that payment and does not raise the years after it.
 
 ## Gold and silver by weight
 
-On the **Zakat accounts** page, a gold or silver account can be given its
+When gold or silver is added as an **Other Asset**, the form asks for Zakat
+right away: which metal, whether it is worn as jewelry (adornment, not
+counted) or kept for trade or savings (counted), its weight and, for gold,
+its karat (`ZakatAccountRule.for_new_metal`). The opening balance date is
+taken as the date it was acquired. On the **Zakat accounts** page, any gold
+or silver account can be given its
 weight in grams (and, for gold, its karat), plus the date it was acquired.
 Such an account is then valued on every date Sure works out, at that day's
 price for its weight and purity (`ZakatAccountRule#metal_value_on`), instead

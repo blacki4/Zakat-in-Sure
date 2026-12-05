@@ -1,7 +1,8 @@
 # Builds the family used to present the Zakat feature: an ILS household with
 # a JOD savings account (currency conversion), stored gold, exempt jewelry and
 # home, a debt due now, a debt due later, fifteen months of balance history,
-# a Hijri Zakat date and one Zakat payment made early.
+# a Hijri Zakat date and one Zakat payment made early. Gold coins, silver and
+# gold bracelets are entered by weight with three years of history.
 #
 # Balances come from valuations and Sure's own account sync; nothing writes
 # Balance rows. Running it again updates the same records instead of adding
@@ -11,6 +12,7 @@ class ZakatDemo
   DEFAULT_DEV_PASSWORD = "ZakatDemo1!".freeze
   FAMILY_NAME = "Zakat Demo".freeze
   HISTORY_MONTHS = 15
+  METAL_HISTORY_MONTHS = 36
 
   # The Central Bank of Jordan has pegged the dinar to the US dollar since
   # 1995 (1 USD = 0.709 JOD). Frankfurter does not quote JOD, so JOD to ILS is
@@ -37,7 +39,17 @@ class ZakatDemo
       accountable: -> { CreditCard.new }, from: 2_100, to: 3_400 },
     { key: :loan, name: "Car Loan", currency: "ILS",
       accountable: -> { Loan.new(subtype: "auto", rate_type: "fixed", interest_rate: 5, term_months: 60) },
-      from: 60_000, to: 45_000 }
+      from: 60_000, to: 45_000 },
+    # Valued by weight at each day's price (ZakatAccountRule#metal_value_on);
+    # the balances are what Sure shows for them.
+    { key: :gold_coins, name: "Gold Coins (24k)", currency: "ILS", accountable: -> { OtherAsset.new },
+      from: 21_000, to: 40_000, months: METAL_HISTORY_MONTHS,
+      category: "gold_stored", gold_karat: 24, metal_grams: 100 },
+    { key: :silver, name: "Silver Savings", currency: "ILS", accountable: -> { OtherAsset.new },
+      from: 4_200, to: 7_000, months: METAL_HISTORY_MONTHS, category: "silver_stored", metal_grams: 1_500 },
+    { key: :gold_bracelets, name: "Gold Bracelets (21k)", currency: "ILS", accountable: -> { OtherAsset.new },
+      from: 11_000, to: 21_000, months: METAL_HISTORY_MONTHS,
+      category: "gold_jewelry", gold_karat: 21, metal_grams: 60 }
   ].freeze
 
   def self.password
@@ -69,8 +81,8 @@ class ZakatDemo
   private
     attr_reader :email, :password, :today
 
-    def start_date
-      @start_date ||= today.prev_month(HISTORY_MONTHS).beginning_of_month
+    def start_date(spec = {})
+      today.prev_month(spec[:months] || HISTORY_MONTHS).beginning_of_month
     end
 
     def find_or_create_user!
@@ -97,7 +109,8 @@ class ZakatDemo
 
       if spec[:category]
         rule = family.zakat_account_rules.find_or_initialize_by(account: account)
-        rule.update!(category: spec[:category], gold_karat: spec[:gold_karat])
+        rule.update!(category: spec[:category], gold_karat: spec[:gold_karat], metal_grams: spec[:metal_grams],
+                     metal_owned_since: spec[:metal_grams] && start_date(spec))
       end
 
       account.reload
@@ -111,7 +124,7 @@ class ZakatDemo
                                     cash_balance: spec[:to], accountable: accountable, owner: user)
       Account.transaction do
         account.save!
-        result = Account::OpeningBalanceManager.new(account).set_opening_balance(balance: spec[:from], date: start_date)
+        result = Account::OpeningBalanceManager.new(account).set_opening_balance(balance: spec[:from], date: start_date(spec))
         raise result.error if result.error
       end
       account
@@ -120,7 +133,8 @@ class ZakatDemo
     # Month ends after the opening date, then today. The last point is
     # exactly the target balance.
     def month_points(spec)
-      dates = (1...HISTORY_MONTHS).map { |i| start_date.next_month(i).end_of_month }.select { |d| d < today } + [ today ]
+      months = spec[:months] || HISTORY_MONTHS
+      dates = (1...months).map { |i| start_date(spec).next_month(i).end_of_month }.select { |d| d < today } + [ today ]
       dates.each_with_index.map do |date, i|
         progress = BigDecimal(i + 1) / dates.size
         wobble = i == dates.size - 1 ? 0 : (i.even? ? 1 : -1) * BigDecimal("0.02")

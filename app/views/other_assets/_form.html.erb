@@ -1,3 +1,7 @@
 <%# locals: (account:, url:) %>
 
-<%= render "accounts/form", account: account, url: url %>
+<%= render "accounts/form", account: account, url: url do %>
+  <% if account.new_record? %>
+    <%= render "zakat/new_metal_fields" %>
+  <% end %>
+<% end %>
