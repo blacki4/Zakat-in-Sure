@@ -4,7 +4,7 @@
   <p><%= t(".date", hijri: t(".hijri", day: @hijri.day, month: t("zakat.show.hijri_months.m#{@hijri.month}"), year: @hijri.year), date: I18n.l(@zakat_date, format: :long)) %></p>
 
   <% if (estimate = @result.due? ? @result.remaining_due : @result.estimated_due) %>
-    <p><%= t(".estimate", amount: estimate.format) %></p>
+    <p><%= t(".estimate", amount: zakat_money(estimate)) %></p>
   <% end %>
 
   <p style="margin-top: 16px;">

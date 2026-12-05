@@ -2,9 +2,10 @@ class ZakatController < ApplicationController
   include ZakatLocale
 
   def show
-    calculator = Zakat::Calculator.new(family: Current.family, user: Current.user, as_of: Date.current)
-    @result = calculator.call
-    @settings = calculator.settings
+    history = Zakat::History.new(family: Current.family, user: Current.user)
+    @result = history.current
+    @past_owed = history.total_owed
+    @settings = zakat_setting
     @next_zakat_date = next_zakat_date(@settings)
     @walkthrough = Zakat::Walkthrough.new(@result, debt_mode: @settings.debt_mode)
     @payments = Current.family.zakat_payments.for_user(Current.user).credited_on(Date.current).newest_first

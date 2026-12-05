@@ -7,7 +7,7 @@ class ZakatMailer < ApplicationMailer
     @zakat_date = setting.next_zakat_date
     @hijri = Zakat::HijriDate.from_gregorian(@zakat_date)
     @days = setting.reminder_days_before
-    @result = Zakat::Calculator.new(family: setting.family, user: @user).call
+    @result = Zakat::History.new(family: setting.family, user: @user).current
     @zakat_url = zakat_url
 
     I18n.with_locale(locale_for(setting)) do

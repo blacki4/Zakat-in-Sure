@@ -48,16 +48,20 @@ module Zakat
 
     attr_reader :family, :user, :as_of
 
-    def initialize(family:, user:, as_of: Date.current)
+    # past_zakat_owed: Zakat from earlier years still unpaid on this date, in
+    # the result currency. It is a debt, so it is taken off this year's wealth
+    # (see Zakat::History).
+    def initialize(family:, user:, as_of: Date.current, past_zakat_owed: nil)
       @family = family
       @user = user
       @as_of = as_of
+      @past_zakat_owed = past_zakat_owed
       @fx_rates = {}
       @nisabs = {}
     end
 
     def call
-      snapshot = snapshot_on(as_of)
+      snapshot = with_past_zakat(snapshot_on(as_of))
       nisab = nisab_on(as_of)
 
       Result.new(
@@ -108,6 +112,19 @@ module Zakat
 
       def currency
         @currency ||= settings.calculation_currency
+      end
+
+      # Unpaid Zakat of earlier years is owed to the poor now, so in the
+      # Hanbali school it is deducted like any debt due now (al-Mughni).
+      def with_past_zakat(snapshot)
+        owed = @past_zakat_owed
+        return snapshot if owed.nil? || !owed.positive? || settings.debt_mode != "due_now"
+
+        deduction = Result::Deduction.new(
+          account_id: nil, account_name: nil, original: owed, converted: owed, valued_on: as_of,
+          deducted: owed, rule_id: :past_zakat_deducted
+        )
+        snapshot.with(deductions: snapshot.deductions + [ deduction ])
       end
 
       def status_for(snapshot, nisab)

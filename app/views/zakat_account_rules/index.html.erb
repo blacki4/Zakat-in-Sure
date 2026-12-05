@@ -24,7 +24,7 @@
                 <% end %>
               </div>
               <p class="text-xs text-secondary">
-                <%= safe_join([ account.short_subtype_label.presence, tag.span(format_money(account.balance_money), class: "privacy-sensitive") ].compact, " · ") %>
+                <%= safe_join([ account.short_subtype_label.presence, tag.span(zakat_money(account.balance_money), class: "privacy-sensitive") ].compact, " · ") %>
               </p>
             </div>
 

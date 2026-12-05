@@ -7,9 +7,9 @@
 
     <%= render DS::Table.new(rows: @estimates, inset: true, label: t(".title")) do |table| %>
       <% table.with_column(t(".month_end"), row_header: true) { |estimate| l(estimate.month_end, format: :long) } %>
-      <% table.with_column(t(".zakatable"), numeric: true, class: "privacy-sensitive") { |estimate| format_money(estimate.zakatable) } %>
-      <% table.with_column(t(".nisab"), numeric: true) { |estimate| estimate.nisab ? format_money(estimate.nisab) : t(".unknown") } %>
-      <% table.with_column(t(".estimated_zakat"), numeric: true, class: "privacy-sensitive") { |estimate| format_money(estimate.estimated_zakat) } %>
+      <% table.with_column(t(".zakatable"), numeric: true, class: "privacy-sensitive") { |estimate| zakat_money(estimate.zakatable) } %>
+      <% table.with_column(t(".nisab"), numeric: true) { |estimate| estimate.nisab ? zakat_money(estimate.nisab) : t(".unknown") } %>
+      <% table.with_column(t(".estimated_zakat"), numeric: true, class: "privacy-sensitive") { |estimate| zakat_money(estimate.estimated_zakat) } %>
       <% table.with_column(t(".status"), align: :right) { |estimate| render "zakat/status_pill", status: estimate.status } %>
     <% end %>
   </div>

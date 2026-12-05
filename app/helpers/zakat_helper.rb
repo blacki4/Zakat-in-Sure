@@ -7,6 +7,19 @@ module ZakatHelper
     RTL_LANGUAGES.include?(I18n.locale.to_s.split("-").first) ? "rtl" : "ltr"
   end
 
+  # Money in the page's script. A currency whose symbol is written in Arabic
+  # (SAR, JOD, AED...) is shown by its code on English pages, and Arabic pages
+  # keep the symbol, so an English page never shows "ر.س".
+  def zakat_money(money)
+    return nil unless money
+
+    money = Money.new(money)
+    symbol = money.currency.symbol.to_s
+    return money.format if zakat_dir == "rtl" || !symbol.match?(/\p{Arabic}/)
+
+    money.format(unit: money.currency.iso_code, format: "%u %n")
+  end
+
   # The languages the Zakat page can switch to from the current one.
   def zakat_other_locales
     ZakatSetting::LOCALES - [ I18n.locale.to_s ]
@@ -26,11 +39,11 @@ module ZakatHelper
   def zakat_summary(result)
     case result.status
     when :due
-      t("zakat.show.summary.due", rate: zakat_percentage(result.rate), net: format_money(result.net_zakatable))
+      t("zakat.show.summary.due", rate: zakat_percentage(result.rate), net: zakat_money(result.net_zakatable))
     when :below_nisab
-      t("zakat.show.summary.below_nisab", net: format_money(result.net_zakatable), nisab: format_money(result.nisab.value))
+      t("zakat.show.summary.below_nisab", net: zakat_money(result.net_zakatable), nisab: zakat_money(result.nisab.value))
     when :hawl_incomplete
-      t("zakat.show.summary.hawl_incomplete", nisab: format_money(result.nisab.value))
+      t("zakat.show.summary.hawl_incomplete", nisab: zakat_money(result.nisab.value))
     else
       t("zakat.show.summary.needs_input")
     end
@@ -57,12 +70,15 @@ module ZakatHelper
                                              rate: number_with_precision(rate, precision: 4, strip_insignificant_zeros: true)) ]
       end
     when :counted
-      walkthrough.counted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), format_money(item.zakatable) ] }
+      walkthrough.counted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), zakat_money(item.zakatable) ] }
     when :excluded
       result.exclusions.map { |exclusion| [ exclusion.account_name, t("zakat.exclusion_reasons.#{exclusion.reason}"), nil ] } +
         walkthrough.uncounted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), nil ] }
     when :debts
-      result.deductions.map { |deduction| [ deduction.account_name, zakat_rule_name(deduction.rule_id), format_money(-deduction.deducted) ] }
+      result.deductions.map do |deduction|
+        name = deduction.account_name || t("zakat.walkthrough.past_zakat")
+        [ name, zakat_rule_name(deduction.rule_id), zakat_money(-deduction.deducted) ]
+      end
     else
       []
     end
@@ -88,7 +104,7 @@ module ZakatHelper
     return t("zakat_settings.edit.nisab_choices.#{source}.label") unless authority
 
     t("zakat_settings.edit.nisab_choices.announced.label",
-      authority: t("zakat.authorities.#{authority}"), amount: format_money(Zakat::NisabAnnouncements.latest(authority).money))
+      authority: t("zakat.authorities.#{authority}"), amount: zakat_money(Zakat::NisabAnnouncements.latest(authority).money))
   end
 
   def zakat_nisab_choice_hint(choice)
@@ -111,7 +127,7 @@ module ZakatHelper
     def zakat_step_values(step)
       step.values.to_h do |key, value|
         formatted = case value
-        when Money then format_money(value)
+        when Money then zakat_money(value)
         when Date then zakat_date_with_hijri(value)
         when Symbol then key == :authority ? t("zakat.authorities.#{value}") : t("zakat.show.metals.#{value}")
         when BigDecimal then zakat_percentage(value)

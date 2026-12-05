@@ -21,6 +21,7 @@ module Zakat
 
       # Subtracted from zakatable wealth (kind: :deduction)
       Rule.new(id: :debt_due_now, kind: :deduction),
+      Rule.new(id: :past_zakat_deducted, kind: :deduction),
 
       # Left out of the calculation (kind: :exclusion)
       Rule.new(id: :personal_use_exempt, kind: :exclusion),

@@ -37,7 +37,7 @@ class ZakatPaymentsController < ApplicationController
     end
 
     def set_result
-      @result = calculator(Date.current).call
+      @result = history.current
       @accounts = payable_accounts
       @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t("zakat_payments.new.title"), nil ] ]
     end
@@ -65,8 +65,12 @@ class ZakatPaymentsController < ApplicationController
     # What is left to pay for that year, today's remaining Zakat, or today's
     # estimate when paying early.
     def suggested_amount
-      result = past_zakat_date ? calculator(past_zakat_date).call : @result
+      result = past_zakat_date ? (history.year_on(past_zakat_date)&.result || calculator(past_zakat_date).call) : @result
       (result.due? ? result.remaining_due : result.estimated_due)&.amount&.round(2)
+    end
+
+    def history
+      @history ||= Zakat::History.new(family: Current.family, user: Current.user)
     end
 
     def calculator(as_of)

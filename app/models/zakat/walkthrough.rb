@@ -68,7 +68,8 @@ module Zakat
         else :debts
         end
 
-        Step.new(key: key, outcome: :info, values: { total: result.total_deductions }, rule_ids: [ :debt_due_now ])
+        rule_ids = result.deductions.map(&:rule_id).uniq.presence || [ :debt_due_now ]
+        Step.new(key: key, outcome: :info, values: { total: result.total_deductions }, rule_ids: rule_ids)
       end
 
       def nisab_step

@@ -11,16 +11,57 @@ class Zakat::HistoryTest < ActiveSupport::TestCase
     Zakat::MetalPrice.stubs(:per_gram).returns(
       Zakat::MetalPrice::Quote.new(metal: :gold, currency: "USD", date: @today, per_gram: BigDecimal(100), source: "test")
     )
-    account = @family.accounts.create!(name: "Savings", balance: 20_000, currency: "USD", accountable: Depository.new, owner: @user)
-    account.balances.create!(date: @today - 1500, balance: 20_000, currency: "USD", start_cash_balance: 20_000)
+    @account = @family.accounts.create!(name: "Savings", balance: 20_000, currency: "USD", accountable: Depository.new, owner: @user)
+    @account.balances.create!(date: @today - 1500, balance: 20_000, currency: "USD", start_cash_balance: 20_000)
   end
 
   test "works out each past lunar year without a Zakat date, oldest first" do
     years = history.years
 
     assert_equal [ @today - 3 * 354, @today - 2 * 354, @today - 354 ], years.map(&:zakat_date)
-    assert years.all? { |year| year.due == Money.new(500, "USD") }
-    assert_equal Money.new(1_500, "USD"), history.total_owed
+    # Each unpaid year is a debt taken off the next: 20,000, then 19,500,
+    # then 19,012.50 are zakated.
+    assert_equal [ 500, 487.5, 475.3125 ], years.map { |year| year.due.amount.to_f }
+    assert_in_delta 1_462.8125, history.total_owed.amount, 0.0001
+  end
+
+  test "goes back over every year since the balance history begins" do
+    @account.balances.create!(date: @today - 3_600, balance: 20_000, currency: "USD", start_cash_balance: 20_000)
+
+    years = Zakat::History.new(family: @family, user: @user, as_of: @today).years
+
+    assert_equal 10, years.size
+    # The oldest year's lunar year starts before the first balance.
+    assert_equal :hawl_incomplete, years.first.result.status
+    due = years.drop(1)
+    assert due.all? { |year| year.result.due? }
+    assert due.each_cons(2).all? { |older, newer| newer.due < older.due }, "each year deducts the Zakat still owed before it"
+  end
+
+  test "with exactly the nisab, two unpaid years owe only one year's Zakat" do
+    @account.balances.update_all(balance: 8_500, start_cash_balance: 8_500)
+    @account.update!(balance: 8_500, cash_balance: 8_500)
+
+    years = Zakat::History.new(family: @family, user: @user, as_of: @today, years: 2).years
+
+    assert_equal [ :due, :below_nisab ], years.map { |year| year.result.status }
+    assert_equal Money.new(212.5, "USD"), years.first.due
+  end
+
+  test "this year's Zakat takes off what past years still owe" do
+    history = self.history
+    current = history.current
+
+    deduction = current.deductions.find { |d| d.rule_id == :past_zakat_deducted }
+    assert_equal history.total_owed, deduction.deducted
+    assert_equal Money.new(20_000, "USD") - history.total_owed, current.net_zakatable
+  end
+
+  test "past Zakat is not deducted when the user does not deduct debts" do
+    ZakatSetting.create!(family: @family, user: @user, debt_mode: "none")
+
+    assert_equal [ 500, 500, 500 ], history.years.map { |year| year.due.amount.to_i }
+    assert_empty history.current.deductions
   end
 
   test "uses the yearly Hijri Zakat date when one is set" do
@@ -41,7 +82,7 @@ class Zakat::HistoryTest < ActiveSupport::TestCase
     owed = history.years.to_h { |year| [ year.zakat_date, year.owed ] }
 
     assert_equal Money.new(0, "USD"), owed[past]
-    assert_equal Money.new(1_000, "USD"), history.total_owed
+    assert_equal Money.new(987.5, "USD"), history.total_owed
     assert_equal Money.new(0, "USD"),
                  Zakat::Calculator.new(family: @family, user: @user, as_of: @today).call.paid
   end

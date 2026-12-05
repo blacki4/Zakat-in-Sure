@@ -56,6 +56,15 @@ class ZakatHelperTest < ActionView::TestCase
     assert_equal I18n.t("zakat.walkthrough.show_rates", count: 1), zakat_step_rows_title(converted, 1)
   end
 
+  test "money in a currency written in Arabic shows its code on English pages" do
+    riyals = Money.new(1_000, "SAR")
+
+    assert_equal format_money(riyals, unit: "SAR", format: "%u %n"), zakat_money(riyals)
+    assert_no_match(/\p{Arabic}/, zakat_money(riyals))
+    I18n.with_locale(:ar) { assert_equal format_money(riyals), zakat_money(riyals) }
+    assert_equal format_money(Money.new(5, "USD")), zakat_money(Money.new(5, "USD"))
+  end
+
   test "Arabic pages read right to left" do
     I18n.with_locale(:ar) { assert_equal "rtl", zakat_dir }
     I18n.with_locale(:en) { assert_equal "ltr", zakat_dir }

@@ -61,6 +61,11 @@ Code: `Zakat::Calculator` (calculation), `Zakat::Result` (what the page reads),
 
 ## Paying Zakat and paying early (ta'jil)
 
+Saving a payment only records that the user paid: Sure moves no money. The
+payment is taken off what is owed for the year it applies to, and can also be
+added to the paying account's transactions. A payment cannot be edited; the
+user deletes it (which also removes its transaction) and saves it again.
+
 **Pay Zakat** (`/zakat/payments/new`, `ZakatPaymentsController`) lists who may
 receive Zakat (the eight groups of at-Tawbah 9:60) and asks three plain
 questions: who receives it (someone the user knows, or a Zakat
@@ -107,14 +112,25 @@ council's own rule does (26,000 last Ramadan and 32,000 now).
 
 ## Previous years
 
-`Zakat::History` works out the Zakat on each past Zakat date (the yearly Hijri
-date, or lunar years back when none is set) from Sure's balance history, less
-payments recorded for that year, and the page lists what is still owed with a
-**Pay** button per year. A payment's `applies_on` date decides which year it
-counts for, so a late payment for an earlier year is credited to that year
-only. Unpaid Zakat stays owed: al-Mawsu'a al-Fiqhiyya reports the four schools
+`Zakat::History` works out the Zakat on every past Zakat date since the
+user's balance history begins (up to 30 years), using the yearly Hijri date,
+or lunar years back when none is set. Each year is checked on its own: the
+nisab on its Zakat date and one lunar year before (its hawl), less payments
+recorded for that year. The page lists what is still owed with a **Pay**
+button per year, and the main page warns when anything is owed.
+
+Unpaid Zakat stays owed: al-Mawsu'a al-Fiqhiyya reports the four schools
 agree it must be paid for every past year, as do Ibn Baz's fatwa and Egypt's
-Dar al-Ifta.
+Dar al-Ifta. Years are worked out oldest first, and Zakat still unpaid from
+earlier years is a debt taken off each later year's wealth, including this
+year's, before the nisab check (rule `past_zakat_deducted`). This follows the
+Hanbali school in Ibn Qudamah's al-Mughni: pay the first year, then the second
+after taking off the first year's Zakat; with exactly the nisab and two unpaid
+years, only one year's Zakat is due. It applies when debts are deducted (the
+default debt setting). A payment's `applies_on` date decides which year it
+counts for, so a late payment for an earlier year is credited to that year
+only. Simplification: a past year paid late is treated as unpaid only while
+it is still unpaid today.
 
 ## Reminders
 
@@ -137,7 +153,9 @@ the next visit and in reminder emails.
   JOD, SAR, AED, KWD, QAR, EGP, TRY); any ISO 4217 code is accepted. Payments
   are recorded in that currency, and **Paid from** lists the accounts held in
   it. **See how we worked it out** then starts with the rate used for each
-  currency, for example "1 USD = 0.709 JOD". Rates come from Sure's own
+  currency, for example "1 USD = 0.709 JOD". On English pages a currency
+  whose symbol is written in Arabic (SAR, JOD, AED...) is shown by its code
+  ("SAR 1,000.00"); Arabic pages keep the symbol (`ZakatHelper#zakat_money`). Rates come from Sure's own
   exchange-rate provider; Frankfurter (the keyless default) covers ILS and JOD.
 - **العربية / English** switches the Zakat pages and reminder emails between
   English and Arabic without changing the language of the rest of Sure
@@ -197,6 +215,7 @@ should confirm the citation before the demo.
 
 | Rule id | What Sure does | Source |
 | --- | --- | --- |
+| `past_zakat_deducted` | Zakat still unpaid from earlier years is deducted from a later year's wealth like a debt due now. | Ibn Qudamah, al-Mughni, Kitab al-Zakat (Hanbali: the Zakat debt reduces the wealth by its amount).* |
 | `debt_due_now` | Debts due now (credit cards, other liabilities by default, and overdrawn cash accounts) are subtracted, when the debt setting is "deduct". A liability with a zero or negative balance (an overpaid card) has nothing to deduct. | IslamQA and al-Mawsu'a al-Fiqhiyya: debt reduces zakatable wealth by its amount. The preferred view first sets debt against possessions the person does not need; see [Simplifications](#simplifications). |
 
 ### Payments

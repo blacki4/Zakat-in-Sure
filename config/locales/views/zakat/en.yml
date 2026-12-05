@@ -51,6 +51,7 @@ en:
         title: "You can pay early (ta'jil)"
         message: "Your wealth has reached the nisab but a full lunar year has not passed yet. In the Hanbali school you may pay before the year ends. Based on today, that would be about %{amount}."
         pay: "Pay early"
+      payments_note: "These count against this year's Zakat. Sure does not move money; delete a payment to change it."
       payments_title: "Payments this year (%{count})"
       payment_name: "payment"
       delete_payment: "Delete this payment"
@@ -161,6 +162,9 @@ en:
       debt_due_now:
         name: Debts due now are deducted
         description: Debts you must pay now are subtracted before checking the nisab, following your setting.
+      past_zakat_deducted:
+        name: "Unpaid Zakat of past years is a debt"
+        description: "Zakat still unpaid from earlier years is owed now, so it is taken off this year's wealth like a debt due now, before the nisab check."
       personal_use_exempt:
         name: Personal-use items are exempt
         description: Your home, car and other things for personal use are not counted.
@@ -237,6 +241,7 @@ en:
       status: Status
       unknown: Unknown
     walkthrough:
+      past_zakat: "Zakat still owed from previous years"
       show_accounts: "Show accounts (%{count})"
       show_rates: "Show exchange rates (%{count})"
       fx_rate: "1 %{from} = %{rate} %{to}"
@@ -289,6 +294,7 @@ en:
           title: "Work out the Zakat"
           body: "%{rate} of %{net} is %{amount}."
   zakat_payments:
+    what_happens: "Saving a payment only records that you paid. It is taken off what you owe for that year, and you can add it to the paying account's transactions. To change a payment, delete it and save it again."
     entry_name: "Zakat to %{recipient}"
     recipients_verse: "«إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ ۖ فَرِيضَةً مِّنَ اللَّهِ ۗ وَاللَّهُ عَلِيمٌ حَكِيمٌ»"
     recipients_verse_source: "سورة التوبة، الآية 60"
