@@ -48,14 +48,17 @@ en:
         gold: gold
         silver: silver
       paid_so_far: "Already paid: %{paid}. Left to pay: %{remaining}."
+      paid_only: "Already paid: %{paid}."
       pay: "Pay Zakat"
       early:
         title: "You can pay early (ta'jil)"
         message: "Your wealth has reached the nisab but a full lunar year has not passed yet. In the Hanbali school you may pay before the year ends. Based on today, that would be about %{amount}."
         pay: "Pay early"
-      payments_note: "These count against this year's Zakat. Sure does not move money; delete a payment to change it."
-      payments_title: "Payments this year (%{count})"
+      payments_note: "Each payment counts for the Zakat year shown with it. Sure does not move money; delete a payment to change it."
+      payments_title: "Your Zakat payments (%{count})"
       payment_name: "payment"
+      payment_for_this_year: "For this year"
+      payment_for_year: "For %{year} AH"
       delete_payment: "Delete this payment"
       how_title: See how we worked it out
       history_title: "Previous years"
