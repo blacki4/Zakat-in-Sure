@@ -31,12 +31,13 @@ module Zakat
     # Oldest first.
     def years
       @years ||= begin
-        carried = zero
+        earlier = []
         dates = past_zakat_dates.reverse
         preload_balances(dates)
         dates.map do |date|
-          result = calculator(date, carried).call
-          carried += result.remaining_due
+          calculation = calculator(date, unpaid_on(date, earlier))
+          result = calculation.call
+          earlier << [ calculation, result ]
           Year.new(zakat_date: date, hijri_year: HijriDate.from_gregorian(date).year, result: result)
         end
       end
@@ -70,6 +71,15 @@ module Zakat
       def preload_balances(dates)
         dates = (dates + [ as_of ]).flat_map { |date| [ date, date - Calculator::LUNAR_YEAR_DAYS ] }
         inputs.preload_balances(dates)
+      end
+
+      # Zakat of earlier years still unpaid on a later Zakat date. A payment
+      # made after that date was still owed on it, so paying an old year late
+      # does not raise the years after it.
+      def unpaid_on(date, earlier)
+        earlier.sum(zero) do |calculation, result|
+          [ result.amount_due - calculation.paid_by(date), zero ].max
+        end
       end
 
       def zero

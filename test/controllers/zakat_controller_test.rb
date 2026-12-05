@@ -20,15 +20,13 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("zakat.show.how_title")
   end
 
-  test "states the method used and offers to read the answer aloud" do
+  test "states the method used" do
     stub_metal_price(per_gram: 1)
 
     get zakat_url
 
     assert_select "#zakat_method", text: /#{Regexp.escape(I18n.t("zakat_settings.edit.debt_modes.due_now"))}/
     assert_select "#zakat_trust", text: I18n.t("zakat.show.method.trust")
-    assert_select "[data-controller~=zakat-read-aloud] button[data-zakat-read-aloud-target=button][hidden]"
-    assert_select "[data-zakat-read-aloud-target=text]", minimum: 2
   end
 
   test "below the nisab shows how much is left to reach it" do
@@ -222,6 +220,29 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("zakat.monthly.unknown")
   end
 
+  test "lists payments for past years with their year, so they can be deleted" do
+    stub_metal_price(per_gram: 1)
+    applies_on = Date.current - 400
+    payment = create_payment(applies_on: applies_on)
+
+    get zakat_url
+
+    year = Zakat::HijriDate.from_gregorian(applies_on).year
+    assert_includes response.body, I18n.t("zakat.show.payment_for_year", year: year)
+    assert_select "form[action=?]", zakat_payment_path(payment)
+  end
+
+  test "a payment before Zakat is due shows what was paid without an amount left" do
+    stub_metal_price(per_gram: 1_000_000)
+    create_payment(applies_on: Date.current)
+
+    get zakat_url
+
+    paid = I18n.t("zakat.show.paid_only", paid: "")
+    assert_includes response.body, paid.delete_suffix(".")
+    assert_not_includes response.body, I18n.t("zakat.show.paid_so_far", paid: "", remaining: "").split(".").last.strip
+  end
+
   test "requires sign in" do
     reset!
 
@@ -231,6 +252,11 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def create_payment(applies_on:)
+      ZakatPayment.create!(family: @user.family, user: @user, amount: 10, currency: @user.family.currency,
+                           paid_on: Date.current, applies_on: applies_on, recipient_kind: "person", payment_method: "cash")
+    end
+
     def previous_month_end
       today = Date.current
       today == today.end_of_month ? today : today.prev_month.end_of_month

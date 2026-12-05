@@ -133,8 +133,9 @@ in the school treats Zakat as owed by the person only, without reducing later
 years; Sure follows Ahmad's stated text. It applies when debts are deducted (the
 default debt setting). A payment's `applies_on` date decides which year it
 counts for, so a late payment for an earlier year is credited to that year
-only. Simplification: a past year paid late is treated as unpaid only while
-it is still unpaid today.
+only. A later year deducts what an earlier year still owed on the later
+year's own Zakat date, so paying an old year late lowers what is owed by
+exactly that payment and does not raise the years after it.
 
 ## Gold and silver by weight
 
@@ -158,17 +159,12 @@ the explanation with its accounts and exchange rates, previous years with
 Zakat due, this year's payments, and the Arabic evidence for every rule used.
 It follows the language and currency chosen for the Zakat pages.
 
-## Method line and read-aloud
+## Method line
 
 Under the answer, the page states the choices it was worked out with (nisab,
 debts, long-term stocks), says scholars differ on them, and links to the
 settings. It also says the page is a guide, not a fatwa, and that Sure never
 moves money.
-
-**Read aloud** speaks the answer with the browser's own speech engine
-(`zakat_read_aloud_controller.js`), so nothing leaves the device. It reads only
-the headline, amount and summary, never the Qur'an or hadith in the evidence,
-and stays hidden when the browser has no voice for the page's language.
 
 ## Zakat al-Fitr
 
@@ -199,7 +195,6 @@ do next, in the page language (`zakat/_problem.html.erb`).
 | Unexpected server error on a Zakat page | A calm page (or a card inside the section) saying nothing was changed, **Try again**, and a short reference code; the error is logged and sent to Sentry | `ZakatErrorRecovery` (not found and bad requests pass through) |
 | Payment saved but its account transaction fails | The payment is kept and the user is told to add the transaction themselves | `ZakatPaymentsController#record_transaction_or_warn` |
 | Double click on Save | The button is disabled while saving | Sure's form builder (`turbo_submits_with`) |
-| No voice for read-aloud | The button stays hidden | `zakat_read_aloud_controller.js` |
 
 ## Performance
 

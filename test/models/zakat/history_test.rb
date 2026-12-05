@@ -87,6 +87,26 @@ class Zakat::HistoryTest < ActiveSupport::TestCase
                  Zakat::Calculator.new(family: @family, user: @user, as_of: @today).call.paid
   end
 
+  test "paying an old year late does not raise the years after it" do
+    before = history.years.map(&:due)
+    oldest = @today - 3 * 354
+    ZakatPayment.create!(family: @family, user: @user, amount: 500, currency: "USD", paid_on: @today,
+                         applies_on: oldest, recipient_kind: "person", payment_method: "cash")
+
+    # On the later Zakat dates the oldest year was still unpaid, so they still
+    # deduct it: 487.5 and 475.3125 as before, and only the 500 paid drops off.
+    assert_equal before, history.years.map(&:due)
+    assert_in_delta 962.8125, history.total_owed.amount, 0.0001
+  end
+
+  test "a past year paid before the next Zakat date is not deducted from it" do
+    oldest = @today - 3 * 354
+    ZakatPayment.create!(family: @family, user: @user, amount: 500, currency: "USD", paid_on: oldest + 10,
+                         applies_on: oldest, recipient_kind: "person", payment_method: "cash")
+
+    assert_equal [ 500, 500, 487.5 ], history.years.map { |year| year.due.amount.to_f }
+  end
+
   private
     def history
       Zakat::History.new(family: @family, user: @user, as_of: @today, years: 3)

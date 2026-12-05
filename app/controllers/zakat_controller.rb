@@ -11,7 +11,7 @@ class ZakatController < ApplicationController
     @settings = zakat_setting
     @next_zakat_date = next_zakat_date(@settings)
     @walkthrough = Zakat::Walkthrough.new(@result, debt_mode: @settings.debt_mode)
-    @payments = Current.family.zakat_payments.for_user(Current.user).credited_on(Date.current).newest_first
+    @payments = Current.family.zakat_payments.for_user(Current.user).newest_first
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), nil ] ]
   end

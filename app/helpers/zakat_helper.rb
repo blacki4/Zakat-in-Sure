@@ -112,6 +112,15 @@ module ZakatHelper
     payment.recipient_name.presence || t("zakat_payments.recipient_kinds.#{payment.recipient_kind}")
   end
 
+  # The Zakat year a payment counts for: this lunar year, or a past Hijri year.
+  def zakat_payment_year(payment)
+    if payment.applies_on > Date.current - Zakat::Calculator::LUNAR_YEAR_DAYS
+      t("zakat.show.payment_for_this_year")
+    else
+      t("zakat.show.payment_for_year", year: Zakat::HijriDate.from_gregorian(payment.applies_on).year)
+    end
+  end
+
   # Label and hint for one answer to "which nisab do you follow?".
   def zakat_nisab_choice_label(choice)
     source, authority = choice.split(":", 2)
