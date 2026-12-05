@@ -507,6 +507,7 @@ Rails.application.routes.draw do
     resource :settings, only: %i[edit update], controller: "zakat_settings"
     resource :preferences, only: :update, controller: "zakat_preferences"
     resource :statement, only: :show, controller: "zakat_statements"
+    resource :fitr, only: :show, controller: "zakat_fitr"
     resources :accounts, only: %i[index update], controller: "zakat_account_rules"
     resources :payments, only: %i[new create destroy], controller: "zakat_payments"
   end

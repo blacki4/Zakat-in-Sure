@@ -179,6 +179,19 @@ stored in the locales; for anything no rule covers the model is told to
 suggest asking a scholar. Like Sure's other chat tools, the figures go to the
 AI provider the family configured.
 
+## Zakat al-Fitr
+
+**Zakat al-Fitr** on the Zakat page opens `/zakat/fitr`. It asks how many
+people the user pays for (starting from the number of family members) and,
+optionally, the money value of one sa' per person. It shows the food to give,
+one sa' (about 2.5 kg, `Zakat::Fitr::SA_KG`) of the local staple per person,
+and, when a value is entered, that value times the people. Giving food is the
+view of most scholars; the Hanafi school allows paying its value, which local
+fatwa bodies announce each year, so Sure does not guess that amount. The page
+also says it must be given before the Eid prayer, and shows the hadith of Ibn
+Umar (Sahih al-Bukhari 1503) in Arabic. Nothing is stored and no account is
+read; the answers stay in the page's address.
+
 ## Performance
 
 All the calculations of one History share a `Zakat::Inputs`: the accounts,

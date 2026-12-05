@@ -63,6 +63,7 @@ en:
       monthly_title: Month by month (estimate)
       disclaimer: This is a guide, not a fatwa. If you are unsure, ask a scholar you trust.
       read_aloud: Read aloud
+      fitr: Zakat al-Fitr
       method:
         title: "Worked out with:"
         change: change
@@ -390,6 +391,32 @@ en:
       estimate: "Based on your balances today, your Zakat is about %{amount}."
       cta: "See your Zakat"
       note: "You asked for this reminder in your Zakat settings. You can turn it off there."
+  zakat_fitr:
+    show:
+      title: Zakat al-Fitr
+      intro: "Due from every Muslim before the Eid al-Fitr prayer, for themselves and everyone they support. It does not depend on your accounts."
+      people: People you pay for (you and those you support)
+      per_person: "Value of one sa' per person (%{currency}), optional"
+      per_person_placeholder: As announced locally
+      calculate: Work it out
+      food_title:
+        one: Food to give for 1 person
+        other: "Food to give for %{count} people"
+      kg: "%{kg} kg"
+      food_hint: "One sa' per person (about 2.5 kg; estimates range from 2 to 3 kg) of the local staple food, such as rice, wheat or dates."
+      money_title: Or its value in money
+      money_hint: Some scholars (the Hanafi school) allow paying its value instead of food. Use the amount your local Dar al-Ifta announces for this year.
+      money_missing: If you pay its value in money, enter the amount per person your local Dar al-Ifta announces for this year.
+      when_title: When and for whom
+      when:
+        deadline: Give it before the Eid prayer. Given after the prayer, it counts as ordinary charity.
+        early: You may give it a day or two before Eid; some scholars allow it from the start of Ramadan.
+        who: For yourself and everyone whose living you provide (spouse, children and others you support), if you have food beyond what your household needs for the day and night of Eid.
+      evidence_title: Evidence
+      evidence:
+        quote: "فرض رسول الله ﷺ زكاة الفطر صاعا من تمر أو صاعا من شعير على العبد والحر والذكر والأنثى والصغير والكبير من المسلمين، وأمر بها أن تؤدى قبل خروج الناس إلى الصلاة"
+        value_note: "الأصل إخراجها طعامًا من قوت أهل البلد، وهو قول جمهور العلماء. وأجاز الحنفية إخراج قيمتها نقدًا، وتعلن دور الإفتاء المحلية قيمتها كل عام."
+        source: "صحيح البخاري، كتاب الزكاة، باب فرض صدقة الفطر (1503)، من حديث ابن عمر رضي الله عنهما."
   zakat_statements:
     show:
       document_title: "Zakat statement, %{date}"
