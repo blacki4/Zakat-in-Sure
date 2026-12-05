@@ -25,14 +25,17 @@ module Zakat
       @user = user
       @as_of = as_of
       @count = years
+      @inputs = Inputs.new(family: family, user: user)
     end
 
     # Oldest first.
     def years
       @years ||= begin
         carried = zero
-        past_zakat_dates.reverse.map do |date|
-          result = Calculator.new(family: family, user: user, as_of: date, past_zakat_owed: carried).call
+        dates = past_zakat_dates.reverse
+        preload_balances(dates)
+        dates.map do |date|
+          result = calculator(date, carried).call
           carried += result.remaining_due
           Year.new(zakat_date: date, hijri_year: HijriDate.from_gregorian(date).year, result: result)
         end
@@ -46,7 +49,7 @@ module Zakat
     # This year's result, with the Zakat still owed from past years taken
     # off as a debt.
     def current
-      @current ||= Calculator.new(family: family, user: user, as_of: as_of, past_zakat_owed: total_owed).call
+      @current ||= calculator(as_of, total_owed).call
     end
 
     def year_on(date)
@@ -54,10 +57,19 @@ module Zakat
     end
 
     private
-      attr_reader :family, :user, :as_of
+      attr_reader :family, :user, :as_of, :inputs
 
-      def settings
-        @settings ||= ZakatSetting.for(user)
+      delegate :settings, :first_balance_date, to: :inputs
+
+      def calculator(date, past_zakat_owed)
+        Calculator.new(family: family, user: user, as_of: date, past_zakat_owed: past_zakat_owed, inputs: inputs)
+      end
+
+      # Every date the years and this year read: each Zakat date and the start
+      # of its lunar year (the hawl check).
+      def preload_balances(dates)
+        dates = (dates + [ as_of ]).flat_map { |date| [ date, date - Calculator::LUNAR_YEAR_DAYS ] }
+        inputs.preload_balances(dates)
       end
 
       def zero
@@ -74,11 +86,6 @@ module Zakat
 
         years = ((as_of - first).to_i / Calculator::LUNAR_YEAR_DAYS)
         years.clamp(0, MAX_YEARS)
-      end
-
-      def first_balance_date
-        account_ids = family.accounts.visible.merge(Account.included_in_finances_for(user)).pluck(:id)
-        Balance.where(account_id: account_ids).minimum(:date)
       end
 
       # The user's yearly Hijri Zakat date before today, or one lunar year

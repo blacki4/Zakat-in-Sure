@@ -51,13 +51,15 @@ module Zakat
     # past_zakat_owed: Zakat from earlier years still unpaid on this date, in
     # the result currency. It is a debt, so it is taken off this year's wealth
     # (see Zakat::History).
-    def initialize(family:, user:, as_of: Date.current, past_zakat_owed: nil)
+    #
+    # inputs: what the calculation reads, shared by the calculations of one
+    # request (see Zakat::Inputs). Built fresh when not given.
+    def initialize(family:, user:, as_of: Date.current, past_zakat_owed: nil, inputs: nil)
       @family = family
       @user = user
       @as_of = as_of
       @past_zakat_owed = past_zakat_owed
-      @fx_rates = {}
-      @nisabs = {}
+      @inputs = inputs || Inputs.new(family: family, user: user)
     end
 
     def call
@@ -84,6 +86,7 @@ module Zakat
     def monthly_breakdown(months: 12)
       ends = month_ends(months)
       prefetch_metal_prices(ends)
+      inputs.preload_balances(ends)
 
       ends.map do |month_end|
         net = snapshot_on(month_end).net(currency)
@@ -104,15 +107,13 @@ module Zakat
     end
 
     def settings
-      @settings ||= ZakatSetting.for(user)
+      inputs.settings
     end
 
     private
-      attr_reader :fx_rates
+      attr_reader :inputs
 
-      def currency
-        @currency ||= settings.calculation_currency
-      end
+      delegate :currency, :accounts, :rules_by_account, :balances_on, :fx_rate, to: :inputs
 
       # Unpaid Zakat of earlier years is owed to the poor now, so in the
       # Hanbali school it is deducted like any debt due now (al-Mughni).
@@ -150,24 +151,13 @@ module Zakat
       # result currency at each payment's date. A payment whose currency has
       # no rate is left out rather than counted at 1.
       def payments_credited_on(date)
-        family.zakat_payments.for_user(user).credited_on(date).sum(Money.new(0, currency)) do |payment|
+        inputs.payments_credited_on(date).sum(Money.new(0, currency)) do |payment|
           rate = fx_rate(payment.currency, payment.paid_on)
           rate ? convert(payment.amount_money, rate) : Money.new(0, currency)
         end
       end
 
       # ----- Wealth on a date -----
-
-      def accounts
-        @accounts ||= family.accounts.visible
-          .merge(Account.included_in_finances_for(user))
-          .includes(:accountable)
-          .to_a
-      end
-
-      def rules_by_account
-        @rules_by_account ||= family.zakat_account_rules.where(account_id: accounts.map(&:id)).index_by(&:account_id)
-      end
 
       def snapshot_on(date)
         balances = balances_on(date)
@@ -200,27 +190,6 @@ module Zakat
         end
 
         Snapshot.new(line_items: items, deductions: deductions, exclusions: exclusions, warnings: warnings)
-      end
-
-      # Latest balance on or before the date, in the account's own currency.
-      def balances_on(date)
-        rows = Balance.joins(:account)
-          .where(account_id: accounts.map(&:id))
-          .where("balances.date <= ?", date)
-          .where("balances.currency = accounts.currency")
-          .select("DISTINCT ON (balances.account_id) balances.*")
-          .order("balances.account_id, balances.date DESC")
-
-        by_account = rows.to_h { |b| [ b.account_id, { total: b.end_balance, cash: b.end_cash_balance, date: b.date } ] }
-
-        # Today's figure falls back to the account itself when no row exists yet.
-        if date >= Date.current
-          accounts.each do |a|
-            by_account[a.id] ||= { total: a.balance, cash: a.cash_balance || a.balance, date: date }
-          end
-        end
-
-        by_account
       end
 
       def add_asset_lines(account, category, balance, rate, date, items)
@@ -296,15 +265,6 @@ module Zakat
 
       # ----- Currency -----
 
-      def fx_rate(from, date)
-        return BigDecimal(1) if from == currency
-
-        fx_rates[[ from, date ]] ||= begin
-          rate = ExchangeRate.find_or_fetch_rate(from: from, to: currency, date: date)&.rate
-          rate && rate.to_d.positive? ? rate.to_d : nil
-        end
-      end
-
       def convert(money, rate)
         Money.new(money.amount * rate, currency)
       end
@@ -316,13 +276,12 @@ module Zakat
       # ----- Nisab -----
 
       def nisab_on(date)
-        return @nisabs[date] if @nisabs.key?(date)
-
-        @nisabs[date] =
+        inputs.nisab_on(date) do
           if settings.manual_nisab? then manual_nisab(date)
           elsif settings.announced_nisab? then announced_nisab(date)
           else metal_nisab(date)
           end
+        end
       end
 
       def manual_nisab(date)
