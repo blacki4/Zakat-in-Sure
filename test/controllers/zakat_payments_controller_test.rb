@@ -99,6 +99,19 @@ class ZakatPaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "EUR", ZakatPayment.where(user: @user).last.currency
   end
 
+  test "with a past year still unpaid, paying starts with the oldest one" do
+    oldest = Date.current - 2 * Zakat::Calculator::LUNAR_YEAR_DAYS
+    year = Zakat::History::Year.new(zakat_date: oldest, hijri_year: 1446,
+                                    result: Zakat::Result.new(status: :due, currency: @user.family.currency, as_of: oldest))
+    Zakat::History.any_instance.stubs(:years).returns([ year ])
+    Zakat::Result.any_instance.stubs(:remaining_due).returns(Money.new(40, @user.family.currency))
+
+    get new_zakat_payment_url
+
+    assert_select "input[name='zakat_payment[applies_on]'][value=?]", oldest.iso8601
+    assert_select "input[name='zakat_payment[amount]'][value=?]", "40.0"
+  end
+
   private
     def payment_params(**overrides)
       { amount: "250", paid_on: Date.current.to_s, recipient_kind: "organization",

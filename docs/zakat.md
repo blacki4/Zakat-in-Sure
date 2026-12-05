@@ -124,9 +124,13 @@ agree it must be paid for every past year, as do Ibn Baz's fatwa and Egypt's
 Dar al-Ifta. Years are worked out oldest first, and Zakat still unpaid from
 earlier years is a debt taken off each later year's wealth, including this
 year's, before the nisab check (rule `past_zakat_deducted`). This follows the
-Hanbali school in Ibn Qudamah's al-Mughni: pay the first year, then the second
-after taking off the first year's Zakat; with exactly the nisab and two unpaid
-years, only one year's Zakat is due. It applies when debts are deducted (the
+Hanbali school as Ibn Qudamah's al-Mughni gives Imam Ahmad's text: "عزل قدر
+فرض الحول الأول وعليه زكاة ما بقي" (set aside the first year's due, then pay
+Zakat on the rest), with debt reducing Zakat on cash and trade goods
+("الدين يمنع وجوب الزكاة في الأموال الباطنة رواية واحدة"). With exactly the
+nisab and two unpaid years, only one year's Zakat is due. Another narration
+in the school treats Zakat as owed by the person only, without reducing later
+years; Sure follows Ahmad's stated text. It applies when debts are deducted (the
 default debt setting). A payment's `applies_on` date decides which year it
 counts for, so a late payment for an earlier year is credited to that year
 only. Simplification: a past year paid late is treated as unpaid only while

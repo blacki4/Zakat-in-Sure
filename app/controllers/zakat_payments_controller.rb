@@ -9,7 +9,7 @@ class ZakatPaymentsController < ApplicationController
 
   def new
     @payment = payments.new(
-      paid_on: Date.current, applies_on: past_zakat_date || Date.current, amount: suggested_amount,
+      paid_on: Date.current, applies_on: year_paid_for || Date.current, amount: suggested_amount,
       currency: payment_currency, recipient_kind: "organization", payment_method: "bank_transfer"
     )
   end
@@ -62,10 +62,18 @@ class ZakatPaymentsController < ApplicationController
       nil
     end
 
+    # The past Zakat date this payment is for: the one chosen in the history
+    # list, else the oldest year still unpaid, since older debts are settled
+    # first. Nil pays this year.
+    def year_paid_for
+      past_zakat_date || history.years.find { |year| year.owed.positive? }&.zakat_date
+    end
+
     # What is left to pay for that year, today's remaining Zakat, or today's
     # estimate when paying early.
     def suggested_amount
-      result = past_zakat_date ? (history.year_on(past_zakat_date)&.result || calculator(past_zakat_date).call) : @result
+      date = year_paid_for
+      result = date ? (history.year_on(date)&.result || calculator(date).call) : @result
       (result.due? ? result.remaining_due : result.estimated_due)&.amount&.round(2)
     end
 

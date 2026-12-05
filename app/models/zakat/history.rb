@@ -5,10 +5,11 @@
 #
 # Years are worked out oldest first. Each year checks its own hawl (the nisab
 # on its Zakat date and one lunar year before), and Zakat still unpaid from
-# earlier years is a debt taken off the later year's wealth before the nisab
-# check, as in the Hanbali school: "he pays the first year, then the second
-# after taking off the first year's Zakat" (Ibn Qudamah, al-Mughni). With
-# exactly the nisab and two unpaid years, only one year's Zakat is due.
+# earlier years is set aside from the later year's wealth before the nisab
+# check. This is Imam Ahmad's text in al-Mughni (Kitab al-Zakat): "he sets
+# aside the first year's due and pays Zakat on what remains", and debt
+# reduces Zakat on cash and trade goods. With exactly the nisab and two
+# unpaid years, only one year's Zakat is due.
 module Zakat
   class History
     MAX_YEARS = 30
