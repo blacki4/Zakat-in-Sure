@@ -16,19 +16,18 @@
     </div>
   </header>
 
-  <%= render DS::Card.new(class: "gap-4 text-center items-center py-10",
-        data: { controller: "zakat-read-aloud", zakat_read_aloud_lang_value: I18n.locale }) do %>
+  <%= render DS::Card.new(class: "gap-4 text-center items-center py-10") do %>
     <%= render "zakat/status_pill", status: @result.status %>
-    <h2 class="text-xl font-medium text-primary" data-zakat-read-aloud-target="text"><%= t(".headline.#{@result.fully_paid? ? :paid : @result.status}") %></h2>
+    <h2 class="text-xl font-medium text-primary"><%= t(".headline.#{@result.fully_paid? ? :paid : @result.status}") %></h2>
 
     <% if @result.due? %>
-      <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive" data-zakat-read-aloud-target="text"><%= zakat_money(@result.amount_due) %></p>
+      <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive"><%= zakat_money(@result.amount_due) %></p>
     <% end %>
 
-    <p class="text-base text-secondary max-w-md" data-zakat-read-aloud-target="text"><%= zakat_summary(@result) %></p>
+    <p class="text-base text-secondary max-w-md"><%= zakat_summary(@result) %></p>
 
     <% if @result.paid.positive? %>
-      <p class="text-base text-primary privacy-sensitive" data-zakat-read-aloud-target="text">
+      <p class="text-base text-primary privacy-sensitive">
         <% if @result.due? %>
           <%= t(".paid_so_far", paid: zakat_money(@result.paid), remaining: zakat_money(@result.remaining_due)) %>
         <% else %>
@@ -36,9 +35,6 @@
         <% end %>
       </p>
     <% end %>
-
-    <%= render DS::Button.new(text: t(".read_aloud"), variant: "outline", icon: "volume-2", hidden: true,
-          aria: { pressed: false }, data: { zakat_read_aloud_target: "button", action: "zakat-read-aloud#toggle" }) %>
 
     <% if @result.due? && !@result.fully_paid? %>
       <%= render DS::Link.new(text: t(".pay"), variant: "primary", size: "lg", icon: "hand-coins", href: new_zakat_payment_path) %>

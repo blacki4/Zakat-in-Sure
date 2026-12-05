@@ -50,7 +50,7 @@ Full design, rules, sources and tests: [docs/zakat.md](docs/zakat.md).
   the Zakat date.
 - **Zakat al-Fitr:** food per person (one sa'), or its locally announced value.
 - **For everyone:** English and Arabic (right-to-left), any currency, a
-  printable statement, a read-aloud button, and a line stating the method used.
+  printable statement, and a line stating the method used.
 - **AI chat:** `get_zakat` and `get_zakat_rule` tools give Sure's assistant
   (and its `/mcp` endpoint) the calculator's figures and only the stored
   evidence, so it explains rather than invents.

@@ -159,17 +159,12 @@ the explanation with its accounts and exchange rates, previous years with
 Zakat due, this year's payments, and the Arabic evidence for every rule used.
 It follows the language and currency chosen for the Zakat pages.
 
-## Method line, read-aloud and the AI assistant
+## Method line and the AI assistant
 
 Under the answer, the page states the choices it was worked out with (nisab,
 debts, long-term stocks), says scholars differ on them, and links to the
 settings. It also says the page is a guide, not a fatwa, and that Sure never
 moves money.
-
-**Read aloud** speaks the answer with the browser's own speech engine
-(`zakat_read_aloud_controller.js`), so nothing leaves the device. It reads only
-the headline, amount and summary, never the Qur'an or hadith in the evidence,
-and stays hidden when the browser has no voice for the page's language.
 
 Sure's AI chat (and its `/mcp` endpoint, which uses the same tool registry)
 has two Zakat tools. `get_zakat` returns the figures, method and rule ids from
