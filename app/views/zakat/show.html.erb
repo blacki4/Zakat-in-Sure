@@ -43,7 +43,7 @@
     <%= styled_form_with model: @settings, url: zakat_preferences_path, method: :patch, class: "w-full max-w-xs pt-2",
           data: { controller: "auto-submit-form", turbo_frame: "_top" } do |f| %>
       <%= f.select :currency, zakat_currency_options(@settings), { label: t(".currency"), selected: @result.currency },
-            data: { auto_submit_form_target: "auto" } %>
+            autocomplete: "off", data: { auto_submit_form_target: "auto" } %>
     <% end %>
 
     <div class="space-y-1 max-w-md text-sm text-secondary">
