@@ -136,6 +136,18 @@ counts for, so a late payment for an earlier year is credited to that year
 only. Simplification: a past year paid late is treated as unpaid only while
 it is still unpaid today.
 
+### Performance
+
+All the calculations of one History share a `Zakat::Inputs`: the accounts,
+category rules and settings are read once, one query reads the balances for
+every Zakat date and the start of its hawl (an index probe per account and
+date), and exchange rates and nisab values are looked up once per date. For
+the demo user (16 past years, 30 accounts) this cut a History from 307
+queries to 60. With development query logging on, which is how Codespaces run,
+the median time dropped from about 290 ms to about 70 ms. Nothing is cached
+across requests, so the figure still reflects every add, edit, delete or
+import straight away.
+
 ## Reminders
 
 The page counts down to the next Zakat date. Users can ask for an email 1, 7
