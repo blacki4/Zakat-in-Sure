@@ -160,8 +160,6 @@ At the time of writing, `tools/list` includes:
 | `match_transfer` | Match a transaction as a transfer with an existing counterpart, or create the counterpart in a target account (e.g. a manual loan). Supports `dry_run` |
 | `review_transfer` | Confirm or reject a pending auto-matched transfer |
 | `update_budget` | Update budget allocations for a month |
-| `get_zakat` | The user's Zakat from Sure's calculator: status, amount due, what is counted and deducted, and the rule ids behind each step |
-| `get_zakat_rule` | The stored explanation and Arabic Shari'ah evidence for one Zakat rule id |
 | `get_rules` / `get_rule_options` | Transaction rules in readable form (ids resolved to names, latest run; paginated, with a text search), and the condition and action types a rule can use |
 | `preview_rule` | Match count and a sample of matching transactions for a saved rule or an unsaved definition, without changing anything |
 | `create_rule` / `update_rule` | Save a rule definition. Rules are always saved inactive, and changing an active rule's conditions or actions deactivates it. AI-backed actions are not available |

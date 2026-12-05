@@ -1614,7 +1614,6 @@ Read and analysis:
 - `get_accounts` - Accounts with ids and current balances; opt-in balance history series
 - `get_holdings` - Investment holdings
 - `get_balance_sheet` - Net worth, assets and liabilities with a configurable history period and interval
-- `get_zakat`, `get_zakat_rule` - The user's Zakat from Sure's calculator, and the stored evidence for each rule
 - `get_income_statement` - Income and expenses for a period, with monthly series, prior-period comparison and account filtering
 - `get_budget` - Budget summary for a month
 - `get_merchants` - Merchants with the ids update_transaction accepts and the exact names get_transactions filters on

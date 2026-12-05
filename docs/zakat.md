@@ -158,7 +158,7 @@ the explanation with its accounts and exchange rates, previous years with
 Zakat due, this year's payments, and the Arabic evidence for every rule used.
 It follows the language and currency chosen for the Zakat pages.
 
-## Method line, read-aloud and the AI assistant
+## Method line and read-aloud
 
 Under the answer, the page states the choices it was worked out with (nisab,
 debts, long-term stocks), says scholars differ on them, and links to the
@@ -169,15 +169,6 @@ moves money.
 (`zakat_read_aloud_controller.js`), so nothing leaves the device. It reads only
 the headline, amount and summary, never the Qur'an or hadith in the evidence,
 and stays hidden when the browser has no voice for the page's language.
-
-Sure's AI chat (and its `/mcp` endpoint, which uses the same tool registry)
-has two Zakat tools. `get_zakat` returns the figures, method and rule ids from
-`Zakat::History`, and the model is told to quote them, not compute its own.
-`get_zakat_rule` takes a rule id from the registry (an enum, so it cannot ask
-for anything else) and returns only the explanation and Arabic evidence
-stored in the locales; for anything no rule covers the model is told to
-suggest asking a scholar. Like Sure's other chat tools, the figures go to the
-AI provider the family configured.
 
 ## Zakat al-Fitr
 

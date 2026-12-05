@@ -51,9 +51,6 @@ Full design, rules, sources and tests: [docs/zakat.md](docs/zakat.md).
 - **Zakat al-Fitr:** food per person (one sa'), or its locally announced value.
 - **For everyone:** English and Arabic (right-to-left), any currency, a
   printable statement, a read-aloud button, and a line stating the method used.
-- **AI chat:** `get_zakat` and `get_zakat_rule` tools give Sure's assistant
-  (and its `/mcp` endpoint) the calculator's figures and only the stored
-  evidence, so it explains rather than invents.
 
 Try it: open **Zakat** in the sidebar (`/zakat`). For a ready-made family,
 run `bin/rails zakat:demo` (optionally set `ZAKAT_DEMO_EMAIL`; outside development also `ZAKAT_DEMO_PASSWORD`).
