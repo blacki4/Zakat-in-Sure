@@ -11,6 +11,8 @@ class ZakatAccountRulesController < ApplicationController
     @writable_ids = Current.family.accounts.writable_by(Current.user).where(id: @accounts.map(&:id)).pluck(:id).to_set
     @rules = Current.family.zakat_account_rules.where(account_id: @accounts.map(&:id)).index_by(&:account_id)
     @groups = group_accounts(@accounts, @rules)
+    @weight_values = @rules.values.select(&:weighed?)
+      .to_h { |rule| [ rule.account_id, rule.metal_value_on(Date.current, zakat_setting.calculation_currency) ] }
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("zakat.show.title"), zakat_path ], [ t(".title"), nil ] ]
   end
@@ -20,6 +22,10 @@ class ZakatAccountRulesController < ApplicationController
     rule = Current.family.zakat_account_rules.find_or_initialize_by(account: account)
     rule.assign_attributes(rule_params)
     rule.gold_karat = nil unless rule.category.to_s.start_with?("gold_")
+    unless ZakatAccountRule::METAL_CATEGORIES.include?(rule.category)
+      rule.metal_grams = nil
+      rule.metal_owned_since = nil
+    end
 
     if rule.save
       redirect_to zakat_accounts_path, notice: t(".success", account: account.name)
@@ -43,6 +49,6 @@ class ZakatAccountRulesController < ApplicationController
     end
 
     def rule_params
-      params.require(:zakat_account_rule).permit(:category, :gold_karat)
+      params.require(:zakat_account_rule).permit(:category, :gold_karat, :metal_grams, :metal_owned_since)
     end
 end

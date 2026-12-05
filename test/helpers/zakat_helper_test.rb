@@ -65,6 +65,11 @@ class ZakatHelperTest < ActionView::TestCase
     assert_equal format_money(Money.new(5, "USD")), zakat_money(Money.new(5, "USD"))
   end
 
+  test "metal weights read as grams and karat" do
+    assert_equal "250.5 g of 21 karat gold", zakat_metal_weight(BigDecimal("250.5"), 21, :gold)
+    assert_equal "1,000 g of silver", zakat_metal_weight(BigDecimal("1000"), nil, :silver)
+  end
+
   test "Arabic pages read right to left" do
     I18n.with_locale(:ar) { assert_equal "rtl", zakat_dir }
     I18n.with_locale(:en) { assert_equal "ltr", zakat_dir }

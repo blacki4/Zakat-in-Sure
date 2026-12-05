@@ -1,0 +1,134 @@
+<% content_for :title, t(".document_title", date: l(@result.as_of, format: :long)) %>
+<% nisab = @result.nisab %>
+
+<div class="tufte-report" lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
+  <header class="tufte-header">
+    <h1 class="tufte-title"><%= t(".title") %></h1>
+    <span class="tufte-period"><%= t(".as_of", date: zakat_date_with_hijri(@result.as_of)) %></span>
+    <p class="tufte-meta">
+      <%= t(".prepared_for", name: Current.user.display_name, family: Current.family.name) %> ·
+      <%= t(".currency", currency: zakat_currency_label(@result.currency)) %>
+    </p>
+  </header>
+
+  <section class="tufte-section">
+    <h2 class="tufte-section-title"><%= t(".summary") %></h2>
+    <p><strong><%= t("zakat.show.headline.#{@result.fully_paid? ? :paid : @result.status}") %>.</strong> <%= zakat_summary(@result) %></p>
+    <div class="tufte-metric-row">
+      <div class="tufte-metric-card tufte-metric-card-sm">
+        <span class="tufte-metric-card-label"><%= t(".due") %></span>
+        <span class="tufte-metric-card-value"><%= zakat_money(@result.amount_due) %></span>
+      </div>
+      <div class="tufte-metric-card tufte-metric-card-sm">
+        <span class="tufte-metric-card-label"><%= t(".paid") %></span>
+        <span class="tufte-metric-card-value"><%= zakat_money(@result.paid) %></span>
+      </div>
+      <div class="tufte-metric-card tufte-metric-card-sm">
+        <span class="tufte-metric-card-label"><%= t(".remaining") %></span>
+        <span class="tufte-metric-card-value"><%= zakat_money(@result.remaining_due) %></span>
+      </div>
+      <div class="tufte-metric-card tufte-metric-card-sm">
+        <span class="tufte-metric-card-label"><%= t(".nisab") %></span>
+        <span class="tufte-metric-card-value"><%= nisab ? zakat_money(nisab.value) : t(".nisab_unknown") %></span>
+      </div>
+    </div>
+    <% if @past_owed.positive? %>
+      <p><strong><%= t("zakat.history.owed", amount: zakat_money(@past_owed)) %></strong></p>
+    <% end %>
+  </section>
+
+  <section class="tufte-section">
+    <h2 class="tufte-section-title"><%= t("zakat.show.how_title") %></h2>
+    <% @walkthrough.steps.each_with_index do |step, index| %>
+      <div class="tufte-keep-together" style="margin-bottom: 12px;">
+        <h3 style="font-size: 12px; font-weight: 600; margin: 0;">
+          <%= index + 1 %>. <%= zakat_step_title(step) %>
+          <% if step.outcome.in?(%i[pass fail]) %>
+            (<%= t(".check_#{step.outcome}") %>)
+          <% end %>
+        </h3>
+        <p style="margin: 2px 0 4px;"><%= zakat_step_text(step) %></p>
+        <% rows = zakat_step_rows(step, @walkthrough, @result) %>
+        <% if rows.any? %>
+          <table class="tufte-table">
+            <tbody>
+              <% rows.each do |name, detail, amount| %>
+                <tr>
+                  <td><%= name %></td>
+                  <td class="tufte-muted"><%= detail %></td>
+                  <td class="text-end"><%= amount %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @years.any? %>
+    <section class="tufte-section tufte-keep-together">
+      <h2 class="tufte-section-title"><%= t("zakat.show.history_title") %></h2>
+      <table class="tufte-table">
+        <thead>
+          <tr>
+            <th class="text-start"><%= t(".year") %></th>
+            <th class="text-start"><%= t(".zakat_date") %></th>
+            <th class="text-end"><%= t(".due") %></th>
+            <th class="text-end"><%= t(".paid") %></th>
+            <th class="text-end"><%= t(".owed") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @years.each do |year| %>
+            <tr>
+              <td><%= t("zakat.history.year", year: year.hijri_year) %></td>
+              <td><%= l(year.zakat_date, format: :long) %></td>
+              <td class="text-end"><%= zakat_money(year.due) %></td>
+              <td class="text-end"><%= zakat_money(year.paid) %></td>
+              <td class="text-end"><%= zakat_money(year.owed) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  <% end %>
+
+  <section class="tufte-section tufte-keep-together">
+    <h2 class="tufte-section-title"><%= t(".payments") %></h2>
+    <% if @payments.any? %>
+      <table class="tufte-table">
+        <thead>
+          <tr>
+            <th class="text-start"><%= t(".date") %></th>
+            <th class="text-start"><%= t(".recipient") %></th>
+            <th class="text-start"><%= t(".method") %></th>
+            <th class="text-end"><%= t(".amount") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @payments.each do |payment| %>
+            <tr>
+              <td><%= l(payment.paid_on, format: :long) %></td>
+              <td><%= zakat_payment_recipient(payment) %></td>
+              <td><%= t("zakat_payments.new.method.kinds.#{payment.payment_method}.label") %></td>
+              <td class="text-end"><%= zakat_money(payment.amount_money) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="tufte-muted"><%= t(".no_payments") %></p>
+    <% end %>
+  </section>
+
+  <section class="tufte-section">
+    <h2 class="tufte-section-title"><%= t(".evidence") %></h2>
+    <%= render "zakat/evidence", rule_ids: @walkthrough.steps.flat_map(&:rule_ids).uniq %>
+  </section>
+
+  <footer class="tufte-footer">
+    <p><%= t("zakat.show.disclaimer") %></p>
+    <p class="tufte-muted"><%= t(".generated_on", date: l(Time.current, format: :long)) %></p>
+  </footer>
+</div>

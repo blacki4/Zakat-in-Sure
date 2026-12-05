@@ -20,6 +20,16 @@ module ZakatHelper
     money.format(unit: money.currency.iso_code, format: "%u %n")
   end
 
+  # "250 g of 21 karat gold" or "500 g of silver".
+  def zakat_metal_weight(grams, karat, metal)
+    grams = number_with_precision(grams, precision: 3, strip_insignificant_zeros: true, delimiter: ",")
+    if karat
+      t("zakat.walkthrough.weighed_gold", grams: grams, karat: karat)
+    else
+      t("zakat.walkthrough.weighed_silver", grams: grams, metal: t("zakat.show.metals.#{metal}"))
+    end
+  end
+
   # The languages the Zakat page can switch to from the current one.
   def zakat_other_locales
     ZakatSetting::LOCALES - [ I18n.locale.to_s ]
@@ -70,7 +80,11 @@ module ZakatHelper
                                              rate: number_with_precision(rate, precision: 4, strip_insignificant_zeros: true)) ]
       end
     when :counted
-      walkthrough.counted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), zakat_money(item.zakatable) ] }
+      walkthrough.counted_items.map do |item|
+        detail = zakat_rule_name(item.rule_id)
+        detail = "#{zakat_metal_weight(item.quantity_grams, item.karat, item.asset_kind)} · #{detail}" if item.quantity_grams
+        [ item.account_name, detail, zakat_money(item.zakatable) ]
+      end
     when :excluded
       result.exclusions.map { |exclusion| [ exclusion.account_name, t("zakat.exclusion_reasons.#{exclusion.reason}"), nil ] } +
         walkthrough.uncounted_items.map { |item| [ item.account_name, zakat_rule_name(item.rule_id), nil ] }

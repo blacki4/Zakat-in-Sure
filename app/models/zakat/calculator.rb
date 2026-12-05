@@ -174,12 +174,18 @@ module Zakat
         items, deductions, exclusions, warnings = [], [], [], []
 
         accounts.each do |account|
-          category = ZakatAccountRule.category_for(account, rules_by_account[account.id])
+          rule = rules_by_account[account.id]
+          category = ZakatAccountRule.category_for(account, rule)
           balance = balances[account.id]
-          next if balance.nil?
+          next if balance.nil? && !rule&.weighed?
 
           if (excluded = EXCLUDED_RULES[category])
             exclusions << exclusion(account, *excluded)
+            next
+          end
+
+          if rule&.weighed?
+            add_weighed_metal(account, rule, category, date, items, exclusions, warnings)
             next
           end
 
@@ -230,6 +236,28 @@ module Zakat
           kind, rule_id = ASSET_RULES.fetch(category)
           items << line_item(account, kind, rule_id, balance[:total], rate, date, ratio: 1)
         end
+      end
+
+      # Gold or silver entered by weight counts at that day's price for its
+      # weight and purity, whatever the account balance says. Before the date
+      # it was acquired it was not owned, so it does not count.
+      def add_weighed_metal(account, rule, category, date, items, exclusions, warnings)
+        return unless rule.held_on?(date)
+
+        kind, rule_id = ASSET_RULES.fetch(category)
+        value = rule.metal_value_on(date, currency)
+        if value.nil?
+          exclusions << exclusion(account, :no_metal_price, rule_id)
+          warnings << Result::Warning.new(code: :no_metal_price, account_id: account.id)
+          return
+        end
+
+        items << Result::LineItem.new(
+          account_id: account.id, account_name: account.name, asset_kind: kind,
+          original: value, converted: value, valued_on: date, included_ratio: 1,
+          zakatable: value, rule_id: rule_id, quantity_grams: rule.metal_grams.to_d,
+          karat: (rule.gold_karat || 24 if rule.metal == :gold)
+        )
       end
 
       # The account's cash is zakatable money. The shares themselves count

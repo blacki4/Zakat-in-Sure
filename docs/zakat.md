@@ -136,6 +136,28 @@ counts for, so a late payment for an earlier year is credited to that year
 only. Simplification: a past year paid late is treated as unpaid only while
 it is still unpaid today.
 
+## Gold and silver by weight
+
+On the **Zakat accounts** page, a gold or silver account can be given its
+weight in grams (and, for gold, its karat), plus the date it was acquired.
+Such an account is then valued on every date Sure works out, at that day's
+price for its weight and purity (`ZakatAccountRule#metal_value_on`), instead
+of by its balance in Sure. This follows the rule that stored gold and silver
+count at their market value on the Zakat date. Gold purity is its karat over
+24; silver is taken as pure. Before the acquisition date the metal was not
+owned, so it does not count, which also decides its hawl. Jewelry for
+personal use stays exempt whatever its weight. With no price for a date, the
+account is left out and the page warns about it.
+
+## Printable statement
+
+**Print** on the Zakat page opens `/zakat/statement` in a new tab with Sure's
+print layout, and the browser offers to print it or save it as a PDF. It
+holds the answer, the paid and remaining amounts, the nisab, every step of
+the explanation with its accounts and exchange rates, previous years with
+Zakat due, this year's payments, and the Arabic evidence for every rule used.
+It follows the language and currency chosen for the Zakat pages.
+
 ## Reminders
 
 The page counts down to the next Zakat date. Users can ask for an email 1, 7
@@ -326,6 +348,9 @@ the category applies to everyone in the family who can see that account.
 - `test/controllers/zakat_controller_test.rb`: the page states, that every
   rule, kind, reason and category has English and Arabic text and evidence,
   and that every English Zakat string has an Arabic translation.
+- `test/controllers/zakat_statements_controller_test.rb`: the printable
+  statement holds the answer, every step and the evidence, in the chosen
+  language.
 - `test/controllers/zakat_preferences_controller_test.rb`: switching the
   currency and the language, refusing unknown ones, right-to-left Arabic
   pages, and the rest of Sure keeping its own language.
@@ -339,8 +364,6 @@ the category applies to everyone in the family who can see that account.
 
 - Crops and fruit, and livestock (zakatable, but not represented in Sure).
 - Retirement and pension accounts (excluded by default).
-- Gold and silver by weight: a gold account is valued by its balance, not
-  grams times price.
 - Zakat on a doubtful debt for the year it is received.
 - Changing an asset from personal use to trade during the year (a new hawl
   would start from that point).

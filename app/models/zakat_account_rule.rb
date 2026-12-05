@@ -17,6 +17,9 @@ class ZakatAccountRule < ApplicationRecord
 
   LIABILITY_CATEGORIES = %w[debt_due_now debt_deferred excluded].freeze
 
+  # Categories that can be entered by weight instead of by balance.
+  METAL_CATEGORIES = %w[gold_stored gold_jewelry silver_stored silver_jewelry].freeze
+
   GOLD_KARATS = ZakatSetting::GOLD_KARATS
 
   # Investment subtypes held in retirement or pension wrappers. Their Zakat
@@ -33,6 +36,7 @@ class ZakatAccountRule < ApplicationRecord
   validates :account_id, uniqueness: true
   validates :category, inclusion: { in: CATEGORIES }
   validates :gold_karat, inclusion: { in: GOLD_KARATS }, allow_nil: true
+  validates :metal_grams, numericality: { greater_than: 0 }, allow_nil: true
   validate :account_belongs_to_family
   validate :category_matches_classification
 
@@ -60,6 +64,33 @@ class ZakatAccountRule < ApplicationRecord
   # The category in effect for an account, given an optional rule row.
   def self.category_for(account, rule = nil)
     rule&.category || default_category_for(account)
+  end
+
+  # Gold or silver the user entered by weight, valued at the day's price.
+  def weighed?
+    metal_grams.present? && METAL_CATEGORIES.include?(category)
+  end
+
+  def metal
+    category.to_s.start_with?("gold_") ? :gold : :silver
+  end
+
+  # Share of pure metal: gold by its karat (24 when not set); silver is
+  # taken as pure.
+  def metal_purity
+    metal == :gold ? BigDecimal(gold_karat || 24) / 24 : BigDecimal(1)
+  end
+
+  # Value on a date at that day's price for the weight and purity, or nil
+  # when no price can be found.
+  def metal_value_on(date, currency)
+    quote = Zakat::MetalPrice.per_gram(metal: metal, currency: currency, date: date)
+    quote && Money.new(metal_grams.to_d * metal_purity * quote.per_gram, currency)
+  end
+
+  # Whether the metal was owned on a date; without a date it always was.
+  def held_on?(date)
+    metal_owned_since.nil? || date >= metal_owned_since
   end
 
   private

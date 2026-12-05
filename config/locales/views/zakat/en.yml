@@ -12,6 +12,8 @@ en:
       settings: Settings
       currency: "Show amounts in"
       switch_language: "Show this page in %{language}"
+      print: "Print"
+      print_hint: "Print your Zakat statement or save it as a PDF"
       monthly_loading: Working out the monthly estimates…
       warnings:
         no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
@@ -242,6 +244,8 @@ en:
       unknown: Unknown
     walkthrough:
       past_zakat: "Zakat still owed from previous years"
+      weighed_gold: "%{grams} g of %{karat} karat gold"
+      weighed_silver: "%{grams} g of %{metal}"
       show_accounts: "Show accounts (%{count})"
       show_rates: "Show exchange rates (%{count})"
       fx_rate: "1 %{from} = %{rate} %{to}"
@@ -381,6 +385,32 @@ en:
       estimate: "Based on your balances today, your Zakat is about %{amount}."
       cta: "See your Zakat"
       note: "You asked for this reminder in your Zakat settings. You can turn it off there."
+  zakat_statements:
+    show:
+      document_title: "Zakat statement, %{date}"
+      title: "Zakat statement"
+      as_of: "As of %{date}"
+      prepared_for: "Prepared for %{name}, %{family}"
+      currency: "Amounts in %{currency}"
+      summary: "Summary"
+      due: "Zakat due"
+      paid: "Already paid"
+      remaining: "Left to pay"
+      nisab: "Nisab"
+      nisab_unknown: "Unknown"
+      check_pass: "met"
+      check_fail: "not met"
+      year: "Year"
+      zakat_date: "Zakat date"
+      owed: "Still owed"
+      payments: "Payments this year"
+      no_payments: "No payments recorded this year."
+      date: "Date"
+      recipient: "Recipient"
+      method: "How paid"
+      amount: "Amount"
+      evidence: "Rules and Shari'ah evidence"
+      generated_on: "Made with Sure on %{date}"
   zakat_settings:
     edit:
       heading: Zakat settings
@@ -440,5 +470,11 @@ en:
       karat_for: Gold purity for %{account}
       default: Default
       read_only: Only the account owner can change this.
+      weight: "Weight"
+      grams: "g"
+      weight_placeholder: "e.g. 100"
+      owned_since: "Owned since"
+      weight_value: "worth about %{amount} today"
+      weight_hint: "Enter its weight in grams to value it at the day's price instead of the balance."
     update:
       success: Updated how %{account} counts for Zakat.

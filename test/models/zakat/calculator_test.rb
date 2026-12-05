@@ -242,6 +242,53 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal [ :crypto_market_value ], calculate.line_items.map(&:rule_id)
   end
 
+  # ----- Gold and silver by weight -----
+
+  test "gold entered by weight counts at the day's price for its weight and karat" do
+    account = create_account(Investment.new(subtype: "gold"), 1, since: @year_ago - 30)
+    ZakatAccountRule.create!(family: @family, account: account, category: "gold_stored", gold_karat: 21, metal_grams: 100)
+
+    result = calculate
+    item = result.line_items.first
+
+    # 100 g × 21/24 × 100 USD a gram of pure gold.
+    assert_equal Money.new(8_750, "USD"), item.zakatable
+    assert_equal BigDecimal(100), item.quantity_grams
+    assert_equal 21, item.karat
+    assert_equal :due, result.status
+  end
+
+  test "metal acquired less than a lunar year ago does not complete the hawl" do
+    account = create_account(Investment.new(subtype: "gold"), 1, since: @year_ago - 30)
+    ZakatAccountRule.create!(family: @family, account: account, category: "gold_stored", metal_grams: 100,
+                             metal_owned_since: @today - 100)
+
+    assert_equal :hawl_incomplete, calculate.status
+  end
+
+  test "jewelry entered by weight stays exempt" do
+    account = create_account(OtherAsset.new, 1, since: @year_ago - 30)
+    ZakatAccountRule.create!(family: @family, account: account, category: "gold_jewelry", metal_grams: 200)
+
+    result = calculate
+
+    assert_empty result.line_items
+    assert_equal [ :exempt_jewelry ], result.exclusions.map(&:reason)
+  end
+
+  test "metal by weight without a price is left out with a warning" do
+    ZakatSetting.create!(family: @family, user: @user, nisab_source: "manual_amount",
+                         manual_nisab_amount: 1_000, manual_nisab_currency: "USD")
+    Zakat::MetalPrice.stubs(:per_gram).returns(nil)
+    account = create_account(Investment.new(subtype: "gold"), 1, since: @year_ago - 30)
+    ZakatAccountRule.create!(family: @family, account: account, category: "gold_stored", metal_grams: 100)
+
+    result = calculate
+
+    assert_equal [ :no_metal_price ], result.exclusions.map(&:reason)
+    assert_equal [ :no_metal_price ], result.warnings.map(&:code)
+  end
+
   # ----- Currencies -----
 
   test "foreign accounts are converted at the Zakat date rate and keep the original" do

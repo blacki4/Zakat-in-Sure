@@ -36,6 +36,30 @@ class ZakatAccountRulesControllerTest < ActionDispatch::IntegrationTest
     assert_nil ZakatAccountRule.find_by!(account: account).gold_karat
   end
 
+  test "update stores a weight for gold and drops it for other categories" do
+    account = accounts(:investment)
+
+    patch zakat_account_url(account), params: { zakat_account_rule: {
+      category: "gold_stored", gold_karat: 21, metal_grams: "250.5", metal_owned_since: "2025-03-01" } }
+    rule = ZakatAccountRule.find_by!(account: account)
+    assert_equal BigDecimal("250.5"), rule.metal_grams
+    assert_equal Date.new(2025, 3, 1), rule.metal_owned_since
+
+    patch zakat_account_url(account), params: { zakat_account_rule: { category: "stocks_trade", metal_grams: "250.5" } }
+    assert_nil rule.reload.metal_grams
+    assert_nil rule.metal_owned_since
+  end
+
+  test "index offers weight fields for gold accounts" do
+    ZakatAccountRule.create!(family: @user.family, account: accounts(:investment), category: "gold_stored")
+    Zakat::MetalPrice.stubs(:per_gram).returns(nil)
+
+    get zakat_accounts_url
+
+    assert_select "input[name='zakat_account_rule[metal_grams]']", count: 1
+    assert_select "input[name='zakat_account_rule[metal_owned_since]']", count: 1
+  end
+
   test "update rejects an asset category on a liability" do
     patch zakat_account_url(accounts(:credit_card)), params: { zakat_account_rule: { category: "cash" } }
 

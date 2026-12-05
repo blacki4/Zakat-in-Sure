@@ -12,6 +12,8 @@ ar:
       settings: الإعدادات
       currency: "اعرض المبالغ بعملة"
       switch_language: "اعرض هذه الصفحة باللغة: %{language}"
+      print: "طباعة"
+      print_hint: "اطبع كشف زكاتك أو احفظه ملف PDF"
       monthly_loading: جارٍ حساب التقديرات الشهرية…
       warnings:
         no_metal_price: "تعذّر إيجاد سعر للذهب أو الفضة، لذا النصاب غير معروف. حاول لاحقًا، أو حدّد مبلغًا ثابتًا للنصاب."
@@ -249,6 +251,8 @@ ar:
       unknown: غير معروف
     walkthrough:
       past_zakat: "زكاة لم تُخرج من السنوات السابقة"
+      weighed_gold: "%{grams} غرام ذهب عيار %{karat}"
+      weighed_silver: "%{grams} غرام من %{metal}"
       obligation_quote: "«وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ»"
       obligation_source: "سورة البقرة، الآية 43"
       show_accounts: "عرض الحسابات (%{count})"
@@ -495,6 +499,32 @@ ar:
       estimate: "بحسب أرصدتك اليوم، زكاتك نحو %{amount}."
       cta: "اعرض زكاتك"
       note: "طلبت هذا التذكير في إعدادات الزكاة، ويمكنك إيقافه من هناك."
+  zakat_statements:
+    show:
+      document_title: "كشف الزكاة، %{date}"
+      title: "كشف الزكاة"
+      as_of: "بتاريخ %{date}"
+      prepared_for: "أُعدّ لـ %{name}، %{family}"
+      currency: "المبالغ بعملة %{currency}"
+      summary: "الخلاصة"
+      due: "الزكاة الواجبة"
+      paid: "المدفوع"
+      remaining: "المتبقي"
+      nisab: "النصاب"
+      nisab_unknown: "غير معروف"
+      check_pass: "متحقّق"
+      check_fail: "غير متحقّق"
+      year: "السنة"
+      zakat_date: "تاريخ الزكاة"
+      owed: "المتبقي عليك"
+      payments: "مدفوعات هذا العام"
+      no_payments: "لا مدفوعات مسجّلة هذا العام."
+      date: "التاريخ"
+      recipient: "المستحق"
+      method: "طريقة الدفع"
+      amount: "المبلغ"
+      evidence: "القواعد والأدلة الشرعية"
+      generated_on: "أُعدّ باستخدام Sure في %{date}"
   zakat_settings:
     edit:
       heading: إعدادات الزكاة
@@ -558,5 +588,11 @@ ar:
       karat_for: عيار الذهب في %{account}
       default: افتراضي
       read_only: لا يغيّر هذا إلا مالك الحساب.
+      weight: "الوزن"
+      grams: "غرام"
+      weight_placeholder: "مثلًا 100"
+      owned_since: "تملّكته منذ"
+      weight_value: "قيمته نحو %{amount} اليوم"
+      weight_hint: "أدخل وزنه بالغرام ليُقيَّم بسعر يومه بدل رصيد الحساب."
     update:
       success: تم تحديث طريقة احتساب %{account} في الزكاة.
