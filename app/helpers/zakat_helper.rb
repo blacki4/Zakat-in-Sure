@@ -121,6 +121,23 @@ module ZakatHelper
       authority: t("zakat.authorities.#{authority}"), amount: zakat_money(Zakat::NisabAnnouncements.latest(authority).money))
   end
 
+  # The choices behind the answer, shown beside it so one scholarly view is
+  # never mistaken for the only one.
+  def zakat_method_items(settings)
+    nisab = if settings.manual_nisab? || settings.announced_nisab?
+      zakat_nisab_choice_label(settings.nisab_choice)
+    else
+      t("zakat_settings.edit.nisab_standards.#{settings.nisab_standard}")
+    end
+
+    [
+      "#{t('zakat_settings.edit.nisab')}: #{nisab}",
+      t("zakat_settings.edit.debt_modes.#{settings.debt_mode}"),
+      "#{t('zakat_settings.edit.long_term_stocks_mode')}: " \
+        "#{t("zakat_settings.edit.long_term_stocks_modes.#{settings.long_term_stocks_mode}")}"
+    ]
+  end
+
   def zakat_nisab_choice_hint(choice)
     source, authority = choice.split(":", 2)
     return t("zakat_settings.edit.nisab_choices.#{source}.hint") unless authority

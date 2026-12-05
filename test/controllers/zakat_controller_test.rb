@@ -20,6 +20,17 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("zakat.show.how_title")
   end
 
+  test "states the method used and offers to read the answer aloud" do
+    stub_metal_price(per_gram: 1)
+
+    get zakat_url
+
+    assert_select "#zakat_method", text: /#{Regexp.escape(I18n.t("zakat_settings.edit.debt_modes.due_now"))}/
+    assert_select "#zakat_trust", text: I18n.t("zakat.show.method.trust")
+    assert_select "[data-controller~=zakat-read-aloud] button[data-zakat-read-aloud-target=button][hidden]"
+    assert_select "[data-zakat-read-aloud-target=text]", minimum: 2
+  end
+
   test "below the nisab shows how much is left to reach it" do
     stub_metal_price(per_gram: 1_000_000)
 

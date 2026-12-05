@@ -105,7 +105,9 @@ module Assistant
         Function::GetTransferMatchCandidates,
         Function::MatchTransfer,
         Function::ReviewTransfer,
-        Function::UpdateBudget
+        Function::UpdateBudget,
+        Function::GetZakat,
+        Function::GetZakatRule
       ]
 
       classes += PREVIEW_FUNCTION_CLASSES if user&.preview_features_enabled?

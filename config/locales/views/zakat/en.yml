@@ -62,6 +62,11 @@ en:
       history_loading: "Working out previous years…"
       monthly_title: Month by month (estimate)
       disclaimer: This is a guide, not a fatwa. If you are unsure, ask a scholar you trust.
+      read_aloud: Read aloud
+      method:
+        title: "Worked out with:"
+        change: change
+        trust: Scholars differ on these choices. This is a guide, not a fatwa, and Sure never moves your money.
       hijri_months:
         m1: Muharram
         m2: Safar

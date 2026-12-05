@@ -15,21 +15,25 @@
     </div>
   </header>
 
-  <%= render DS::Card.new(class: "gap-4 text-center items-center py-10") do %>
+  <%= render DS::Card.new(class: "gap-4 text-center items-center py-10",
+        data: { controller: "zakat-read-aloud", zakat_read_aloud_lang_value: I18n.locale }) do %>
     <%= render "zakat/status_pill", status: @result.status %>
-    <h2 class="text-xl font-medium text-primary"><%= t(".headline.#{@result.fully_paid? ? :paid : @result.status}") %></h2>
+    <h2 class="text-xl font-medium text-primary" data-zakat-read-aloud-target="text"><%= t(".headline.#{@result.fully_paid? ? :paid : @result.status}") %></h2>
 
     <% if @result.due? %>
-      <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive"><%= zakat_money(@result.amount_due) %></p>
+      <p class="text-5xl font-semibold text-primary tabular-nums privacy-sensitive" data-zakat-read-aloud-target="text"><%= zakat_money(@result.amount_due) %></p>
     <% end %>
 
-    <p class="text-base text-secondary max-w-md"><%= zakat_summary(@result) %></p>
+    <p class="text-base text-secondary max-w-md" data-zakat-read-aloud-target="text"><%= zakat_summary(@result) %></p>
 
     <% if @result.paid.positive? %>
-      <p class="text-base text-primary privacy-sensitive">
+      <p class="text-base text-primary privacy-sensitive" data-zakat-read-aloud-target="text">
         <%= t(".paid_so_far", paid: zakat_money(@result.paid), remaining: zakat_money(@result.remaining_due)) %>
       </p>
     <% end %>
+
+    <%= render DS::Button.new(text: t(".read_aloud"), variant: "outline", icon: "volume-2", hidden: true,
+          aria: { pressed: false }, data: { zakat_read_aloud_target: "button", action: "zakat-read-aloud#toggle" }) %>
 
     <% if @result.due? && !@result.fully_paid? %>
       <%= render DS::Link.new(text: t(".pay"), variant: "primary", size: "lg", icon: "hand-coins", href: new_zakat_payment_path) %>
@@ -40,6 +44,15 @@
       <%= f.select :currency, zakat_currency_options(@settings), { label: t(".currency"), selected: @result.currency },
             data: { auto_submit_form_target: "auto" } %>
     <% end %>
+
+    <div class="space-y-1 max-w-md text-sm text-secondary">
+      <p id="zakat_method">
+        <span class="font-medium text-primary"><%= t(".method.title") %></span>
+        <%= zakat_method_items(@settings).join(" · ") %>
+        · <%= link_to t(".method.change"), edit_zakat_settings_path, class: "underline", data: { turbo_frame: :modal } %>
+      </p>
+      <p id="zakat_trust"><%= t(".method.trust") %></p>
+    </div>
   <% end %>
 
   <% if @result.status == :hawl_incomplete && @result.estimated_due %>
