@@ -133,8 +133,9 @@ in the school treats Zakat as owed by the person only, without reducing later
 years; Sure follows Ahmad's stated text. It applies when debts are deducted (the
 default debt setting). A payment's `applies_on` date decides which year it
 counts for, so a late payment for an earlier year is credited to that year
-only. Simplification: a past year paid late is treated as unpaid only while
-it is still unpaid today.
+only. A later year deducts what an earlier year still owed on the later
+year's own Zakat date, so paying an old year late lowers what is owed by
+exactly that payment and does not raise the years after it.
 
 ## Gold and silver by weight
 

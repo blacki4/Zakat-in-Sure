@@ -91,7 +91,8 @@ module Zakat
     # The user's payments credited to the Zakat due on the date. Read through
     # ZakatPayment.credited_on so the crediting rule lives in one place.
     def payments_credited_on(date)
-      family.zakat_payments.for_user(user).credited_on(date).to_a
+      @payments ||= {}
+      @payments[date] ||= family.zakat_payments.for_user(user).credited_on(date).to_a
     end
 
     def fx_rate(from, date)

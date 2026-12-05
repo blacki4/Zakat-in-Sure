@@ -110,6 +110,12 @@ module Zakat
       inputs.settings
     end
 
+    # What had been paid towards this Zakat date's Zakat by a later date, so a
+    # later year deducts only what was still unpaid on its own Zakat date.
+    def paid_by(date)
+      payments_credited_on(as_of, paid_by: date)
+    end
+
     private
       attr_reader :inputs
 
@@ -150,8 +156,10 @@ module Zakat
       # Payments the user made in the lunar year ending on the date, in the
       # result currency at each payment's date. A payment whose currency has
       # no rate is left out rather than counted at 1.
-      def payments_credited_on(date)
-        inputs.payments_credited_on(date).sum(Money.new(0, currency)) do |payment|
+      def payments_credited_on(date, paid_by: nil)
+        payments = inputs.payments_credited_on(date)
+        payments = payments.select { |payment| payment.paid_on <= paid_by } if paid_by
+        payments.sum(Money.new(0, currency)) do |payment|
           rate = fx_rate(payment.currency, payment.paid_on)
           rate ? convert(payment.amount_money, rate) : Money.new(0, currency)
         end
