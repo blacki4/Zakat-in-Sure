@@ -29,6 +29,36 @@ involved: [Discord](https://discord.gg/36ZGBsxYEK) • [Website](https://sure.am
 > This repository is a community fork of the now-abandoned Maybe Finance project. <br />
 > Learn more in their [final release](https://github.com/maybe-finance/maybe/releases/tag/v0.6.0) doc.
 
+## Zakat (this fork)
+
+This fork adds a Zakat feature to Sure, worked out live from the balances Sure
+already tracks, so the figure updates after every add, edit, delete or import.
+Full design, rules, sources and tests: [docs/zakat.md](docs/zakat.md).
+
+- **The answer and why:** nisab (gold 85 g or silver 595 g at the day's price,
+  or an amount announced by a local fatwa body), the hawl (one lunar year), 2.5%,
+  and a step-by-step explanation with the Shari'ah evidence for every rule, in
+  Arabic.
+- **Every kind of account:** cash, savings, stocks, crypto, gold and silver
+  (by balance or by weight and karat), receivables and debts, each with a
+  default that can be changed per account. Personal-use property and jewelry
+  are exempt.
+- **Past years:** unpaid Zakat for earlier lunar years is worked out oldest
+  first and carried forward as a debt.
+- **Paying:** record payments (with an optional transaction on an account),
+  pay early, find nearby Zakat organizations, and get an email reminder before
+  the Zakat date.
+- **Zakat al-Fitr:** food per person (one sa'), or its locally announced value.
+- **For everyone:** English and Arabic (right-to-left), any currency, a
+  printable statement, a read-aloud button, and a line stating the method used.
+- **AI chat:** `get_zakat` and `get_zakat_rule` tools give Sure's assistant
+  (and its `/mcp` endpoint) the calculator's figures and only the stored
+  evidence, so it explains rather than invents.
+
+Try it: open **Zakat** in the sidebar (`/zakat`). For a ready-made family,
+run `bin/rails zakat:demo` (optionally set `ZAKAT_DEMO_EMAIL`; outside development also `ZAKAT_DEMO_PASSWORD`).
+This is a guide, not a fatwa.
+
 ## Backstory
 
 The [Maybe Finance](https://github.com/maybe-finance/maybe) (archived/abandoned repo) team spent most of 2021–2022 building a full-featured personal finance and wealth management app. It even included an “Ask an Advisor” feature that connected users with a real CFP/CFA — all included with your subscription.
