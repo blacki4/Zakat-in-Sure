@@ -107,6 +107,16 @@ class Zakat::HistoryTest < ActiveSupport::TestCase
     assert_equal [ 500, 500, 487.5 ], history.years.map { |year| year.due.amount.to_f }
   end
 
+  test "can be worked out in a currency other than the chosen one" do
+    ExchangeRate.stubs(:find_or_fetch_rate).returns(OpenStruct.new(rate: BigDecimal("0.5")))
+
+    other = Zakat::History.new(family: @family, user: @user, as_of: @today, years: 3, currency: "EUR")
+
+    assert_equal "EUR", other.current.currency
+    assert_equal "EUR", other.total_owed.currency.iso_code
+    assert_equal "USD", history.current.currency
+  end
+
   private
     def history
       Zakat::History.new(family: @family, user: @user, as_of: @today, years: 3)

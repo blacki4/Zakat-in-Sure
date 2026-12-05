@@ -208,6 +208,14 @@ the median time dropped from about 290 ms to about 70 ms. Nothing is cached
 across requests, so the figure still reflects every add, edit, delete or
 import straight away.
 
+The first look at years of history in a new currency needs that currency's
+exchange rate and gold price for every past Zakat date, one lookup each (a
+single request for the whole range is slower: the price service takes 15 to
+25 seconds to answer it). So the first visit of the day to the Zakat page
+queues `ZakatPrefetchJob` for every other currency the page offers. The jobs
+store those prices in the background, and switching currency then only reads
+the database (about 0.2 s for 16 years of history).
+
 ## Reminders
 
 The page counts down to the next Zakat date. Users can ask for an email 1, 7

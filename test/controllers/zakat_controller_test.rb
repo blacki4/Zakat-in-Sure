@@ -106,6 +106,15 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#zakat_history h2", text: I18n.t("zakat.problems.section.title")
   end
 
+  test "works out the other currencies in the background so switching is instant" do
+    stub_metal_price(per_gram: 1)
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+
+    assert_enqueued_jobs ZakatSetting.for(@user).currency_choices.size - 1, only: ZakatPrefetchJob do
+      get zakat_url
+    end
+  end
+
   test "lazy sections can recover from a dropped connection" do
     stub_metal_price(per_gram: 1)
 

@@ -9,9 +9,12 @@ module Zakat
   class Inputs
     attr_reader :family, :user
 
-    def initialize(family:, user:)
+    # currency: work out Zakat in this currency instead of the user's chosen
+    # one (ZakatPrefetchJob uses it to look ahead).
+    def initialize(family:, user:, currency: nil)
       @family = family
       @user = user
+      @currency = currency
       @balances = {}
       @fx_rates = {}
       @nisabs = {}

@@ -20,12 +20,12 @@ module Zakat
       def owed = result.remaining_due
     end
 
-    def initialize(family:, user:, as_of: Date.current, years: nil)
+    def initialize(family:, user:, as_of: Date.current, years: nil, currency: nil)
       @family = family
       @user = user
       @as_of = as_of
       @count = years
-      @inputs = Inputs.new(family: family, user: user)
+      @inputs = Inputs.new(family: family, user: user, currency: currency)
     end
 
     # Oldest first.
@@ -83,7 +83,7 @@ module Zakat
       end
 
       def zero
-        Money.new(0, settings.calculation_currency)
+        Money.new(0, inputs.currency)
       end
 
       # How many years to look back: an explicit count, else every Zakat date
