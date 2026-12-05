@@ -1,0 +1,10 @@
+<% content_for :title, t("zakat.problems.server.title") %>
+
+<div class="max-w-3xl mx-auto py-6" lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
+  <%= render "zakat/problem", icon: "life-buoy", variant: :error, reference: @zakat_error_reference,
+        title: t("zakat.problems.server.title"), message: t("zakat.problems.server.message"),
+        actions: capture {
+          concat render(DS::Link.new(text: t("zakat.problems.try_again"), variant: "primary", icon: "rotate-cw", href: request.fullpath))
+          concat render(DS::Link.new(text: t("zakat.problems.back_home"), variant: "outline", href: root_path))
+        } %>
+</div>

@@ -2,7 +2,9 @@
 # applies to every family member who can see that account; only users who
 # can edit the account may change it.
 class ZakatAccountRulesController < ApplicationController
-  include ZakatLocale
+  include ZakatLocale, ZakatErrorRecovery
+
+  recover_from_zakat_errors only: :index
 
   GROUPS = %i[counted debts not_counted].freeze
 

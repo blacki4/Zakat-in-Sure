@@ -346,7 +346,7 @@ module Zakat
           standard: metal, grams: settings.nisab_grams,
           price_per_gram: Money.new(price, currency), price_currency: currency,
           price_date: quote.date, value: Money.new(price * settings.nisab_grams, currency),
-          rule_id: metal == :silver ? :nisab_silver_595g : :nisab_gold_85g
+          rule_id: metal == :silver ? :nisab_silver_595g : :nisab_gold_85g, stale: quote.stale
         )
       end
 
@@ -358,6 +358,7 @@ module Zakat
       end
 
       def nisab_warnings(nisab)
+        return [ Result::Warning.new(code: :stale_metal_price, account_id: nil) ] if nisab&.stale
         return [] if nisab
 
         [ Result::Warning.new(code: settings.nisab_source == "metal_price" ? :no_metal_price : :no_exchange_rate, account_id: nil) ]

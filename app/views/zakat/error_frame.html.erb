@@ -1,0 +1,8 @@
+<%= turbo_frame_tag @zakat_error_frame do %>
+  <div lang="<%= I18n.locale %>" dir="<%= zakat_dir %>">
+    <%= render "zakat/problem", icon: "life-buoy", variant: :error, reference: @zakat_error_reference,
+          title: t("zakat.problems.section.title"), message: t("zakat.problems.server.message"),
+          actions: render(DS::Link.new(text: t("zakat.problems.try_again"), variant: "outline", icon: "rotate-cw",
+                                       href: request.fullpath, frame: @zakat_error_frame)) %>
+  </div>
+<% end %>

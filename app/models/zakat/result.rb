@@ -62,10 +62,12 @@ module Zakat
     # used and `value` is grams × price in the result currency; for :manual,
     # grams and price are nil.
     # `announcement` is the fatwa body's announcement used, for :announced.
+    # `stale` is true when today's metal price could not be fetched and the
+    # last known price (from `price_date`) was used instead.
     Nisab = Data.define(
-      :standard, :grams, :price_per_gram, :price_currency, :price_date, :value, :rule_id, :announcement
+      :standard, :grams, :price_per_gram, :price_currency, :price_date, :value, :rule_id, :announcement, :stale
     ) do
-      def initialize(announcement: nil, **rest)
+      def initialize(announcement: nil, stale: false, **rest)
         super
       end
     end

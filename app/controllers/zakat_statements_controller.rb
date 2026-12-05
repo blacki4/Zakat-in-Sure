@@ -2,7 +2,9 @@
 # worked out with the rules and their evidence, past years still owed and the
 # payments made. It opens the browser's print dialog (layouts/print).
 class ZakatStatementsController < ApplicationController
-  include ZakatLocale
+  include ZakatLocale, ZakatErrorRecovery
+
+  recover_from_zakat_errors
 
   def show
     history = Zakat::History.new(family: Current.family, user: Current.user)

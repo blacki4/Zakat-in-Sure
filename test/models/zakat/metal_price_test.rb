@@ -38,6 +38,35 @@ class Zakat::MetalPriceTest < ActiveSupport::TestCase
     assert_equal @date - 2, price(:gold, "JOD").quote.date
   end
 
+  test "after a failure, stops asking the price service until the pause ends or Try again" do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    @provider.expects(:fetch_exchange_rates).once.returns(provider_error_response(StandardError.new("timeout")))
+
+    assert_nil price(:gold, "JOD").quote
+    assert Zakat::MetalPrice.outage?
+    assert_nil price(:silver, "JOD").quote # no second request
+
+    Zakat::MetalPrice.clear_outage!
+    assert_not Zakat::MetalPrice.outage?
+  end
+
+  test "falls back to the last known price of the past month, marked stale" do
+    store("XAU", "ILS", @date - 12, 12_000)
+    @provider.expects(:fetch_exchange_rates).returns(provider_error_response(StandardError.new("down")))
+
+    quote = price(:gold, "ILS").quote
+
+    assert quote.stale
+    assert_equal @date - 12, quote.date
+  end
+
+  test "a price older than a month is not used" do
+    store("XAU", "ILS", @date - 40, 12_000)
+    @provider.expects(:fetch_exchange_rates).returns(provider_error_response(StandardError.new("down")))
+
+    assert_nil price(:gold, "ILS").quote
+  end
+
   test "returns nil when the provider fails and nothing is stored" do
     @provider.expects(:fetch_exchange_rates).returns(provider_error_response(StandardError.new("down")))
 

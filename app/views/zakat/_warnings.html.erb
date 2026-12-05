@@ -1,0 +1,42 @@
+<%# locals: (result:) %>
+<%# What could not be worked out, why, and what the user can do about it. %>
+<% codes = result.warnings.map(&:code).uniq %>
+<% retry_link = render(DS::Link.new(text: t("zakat.problems.try_again"), variant: "primary", icon: "rotate-cw",
+                                    href: zakat_path(retry: 1, locale: locale_from_param))) %>
+
+<% if codes.include?(:no_metal_price) && result.nisab.nil? %>
+  <%= render "zakat/problem", icon: "cloud-off", title: t("zakat.problems.no_price.title"),
+        message: t("zakat.problems.no_price.message"),
+        actions: capture {
+          concat retry_link
+          concat render(DS::Link.new(text: t("zakat.problems.no_price.use_announced"), variant: "outline",
+                                     icon: "landmark", href: edit_zakat_settings_path, frame: :modal))
+        } %>
+<% elsif codes.include?(:no_metal_price) %>
+  <%= render "zakat/problem", icon: "cloud-off", title: t("zakat.problems.no_metal_value.title"),
+        message: t("zakat.problems.no_metal_value.message"),
+        details: zakat_left_out(result, :no_metal_price), actions: retry_link %>
+<% end %>
+
+<% if codes.include?(:no_exchange_rate) %>
+  <% missing = zakat_missing_currencies(result) %>
+  <%= render "zakat/problem", icon: "arrow-left-right", title: t("zakat.problems.no_rate.title"),
+        message: result.nisab.nil? ? t("zakat.problems.no_rate.nisab_message") : t("zakat.problems.no_rate.message"),
+        details: zakat_left_out(result, :no_exchange_rate),
+        actions: capture {
+          concat retry_link
+          missing.each do |code|
+            concat render(DS::Button.new(text: t("zakat.problems.no_rate.show_in", currency: code), variant: "outline",
+                                         icon: "coins", href: zakat_preferences_path, method: :patch,
+                                         params: { "zakat_setting[currency]" => code }))
+          end
+        } %>
+<% end %>
+
+<% if codes.include?(:stale_metal_price) %>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render DS::Alert.new(message: t("zakat.problems.stale_price", date: l(result.nisab.price_date, format: :long)), variant: :info) %>
+    <%= render DS::Link.new(text: t("zakat.problems.try_again"), variant: "ghost", size: "sm", icon: "rotate-cw",
+                            href: zakat_path(retry: 1, locale: locale_from_param)) %>
+  </div>
+<% end %>

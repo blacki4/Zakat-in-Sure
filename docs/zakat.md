@@ -183,6 +183,24 @@ also says it must be given before the Eid prayer, and shows the hadith of Ibn
 Umar (Sahih al-Bukhari 1503) in Arabic. Nothing is stored and no account is
 read; the answers stay in the page's address.
 
+## When something fails
+
+Every failure says what happened, that the user's data is safe, and what to
+do next, in the page language (`zakat/_problem.html.erb`).
+
+| What fails | What the user sees | How |
+| --- | --- | --- |
+| Gold/silver price service down or slow | The nisab uses the last known price of the past month, with a note naming its date and **Try again** | `Zakat::MetalPrice`: after a failed request it stops asking for a minute (`OUTAGE_PAUSE`), so a page never waits on it repeatedly; `STALE_DAYS` fallback; `Result::Nisab#stale` |
+| No price at all | "We couldn't get today's gold price": **Try again** or **Choose another nisab** (announced or manual) | `zakat/_warnings.html.erb`; `?retry=1` clears the pause (`ZakatController#retry_price_services`) |
+| Weighed gold with no price | The accounts left out are named, with **Try again** | `no_metal_price` exclusions |
+| Exchange rate missing | The accounts left out are named, with **Try again** and **Show Zakat in JOD** (one button per missing currency) | `no_exchange_rate` exclusions, `zakat_missing_currencies` |
+| "Previous years" or the monthly table slow | "Still working…" after 8 seconds | `zakat_frame_controller.js` |
+| Those sections fail (offline, dropped connection, gateway error) | A retry card inside the section; **Try again** reloads only that section | `turbo:fetch-request-error`, `turbo:frame-missing` |
+| Unexpected server error on a Zakat page | A calm page (or a card inside the section) saying nothing was changed, **Try again**, and a short reference code; the error is logged and sent to Sentry | `ZakatErrorRecovery` (not found and bad requests pass through) |
+| Payment saved but its account transaction fails | The payment is kept and the user is told to add the transaction themselves | `ZakatPaymentsController#record_transaction_or_warn` |
+| Double click on Save | The button is disabled while saving | Sure's form builder (`turbo_submits_with`) |
+| No voice for read-aloud | The button stays hidden | `zakat_read_aloud_controller.js` |
+
 ## Performance
 
 All the calculations of one History share a `Zakat::Inputs`: the accounts,

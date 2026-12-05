@@ -121,6 +121,17 @@ module ZakatHelper
       authority: t("zakat.authorities.#{authority}"), amount: zakat_money(Zakat::NisabAnnouncements.latest(authority).money))
   end
 
+  # Names of the accounts left out of the result for a reason.
+  def zakat_left_out(result, reason)
+    result.exclusions.select { |exclusion| exclusion.reason == reason }.map(&:account_name).compact.uniq
+  end
+
+  # Currencies with no exchange rate, each offered as the page currency.
+  def zakat_missing_currencies(result)
+    ids = result.exclusions.select { |exclusion| exclusion.reason == :no_exchange_rate }.map(&:account_id)
+    Current.family.accounts.where(id: ids).distinct.pluck(:currency) - [ result.currency ]
+  end
+
   # The choices behind the answer, shown beside it so one scholarly view is
   # never mistaken for the only one.
   def zakat_method_items(settings)

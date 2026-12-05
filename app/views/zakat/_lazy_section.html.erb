@@ -1,0 +1,21 @@
+<%# locals: (id:, src:, loading_message:) %>
+<%# A lazily loaded section that says when it is slow and offers a retry when
+    it fails (zakat_frame_controller.js). Server errors arrive as a retry card
+    inside the frame itself (ZakatErrorRecovery). %>
+<div data-controller="zakat-frame"
+     data-action="turbo:before-fetch-request->zakat-frame#started turbo:frame-load->zakat-frame#loaded turbo:frame-missing->zakat-frame#missing turbo:fetch-request-error->zakat-frame#failed">
+  <template data-zakat-frame-target="slow">
+    <p class="text-sm text-secondary text-center pt-3" data-zakat-frame-slow-note><%= t("zakat.problems.slow") %></p>
+  </template>
+
+  <template data-zakat-frame-target="error">
+    <%= render "zakat/problem", icon: "wifi-off", title: t("zakat.problems.section.title"),
+          message: t("zakat.problems.section.message"),
+          actions: render(DS::Button.new(text: t("zakat.problems.try_again"), variant: "outline", icon: "rotate-cw",
+                                         data: { action: "zakat-frame#retry" })) %>
+  </template>
+
+  <%= turbo_frame_tag id, src: src, loading: :lazy, data: { zakat_frame_target: "frame" } do %>
+    <%= render "entries/loading", message: loading_message %>
+  <% end %>
+</div>

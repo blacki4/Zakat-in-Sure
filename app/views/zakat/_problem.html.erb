@@ -1,0 +1,28 @@
+<%# locals: (icon:, title:, message:, details: [], reference: nil, variant: :warning, actions: nil) %>
+<%# One look for everything that can go wrong on the Zakat pages: what happened,
+    that the user's data is fine, and what they can do next. `actions` is HTML
+    (buttons or links) captured by the caller. %>
+<% tone = variant == :error ? "text-destructive" : "text-warning" %>
+<div class="bg-container rounded-xl shadow-border-xs p-5 flex flex-col items-center text-center gap-3" role="alert" aria-live="polite">
+  <div class="<%= tone %> bg-surface-inset rounded-full p-3">
+    <%= icon(icon, size: "lg", color: "current") %>
+  </div>
+  <h2 class="text-lg font-medium text-primary"><%= title %></h2>
+  <p class="text-base text-secondary max-w-md"><%= message %></p>
+
+  <% if details.any? %>
+    <ul class="text-sm text-secondary space-y-1">
+      <% details.each do |detail| %>
+        <li><%= detail %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if actions.present? %>
+    <div class="flex flex-wrap justify-center gap-2 pt-1"><%= actions %></div>
+  <% end %>
+
+  <% if reference %>
+    <p class="text-xs text-subdued"><%= t("zakat.problems.reference", reference: reference) %></p>
+  <% end %>
+</div>

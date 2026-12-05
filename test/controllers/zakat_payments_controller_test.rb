@@ -40,6 +40,17 @@ class ZakatPaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal account, ZakatPayment.where(user: @user).last.account
   end
 
+  test "keeps the payment and explains when its transaction can't be added" do
+    ZakatPayment.any_instance.stubs(:record_transaction!).raises(ActiveRecord::RecordInvalid)
+
+    assert_difference -> { ZakatPayment.where(user: @user).count }, 1 do
+      post zakat_payments_url, params: { zakat_payment: payment_params(account_id: accounts(:depository).id, record_transaction: "1") }
+    end
+
+    assert_redirected_to zakat_url
+    assert_equal I18n.t("zakat_payments.create.transaction_failed", account: accounts(:depository).name), flash[:alert]
+  end
+
   test "ignores an account the user cannot write to" do
     sign_in users(:family_member)
     other_users_account = @user.family.accounts.create!(name: "Admin savings", balance: 100, currency: "USD",

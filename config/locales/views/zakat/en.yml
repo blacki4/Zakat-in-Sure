@@ -15,9 +15,6 @@ en:
       print: "Print"
       print_hint: "Print your Zakat statement or save it as a PDF"
       monthly_loading: Working out the monthly estimates…
-      warnings:
-        no_metal_price: "No gold or silver price could be found, so the nisab is unknown. Try again later, or set a fixed nisab amount."
-        no_exchange_rate: "An exchange rate is missing, so some accounts are left out of the total."
       nisab_unknown: The nisab can't be worked out without a metal price or a fixed amount.
       headline:
         paid: "Your Zakat for this year is paid"
@@ -81,6 +78,30 @@ en:
         m10: Shawwal
         m11: Dhu al-Qadah
         m12: Dhu al-Hijjah
+    problems:
+      try_again: Try again
+      back_home: Back to the dashboard
+      reference: "Reference: %{reference}"
+      slow: Still working, this can take a few seconds…
+      stale_price: "Today's gold price couldn't be fetched, so the last known price, from %{date}, was used."
+      server:
+        title: We couldn't work out your Zakat right now
+        message: Something went wrong on our side. Your accounts and payments are safe and nothing was changed. Please try again in a moment.
+      section:
+        title: This part didn't load
+        message: The connection dropped or the server took too long. Your data is safe.
+      no_price:
+        title: We couldn't get today's gold price
+        message: The price service isn't answering, so the nisab can't be worked out yet. Your accounts are fine. Try again, or use a nisab announced by a fatwa body or an amount you enter in Settings.
+        use_announced: Choose another nisab
+      no_metal_value:
+        title: Some gold or silver couldn't be valued
+        message: "There is no price for these accounts yet, so they are left out for now:"
+      no_rate:
+        title: An exchange rate is missing
+        message: "These accounts are in another currency with no rate right now, so they are left out for now:"
+        nisab_message: The nisab is in another currency with no rate right now, so it can't be worked out yet.
+        show_in: "Show Zakat in %{currency}"
     languages:
       en: "English"
       ar: "العربية"
@@ -369,6 +390,7 @@ en:
       cancel: "Cancel"
     create:
       success: "Payment saved. It has been taken off what you owe."
+      transaction_failed: "The payment is saved, but it couldn't be added to %{account}'s transactions. You can add it there yourself."
     destroy:
       success: "Payment deleted."
   activerecord:

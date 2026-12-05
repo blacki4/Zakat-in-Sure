@@ -1,5 +1,8 @@
 class ZakatController < ApplicationController
-  include ZakatLocale
+  include ZakatLocale, ZakatErrorRecovery
+
+  recover_from_zakat_errors
+  before_action :retry_price_services, only: :show, if: -> { params[:retry].present? }
 
   def show
     history = Zakat::History.new(family: Current.family, user: Current.user)
@@ -27,6 +30,13 @@ class ZakatController < ApplicationController
   end
 
   private
+    # "Try again" after a price or exchange-rate outage: ask the services
+    # straight away instead of waiting for the pause to end.
+    def retry_price_services
+      Zakat::MetalPrice.clear_outage!
+      Rails.cache.delete(ExchangeRate::Provided::FALLBACK_DOWN_KEY)
+    end
+
     # Today counts when it is the Zakat date itself.
     def next_zakat_date(settings)
       return unless settings.zakat_date_set?

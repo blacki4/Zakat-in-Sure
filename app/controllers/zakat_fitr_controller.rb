@@ -2,7 +2,9 @@
 # query string, so the page can be bookmarked or shared and never touches the
 # user's accounts.
 class ZakatFitrController < ApplicationController
-  include ZakatLocale
+  include ZakatLocale, ZakatErrorRecovery
+
+  recover_from_zakat_errors
 
   def show
     @currency = zakat_setting.calculation_currency

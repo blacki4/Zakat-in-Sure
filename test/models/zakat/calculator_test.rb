@@ -28,6 +28,19 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal Money.new(8_500, "USD"), result.nisab.value
   end
 
+  test "an old gold price still gives a nisab, with a warning naming its date" do
+    cash_account(10_000, since: @year_ago - 30)
+    Zakat::MetalPrice.stubs(:per_gram).returns(
+      Zakat::MetalPrice::Quote.new(metal: :gold, currency: "USD", date: @today - 9, per_gram: BigDecimal("100"), source: "test", stale: true)
+    )
+
+    result = calculate
+
+    assert result.nisab.stale
+    assert_equal @today - 9, result.nisab.price_date
+    assert_includes result.warnings.map(&:code), :stale_metal_price
+  end
+
   test "below the nisab nothing is due and the gap is reported" do
     cash_account(8_000, since: @year_ago - 30)
 

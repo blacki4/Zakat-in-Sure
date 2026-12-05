@@ -3,8 +3,9 @@
 # the paying account's transactions. Payments are in the currency the Zakat
 # page shows.
 class ZakatPaymentsController < ApplicationController
-  include ZakatLocale
+  include ZakatLocale, ZakatErrorRecovery
 
+  recover_from_zakat_errors only: :new
   before_action :set_result, only: %i[new create]
 
   def new
@@ -19,7 +20,7 @@ class ZakatPaymentsController < ApplicationController
     @payment.account = payable_accounts.find_by(id: params.dig(:zakat_payment, :account_id))
 
     if @payment.save
-      @payment.record_transaction! if record_transaction?
+      record_transaction_or_warn if record_transaction?
       redirect_to zakat_path, notice: t(".success")
     else
       render :new, status: :unprocessable_entity
@@ -32,6 +33,16 @@ class ZakatPaymentsController < ApplicationController
   end
 
   private
+    # The payment itself is saved either way; if the account's transaction
+    # can't be added, say so instead of failing the whole request.
+    def record_transaction_or_warn
+      @payment.record_transaction!
+    rescue StandardError => error
+      Rails.logger.error("[Zakat] payment #{@payment.id} transaction failed: #{error.class}: #{error.message}")
+      Sentry.capture_exception(error) if defined?(Sentry)
+      flash[:alert] = t(".transaction_failed", account: @payment.account.name)
+    end
+
     def payments
       Current.family.zakat_payments.for_user(Current.user)
     end

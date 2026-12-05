@@ -43,14 +43,78 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ApplicationController.helpers.format_money(result.nisab.value)
   end
 
-  test "warns when no metal price is available for the nisab" do
+  test "without a gold price, explains it and offers to retry or pick another nisab" do
     Zakat::MetalPrice.stubs(:per_gram).returns(nil)
 
     get zakat_url
 
     assert_response :success
     assert_includes response.body, I18n.t("zakat.show.statuses.needs_input")
-    assert_includes response.body, I18n.t("zakat.show.warnings.no_metal_price")
+    assert_select "[role=alert] h2", text: I18n.t("zakat.problems.no_price.title")
+    assert_select "a[href=?]", zakat_path(retry: 1), text: I18n.t("zakat.problems.try_again")
+    assert_select "a[href=?]", edit_zakat_settings_path, text: I18n.t("zakat.problems.no_price.use_announced")
+  end
+
+  test "Try again asks the price service straight away" do
+    stub_metal_price(per_gram: 1)
+    Zakat::MetalPrice.expects(:clear_outage!)
+
+    get zakat_url(retry: 1)
+
+    assert_response :success
+  end
+
+  test "with an old gold price, says which day's price was used" do
+    Zakat::MetalPrice.stubs(:prefetch)
+    Zakat::MetalPrice.stubs(:per_gram).returns(
+      Zakat::MetalPrice::Quote.new(metal: :gold, currency: @user.family.currency, date: Date.current - 9,
+        per_gram: BigDecimal("1"), source: "test", stale: true)
+    )
+
+    get zakat_url
+
+    assert_includes response.body, ERB::Util.html_escape(I18n.t("zakat.problems.stale_price", date: I18n.l(Date.current - 9, format: :long)))
+  end
+
+  test "an account with no exchange rate is named, with a button to show Zakat in its currency" do
+    stub_metal_price(per_gram: 1)
+    account = @user.family.accounts.create!(name: "Dinar savings", balance: 500, currency: "JOD",
+                                            accountable: Depository.new, owner: @user)
+    ExchangeRate.stubs(:find_or_fetch_rate).returns(nil)
+
+    get zakat_url
+
+    assert_select "[role=alert] h2", text: I18n.t("zakat.problems.no_rate.title")
+    assert_select "[role=alert] li", text: account.name
+    assert_select "form[action=?] button", zakat_preferences_path, text: I18n.t("zakat.problems.no_rate.show_in", currency: "JOD")
+  end
+
+  test "an unexpected error shows a calm retry page instead of crashing" do
+    Zakat::History.any_instance.stubs(:current).raises(RuntimeError, "boom")
+
+    get zakat_url
+
+    assert_response :internal_server_error
+    assert_select "h2", text: I18n.t("zakat.problems.server.title")
+    assert_select "a[href=?]", zakat_path, text: I18n.t("zakat.problems.try_again")
+  end
+
+  test "an error in a lazily loaded section stays inside its frame" do
+    Zakat::History.any_instance.stubs(:years).raises(RuntimeError, "boom")
+
+    get history_zakat_url, headers: { "Turbo-Frame" => "zakat_history" }
+
+    assert_response :internal_server_error
+    assert_select "turbo-frame#zakat_history h2", text: I18n.t("zakat.problems.section.title")
+  end
+
+  test "lazy sections can recover from a dropped connection" do
+    stub_metal_price(per_gram: 1)
+
+    get zakat_url
+
+    assert_select "[data-controller=zakat-frame] turbo-frame#zakat_history[data-zakat-frame-target=frame]"
+    assert_select "[data-controller=zakat-frame] template[data-zakat-frame-target=error]"
   end
 
   test "shows the next Zakat date with an approximate Hijri date" do
