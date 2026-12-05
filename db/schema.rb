@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3179,10 +3179,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_010000) do
     t.integer "gold_karat"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "metal_grams", precision: 12, scale: 3
+    t.date "metal_owned_since"
     t.index ["account_id"], name: "index_zakat_account_rules_on_account_id", unique: true
     t.index ["family_id"], name: "index_zakat_account_rules_on_family_id"
     t.check_constraint "category::text = ANY (ARRAY['cash'::character varying, 'gold_stored'::character varying, 'gold_jewelry'::character varying, 'silver_stored'::character varying, 'silver_jewelry'::character varying, 'stocks_trade'::character varying, 'stocks_long_term'::character varying, 'crypto'::character varying, 'receivable_collectible'::character varying, 'receivable_doubtful'::character varying, 'trade_goods'::character varying, 'personal_use'::character varying, 'debt_due_now'::character varying, 'debt_deferred'::character varying, 'excluded'::character varying]::text[])", name: "chk_zakat_account_rules_category"
     t.check_constraint "gold_karat IS NULL OR (gold_karat = ANY (ARRAY[24, 22, 21, 18]))", name: "chk_zakat_account_rules_gold_karat"
+    t.check_constraint "metal_grams IS NULL OR metal_grams > 0::numeric", name: "chk_zakat_account_rules_metal_grams_positive"
   end
 
   create_table "zakat_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
